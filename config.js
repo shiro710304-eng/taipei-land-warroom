@@ -3,7 +3,7 @@
  */
 window.WARROOM_CONFIG = {
   // 貼上你的 GAS Web App 網址（結尾為 /exec）
-  GAS_API_URL: 'https://github.com/shiro710304-eng/taipei-land-warroom.git',
+  GAS_API_URL: 'https://script.google.com/macros/s/AKfycbxjUnDNNgP_YmYCPZcepWWzXrRW39JjYfPnkAhRb8RR2_GW5t1X4wcBpBPh3KJs0k75FQ/exec',
 
   // 局本部與開發總隊（主辦單位選單）
   MAIN_UNITS: [
