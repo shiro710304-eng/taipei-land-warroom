@@ -46,6 +46,8 @@
     .badge-light-red { background: var(--red-bg); color: var(--red-text); font-weight: 600; }
     .badge-light-yellow { background: var(--yellow-bg); color: var(--yellow-text); font-weight: 600; }
     .badge-light-green { background: var(--green-bg); color: var(--green-text); font-weight: 600; }
+    .badge-heat-hot { background: #FFF0E6; color: #C2410C; border: 1px solid #FDBA74; font-weight: 600; }
+    .badge-heat-warm { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; font-weight: 600; }
 
     .filter-panel, .table-panel {
       background: var(--card-bg);
@@ -180,7 +182,7 @@
           <thead class="table-light">
             <tr class="small text-muted">
               <th style="width: 90px;">燈號</th>
-              <th style="width: 110px;">來源</th>
+              <th style="width: 115px;">來源</th>
               <th>標題與 30 字核心摘要</th>
               <th style="width: 150px;">主辦／協辦</th>
               <th style="width: 90px;">行政區</th>
@@ -198,15 +200,17 @@
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content" style="border-radius: 16px;">
         <div class="modal-header border-bottom-0 pb-1">
-          <div>
-            <span id="modalLightBadge" class="badge me-2"></span>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span id="modalLightBadge" class="badge"></span>
+            <span id="modalHeatBadge" class="badge d-none"></span>
             <span id="modalCaseId" class="text-muted small"></span>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body pt-2">
           <h5 id="modalTitle" class="fw-bold mb-2"></h5>
-          <div id="modalMeta" class="small text-muted mb-3"></div>
+          <div id="modalMeta" class="small text-muted mb-2"></div>
+          <div id="modalMediaSources" class="small text-muted mb-3 d-none"></div>
           <div class="p-3 rounded-3 mb-3" style="background: #FAF7F0; border: 1px solid var(--border-soft);">
             <div class="small fw-bold text-muted mb-1">🤖 AI 預審摘要與分派依據</div>
             <div id="modalSummary" class="fw-semibold mb-1"></div>
@@ -303,6 +307,17 @@
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    function renderHeatBadge(c) {
+      const cnt = Number(c.media_count) || 1;
+      if (cnt >= 3) {
+        return `<span class="badge rounded-pill badge-heat-hot ms-1" title="累計來源：${escapeHtml(c.media_sources)}">🔥 擴散升溫 (${cnt}家)</span>`;
+      }
+      if (cnt === 2) {
+        return `<span class="badge rounded-pill badge-heat-warm ms-1" title="累計來源：${escapeHtml(c.media_sources)}">📰 2家媒體</span>`;
+      }
+      return '';
+    }
+
     function renderTable() {
       const fLight = document.getElementById('filterLight').value;
       const fSource = document.getElementById('filterSource').value;
@@ -323,7 +338,6 @@
         return true;
       });
 
-      // 更新 KPI
       document.getElementById('kpiTotal').textContent = filtered.length;
       document.getElementById('kpiRed').textContent = filtered.filter(c => c.light === '紅燈').length;
       document.getElementById('kpiYellow').textContent = filtered.filter(c => c.light === '黃燈').length;
@@ -348,7 +362,7 @@
             <div class="text-muted" style="font-size: 12px;">${escapeHtml(c.source_detail || '')}</div>
           </td>
           <td>
-            <div class="fw-semibold">${escapeHtml(c.title)}</div>
+            <div class="fw-semibold">${escapeHtml(c.title)}${renderHeatBadge(c)}</div>
             <div class="small text-muted mt-1">${escapeHtml(c.summary_30 || '')}</div>
           </td>
           <td>
@@ -371,11 +385,32 @@
       badge.className = `badge rounded-pill px-2 py-1 ${getLightBadgeClass(c.light)}`;
       badge.textContent = c.light;
 
+      const heatBadge = document.getElementById('modalHeatBadge');
+      const cnt = Number(c.media_count) || 1;
+      if (cnt >= 3) {
+        heatBadge.className = 'badge rounded-pill badge-heat-hot';
+        heatBadge.textContent = `🔥 擴散升溫（${cnt} 家媒體）`;
+      } else if (cnt === 2) {
+        heatBadge.className = 'badge rounded-pill badge-heat-warm';
+        heatBadge.textContent = '📰 2 家媒體報導';
+      } else {
+        heatBadge.className = 'badge d-none';
+      }
+
       document.getElementById('modalCaseId').textContent = `${c.case_id}｜${c.sop_category || ''}`;
       document.getElementById('modalTitle').textContent = c.title || '';
       document.getElementById('modalMeta').textContent =
         `來源：${c.source_type}（${c.source_detail || '無'}）｜主辦：${c.main_unit}` +
         (c.co_units ? `｜協辦：${c.co_units}` : '') + `｜行政區：${c.district || '未指定'}`;
+
+      const srcBox = document.getElementById('modalMediaSources');
+      if (cnt >= 2 && c.media_sources) {
+        srcBox.textContent = `📡 累計跟進媒體：${c.media_sources}`;
+        srcBox.classList.remove('d-none');
+      } else {
+        srcBox.classList.add('d-none');
+      }
+
       document.getElementById('modalSummary').textContent = c.summary_30 || '';
       document.getElementById('modalReason').textContent = `分派依據：${c.ai_reason || '無'}`;
       document.getElementById('modalContent').textContent = c.content || '（無內文）';
@@ -390,7 +425,6 @@
       detailModal.show();
     }
 
-    // 綁定事件
     document.getElementById('authSubmitBtn').addEventListener('click', () => {
       const val = document.getElementById('viewKeyInput').value.trim();
       if (!val) return;
@@ -419,11 +453,14 @@
     document.getElementById('copyTaipeiOnBtn').addEventListener('click', async () => {
       if (!currentModalCase) return;
       const c = currentModalCase;
+      const cnt = Number(c.media_count) || 1;
+      const heatLine = cnt >= 3 ? `擴散熱度：🔥 擴散升溫（累計 ${cnt} 家：${c.media_sources}）` : '';
       const msg = [
         `【${c.light}輿情通報｜${c.source_type}】`,
         `案號：${c.case_id}`,
         `標題：${c.title}`,
         `摘要：${c.summary_30}`,
+        heatLine,
         `建議主辦：${c.main_unit}` + (c.co_units ? `（協辦：${c.co_units}）` : ''),
         c.url ? `連結：${c.url}` : ''
       ].filter(Boolean).join('\n');

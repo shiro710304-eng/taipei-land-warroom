@@ -1,0 +1,33 @@
+# TECH_MAP.yaml 增量更新區塊（2026-12-20）
+stage_c_python_crawler:
+  repo_files:
+    - scripts/requirements.txt
+    - scripts/sources.yaml
+    - scripts/fetch_opinions.py
+    - .github/workflows/fetch_opinions.yml
+  secrets:
+    - GAS_API_URL
+    - BOT_TOKEN
+  config_ssot: "GAS action=get_engine_config"
+  batch_size: 5
+  gas_timeout_sec: 150
+  max_age_days: 3
+  sitemap_lastmod_fallback: false  # 嚴禁使用 lastmod 充當發布時間
+  ptt_home_sale:
+    status: "DEFERRED_IP_500"
+    observe_only: true
+    next_plan: "Atom Feed or Google News site: fallback after site stabilization"
+
+stage_d1_diffusion_heat:
+  sheet_schema_upgrade:
+    sheet: "Pending_Opinions"
+    added_columns:
+      col_23: "media_count (int, default 1)"
+      col_24: "media_sources (comma-separated string)"
+    migration_fn: "01_SetupAndSchema.gs -> upgradeSchemaForStageD1()"
+  backend_logic:
+    router: "05_WebAppRouter.gs"
+    trigger: "handleReviewCase_(decision='resolve', merge_target_id)"
+    escalation_rule: "media_count >= 3 -> append '[🔥擴散升溫]' to mother flags"
+  frontend_ui:
+    - "index.html: 🔥 擴散升溫 (X家) / 📰 2家媒體 badge + modal media_sources + TaipeiON copy"
