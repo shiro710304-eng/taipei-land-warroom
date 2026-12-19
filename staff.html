@@ -38,9 +38,22 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.02);
     }
 
+    .compact-row {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 0.7rem 1rem;
+      margin-bottom: 0.55rem;
+      cursor: pointer;
+      transition: background-color 0.12s;
+    }
+    .compact-row:hover { background: #FAF7F0; }
+
     .badge-light-red { background: var(--red-bg); color: var(--red-text); font-weight: 600; }
     .badge-light-yellow { background: var(--yellow-bg); color: var(--yellow-text); font-weight: 600; }
     .badge-light-green { background: var(--green-bg); color: var(--green-text); font-weight: 600; }
+    .badge-heat-hot { background: #FFF0E6; color: #C2410C; border: 1px solid #FDBA74; font-weight: 600; cursor: pointer; }
+    .badge-heat-warm { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; font-weight: 600; cursor: pointer; }
 
     .co-chip {
       cursor: pointer;
@@ -163,9 +176,9 @@
     </div>
   </nav>
 
-  <main class="container py-4" style="max-width: 980px;">
+  <main class="container py-4" style="max-width: 1020px;">
     <!-- 頁籤切換 -->
-    <ul class="nav nav-pills mb-4 gap-2 flex-wrap" id="statusTabs">
+    <ul class="nav nav-pills mb-3 gap-2 flex-wrap" id="statusTabs">
       <li class="nav-item">
         <button class="nav-link active btn-sm" data-status="待幕僚初審">⏳ 待幕僚初審</button>
       </li>
@@ -175,7 +188,7 @@
         </button>
       </li>
       <li class="nav-item">
-        <button class="nav-link btn-sm" data-status="已初審核可">✅ 已初審核可</button>
+        <button class="nav-link btn-sm" data-status="已初審核可">✅ 已初審核可（追蹤中）</button>
       </li>
       <li class="nav-item">
         <button class="nav-link btn-sm" data-status="已解決">📦 已解決</button>
@@ -195,6 +208,22 @@
     </div>
     <div id="cardList"></div>
   </main>
+
+  <!-- 媒體來源清單 Modal -->
+  <div class="modal fade" id="mediaLinksModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius: 16px;">
+        <div class="modal-header border-bottom-0 pb-1">
+          <h6 class="modal-title fw-bold">📡 累計報導媒體清單</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body pt-2" id="mediaLinksModalBody"></div>
+        <div class="modal-footer border-top-0">
+          <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- 分工與燈號速查 Modal -->
   <div class="modal fade" id="guideModal" tabindex="-1">
@@ -304,10 +333,19 @@
       '萬華區', '信義區', '士林區', '北投區', '內湖區', '南港區', '文山區'
     ];
 
+    const ACTION_SHORT_MAP = {
+      'ACK_DRAFT': { label: '草擬中', cls: 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' },
+      'SUBMITTED_FOR_APPROVAL': { label: '已陳核', cls: 'bg-info-subtle text-info-emphasis border border-info-subtle' },
+      'CLARIFIED': { label: '已澄清', cls: 'bg-success-subtle text-success-emphasis border border-success-subtle' },
+      'TRANSFER_SUGGESTION': { label: '建議改派', cls: 'bg-danger-subtle text-danger-emphasis border border-danger-subtle' },
+      'MERGE_SUGGESTION': { label: '建議併案', cls: 'bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle' }
+    };
+
     let allCases = [];
     let activeTab = '待幕僚初審';
     const guideModal = new bootstrap.Modal(document.getElementById('guideModal'));
     const compareModal = new bootstrap.Modal(document.getElementById('compareModal'));
+    const mediaModal = new bootstrap.Modal(document.getElementById('mediaLinksModal'));
 
     function getAuthKey() {
       return localStorage.getItem(STAFF_KEY_STORE) || localStorage.getItem(VIEW_KEY_STORE) || '';
@@ -357,6 +395,58 @@
         });
       });
       return { html: safeHtml, hitCount };
+    }
+
+    function buildUnitMatrix(c) {
+      const expected = [];
+      if (c.main_unit && !c.main_unit.includes('不強派')) expected.push(c.main_unit);
+      (c.co_units || '').split(',').map(s => s.trim()).filter(u => u && u !== '待確認地所').forEach(u => {
+        if (!expected.includes(u)) expected.push(u);
+      });
+      const rMap = c.reviews_by_unit || {};
+      let replied = 0;
+      const chips = expected.map(u => {
+        const rev = rMap[u];
+        if (rev) {
+          replied++;
+          const meta = ACTION_SHORT_MAP[rev.action] || { label: '已回報', cls: 'text-bg-light border' };
+          return `<span class="badge rounded-pill ${meta.cls}">${escapeHtml(u)}：${escapeHtml(meta.label)}</span>`;
+        }
+        return `<span class="badge rounded-pill bg-light text-muted border">${escapeHtml(u)}：未回報</span>`;
+      });
+      const total = expected.length;
+      const summary = total === 0
+        ? ''
+        : (replied >= total
+            ? `<span class="badge rounded-pill text-bg-success">✅ ${replied}/${total} 已回報</span>`
+            : `<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">⏳ ${replied}/${total} 已回報</span>`);
+      return { total, replied, summary, chipsHtml: chips.join(' ') };
+    }
+
+    function openMediaLinksModal(caseId) {
+      const c = allCases.find(x => x.case_id === caseId);
+      if (!c) return;
+      const links = Array.isArray(c.media_links) && c.media_links.length > 0
+        ? c.media_links
+        : [{ case_id: c.case_id, name: c.source_detail || c.source_type, title: c.title, url: c.url }];
+
+      document.getElementById('mediaLinksModalBody').innerHTML = `
+        <div class="small text-muted mb-2">案號：${escapeHtml(c.case_id)}（點擊媒體名稱直接開啟原文）</div>
+        <div class="list-group list-group-flush">
+          ${links.map(m => `
+            <div class="list-group-item px-0 py-2">
+              <div class="d-flex justify-content-between align-items-center gap-2">
+                ${m.url
+                  ? `<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" class="fw-bold text-decoration-none">🔗 ${escapeHtml(m.name)}</a>`
+                  : `<span class="fw-bold">${escapeHtml(m.name)}</span>`}
+                <span class="badge text-bg-light border text-muted">${escapeHtml(m.case_id)}</span>
+              </div>
+              <div class="small text-muted mt-1">${escapeHtml(m.title)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      mediaModal.show();
     }
 
     function openGuideModal(highlightUnit) {
@@ -529,6 +619,7 @@
 
       document.getElementById('emptyBox').classList.add('d-none');
       const mainUnits = window.WARROOM_CONFIG.MAIN_UNITS || [];
+      const isCompactMode = (activeTab === '已初審核可');
 
       document.getElementById('cardList').innerHTML = list.map(c => {
         const curCoSet = new Set((c.co_units || '').split(',').map(s => s.trim()).filter(Boolean));
@@ -537,6 +628,16 @@
         const { html: highlightedHtml, hitCount } = highlightContent(c.content, keywords);
         const rel = parseRelatedFlag(c.flags);
         const hasOfficeActive = OFFICE_CO_UNITS.some(u => curCoSet.has(u));
+
+        const cnt = Number(c.media_count) || 1;
+        const heatBadge = cnt >= 3
+          ? `<button type="button" class="badge rounded-pill badge-heat-hot js-open-media" data-id="${cid}">🔥 擴散升溫 (${cnt}家) ?</button>`
+          : (cnt === 2 ? `<button type="button" class="badge rounded-pill badge-heat-warm js-open-media" data-id="${cid}">📰 2家媒體 ?</button>` : '');
+
+        const matrix = buildUnitMatrix(c);
+        const matrixRowHtml = matrix.total > 0
+          ? `<div class="d-flex flex-wrap align-items-center gap-1 mt-2">${matrix.summary} ${matrix.chipsHtml}</div>`
+          : '';
 
         const kwPillsHtml = keywords.length > 0
           ? `<div class="d-flex flex-wrap gap-1 mt-1">${keywords.map(k => `<span class="badge rounded-pill kw-pill"># ${escapeHtml(k)}</span>`).join('')}</div>`
@@ -564,12 +665,13 @@
         const isSpokespersonTab = c.review_status === '待發言人裁示';
         const linkHtml = c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" class="small ms-2 text-decoration-none">🔗 原連結</a>` : '';
 
-        return `
-          <div class="review-card" id="card_${cid}">
+        const fullCardBody = `
+          <div class="review-card ${isCompactMode ? 'mt-2' : ''}" id="card_${cid}">
             ${relatedHtml}
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
               <div class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="badge rounded-pill px-2 py-1 ${getLightClass(c.light)}">${escapeHtml(c.light)}</span>
+                ${heatBadge}
                 <span class="badge text-bg-light border text-dark">${escapeHtml(c.source_type)}｜${escapeHtml(c.source_detail || '無')}</span>
                 <span class="small text-muted">${cid}</span>
                 ${c.flags ? `<span class="badge text-bg-secondary bg-opacity-75">${escapeHtml(c.flags.replace(/\[關聯:[^\]]+\]/g, '').trim())}</span>` : ''}
@@ -578,7 +680,8 @@
             </div>
 
             <h5 class="fw-bold mb-1">${escapeHtml(c.title)}</h5>
-            <div class="p-2 px-3 rounded-3 mb-2 small" style="background:#FAF7F0; border:1px solid #EAE5DC;">
+            ${matrixRowHtml}
+            <div class="p-2 px-3 rounded-3 my-2 small" style="background:#FAF7F0; border:1px solid #EAE5DC;">
               <div class="d-flex justify-content-between align-items-start gap-2">
                 <div><strong>AI 摘要：</strong>${escapeHtml(c.summary_30)}</div>
                 <button class="btn btn-outline-secondary btn-sm py-0 px-2 flex-shrink-0" style="font-size:12px;" type="button" data-bs-toggle="collapse" data-bs-target="#reason_${cid}">
@@ -626,7 +729,6 @@
                 <input type="text" class="form-control form-control-sm js-reason" placeholder="例：改派填「涉房仲屬交易科」／排除填「外縣市或他局業務」" />
               </div>
 
-              <!-- 協辦單位（依序表列＋主辦互斥＋地所點擊展開） -->
               <div class="col-12 mt-2">
                 <div class="small text-muted mb-1">協辦單位（點選切換，主辦單位自動隱藏）：</div>
                 <div class="d-flex flex-wrap gap-1 align-items-center js-co-box">
@@ -644,7 +746,6 @@
                 </div>
               </div>
 
-              <!-- 底部操作列 -->
               <div class="col-12 d-flex flex-wrap justify-content-end gap-2 mt-3">
                 <div class="btn-group">
                   <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">
@@ -668,7 +769,34 @@
             </div>
           </div>
         `;
+
+        if (!isCompactMode) return fullCardBody;
+
+        return `
+          <div class="mb-2">
+            <div class="compact-row d-flex flex-wrap justify-content-between align-items-center gap-2" data-bs-toggle="collapse" data-bs-target="#collapse_${cid}">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="badge rounded-pill px-2 py-1 ${getLightClass(c.light)}">${escapeHtml(c.light)}</span>
+                ${heatBadge}
+                <span class="fw-semibold">${escapeHtml(c.title)}</span>
+                <span class="small text-muted">${cid}</span>
+              </div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                ${matrix.summary}
+                <span class="small text-muted">${escapeHtml((c.collected_at || '').slice(5, 16))} ▾</span>
+              </div>
+            </div>
+            <div class="collapse" id="collapse_${cid}">${fullCardBody}</div>
+          </div>
+        `;
       }).join('');
+
+      document.querySelectorAll('.js-open-media').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openMediaLinksModal(btn.dataset.id);
+        });
+      });
 
       document.querySelectorAll('.review-card').forEach(card => {
         const mainSel = card.querySelector('.js-main-unit');
