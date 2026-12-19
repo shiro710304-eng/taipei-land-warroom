@@ -1,0 +1,108 @@
+polling_defaults:
+  timeout_sec: 12
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+  max_age_days: 3
+  batch_size: 20
+
+# Google News 動態查詢分包（避免單一查詢過長）
+gnews_topic_queries:
+  - name: "GNews_開發重劃"
+    query: "(台北 OR 北市) (社子島 OR 北士科 OR 區段徵收 OR 市地重劃 OR 地政局)"
+  - name: "GNews_登記防詐"
+    query: "(台北 OR 北市) (地籍異動即時通 OR 地面師 OR 地政事務所 OR 過戶 OR 偽造權狀)"
+  - name: "GNews_實價交易"
+    query: "(台北 OR 北市) (實價登錄 OR 預售屋紅單 OR 房仲違規 OR 包租代管 OR 租賃糾紛)"
+  - name: "GNews_議會質詢"
+    query: "台北市議會 (地政局 OR 社子島 OR 北士科 OR 實價登錄 OR 土地徵收)"
+
+sources:
+  # --- 核心直連媒體（RSS） ---
+  - id: "udn_news"
+    name: "聯合新聞網"
+    type: "rss"
+    monitor_zero_yield: true
+    urls:
+      - "https://udn.com/rssfeed/news/2/6638"
+      - "https://udn.com/rssfeed/news/2/6641"
+    fallback_domain: "udn.com"
+
+  - id: "ltn_news"
+    name: "自由時報"
+    type: "rss"
+    monitor_zero_yield: true
+    urls:
+      - "https://news.ltn.com.tw/rss/focus.xml"
+      - "https://news.ltn.com.tw/rss/society.xml"
+      - "https://estate.ltn.com.tw/rss/all.xml"
+    fallback_domain: "ltn.com.tw"
+
+  - id: "cna_news"
+    name: "中央社"
+    type: "rss"
+    monitor_zero_yield: true
+    urls:
+      - "https://feeds.feedburner.com/rsscna/finance"
+      - "https://feeds.feedburner.com/rsscna/local"
+    fallback_domain: "cna.com.tw"
+
+  # --- 高流量媒體（News Sitemap 直連，不信任 lastmod） ---
+  - id: "ettoday_news"
+    name: "ETtoday新聞雲"
+    type: "sitemap_news"
+    monitor_zero_yield: true
+    urls:
+      - "https://www.ettoday.net/news-sitemap.xml"
+    fallback_domain: "ettoday.net"
+
+  - id: "tvbs_news"
+    name: "TVBS新聞網"
+    type: "sitemap_news"
+    monitor_zero_yield: true
+    urls:
+      - "https://news.tvbs.com.tw/sitemap.xml"
+    fallback_domain: "tvbs.com.tw"
+
+  - id: "setn_news"
+    name: "三立新聞網"
+    type: "sitemap_news"
+    monitor_zero_yield: false
+    urls:
+      - "https://www.setn.com/sitemap.xml"
+    fallback_domain: "setn.com"
+
+  # --- 房產垂直專業媒體與中央部會（先走 Google News site: 零維護保底） ---
+  - id: "housefun_news"
+    name: "好房網News"
+    type: "gnews_site"
+    monitor_zero_yield: false
+    site_domain: "news.housefun.com.tw"
+    extra_query: "(台北 OR 北市 OR 地政 OR 實價登錄 OR 預售屋)"
+
+  - id: "news_591"
+    name: "591新聞"
+    type: "gnews_site"
+    monitor_zero_yield: false
+    site_domain: "news.591.com.tw"
+    extra_query: "(台北 OR 北市 OR 重劃 OR 徵收 OR 實價登錄)"
+
+  - id: "mygonews"
+    name: "MyGoNews"
+    type: "gnews_site"
+    monitor_zero_yield: false
+    site_domain: "mygonews.com"
+    extra_query: "(台北 OR 北市 OR 地政)"
+
+  - id: "moi_land"
+    name: "內政部地政司/國土署"
+    type: "gnews_site"
+    monitor_zero_yield: false
+    site_domain: "moi.gov.tw"
+    extra_query: "(地政 OR 實價登錄 OR 預售屋 OR 區段徵收 OR 租賃)"
+
+  # --- PTT 房板前置雷達 ---
+  - id: "ptt_home_sale"
+    name: "PTT房板"
+    type: "ptt_home_sale"
+    monitor_zero_yield: false
+    board: "home-sale"
+    pages: 3
