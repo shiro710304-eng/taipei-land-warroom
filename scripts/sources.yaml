@@ -2,7 +2,7 @@ polling_defaults:
   timeout_sec: 12
   user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
   max_age_days: 3
-  batch_size: 20
+  batch_size: 5
 
 # Google News 動態查詢分包（避免單一查詢過長）
 gnews_topic_queries:
@@ -31,9 +31,7 @@ sources:
     type: "rss"
     monitor_zero_yield: true
     urls:
-      - "https://news.ltn.com.tw/rss/focus.xml"
       - "https://news.ltn.com.tw/rss/society.xml"
-      - "https://estate.ltn.com.tw/rss/all.xml"
     fallback_domain: "ltn.com.tw"
 
   - id: "cna_news"
@@ -45,7 +43,7 @@ sources:
       - "https://feeds.feedburner.com/rsscna/local"
     fallback_domain: "cna.com.tw"
 
-  # --- 高流量媒體（News Sitemap 直連，不信任 lastmod） ---
+  # --- 高流量媒體（News Sitemap / Google News site: 穩定收網） ---
   - id: "ettoday_news"
     name: "ETtoday新聞雲"
     type: "sitemap_news"
@@ -56,11 +54,10 @@ sources:
 
   - id: "tvbs_news"
     name: "TVBS新聞網"
-    type: "sitemap_news"
+    type: "gnews_site"
     monitor_zero_yield: true
-    urls:
-      - "https://news.tvbs.com.tw/sitemap.xml"
-    fallback_domain: "tvbs.com.tw"
+    site_domain: "tvbs.com.tw"
+    extra_query: "(台北 OR 北市 OR 地政)"
 
   - id: "setn_news"
     name: "三立新聞網"

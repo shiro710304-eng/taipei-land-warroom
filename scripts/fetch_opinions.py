@@ -118,7 +118,7 @@ def fetch_gas_config() -> Dict:
     resp = requests.post(
         GAS_API_URL,
         json={"action": "get_engine_config", "bot_token": BOT_TOKEN},
-        timeout=20,
+        timeout=30,
     )
     resp.raise_for_status()
     data = resp.json()
@@ -127,27 +127,38 @@ def fetch_gas_config() -> Dict:
     return data
 
 
-def http_get_bytes(url: str, headers: Dict, timeout: int = 12, cookies: Optional[Dict] = None) -> Optional[bytes]:
-    try:
-        resp = requests.get(url, headers=headers, cookies=cookies, timeout=timeout)
-        resp.raise_for_status()
-        content = resp.content
-        if url.endswith(".gz") or content[:2] == b"\x1f\x8b":
-            content = gzip.decompress(content)
-        return content
-    except Exception as exc:
-        print(f"[WARN] GET 失敗 {url}: {exc}")
-        return None
+def http_get_bytes(
+    url: str,
+    headers: Dict,
+    timeout: int = 12,
+    cookies: Optional[Dict] = None,
+    retries: int = 1,
+) -> Optional[bytes]:
+    for attempt in range(retries + 1):
+        try:
+            resp = requests.get(url, headers=headers, cookies=cookies, timeout=timeout)
+            resp.raise_for_status()
+            content = resp.content
+            if url.endswith(".gz") or content[:2] == b"\x1f\x8b":
+                content = gzip.decompress(content)
+            return content
+        except Exception as exc:
+            if attempt < retries:
+                time.sleep(1.5)
+                continue
+            print(f"[WARN] GET 失敗 {url}: {exc}", flush=True)
+            return None
+    return None
 
 
 def parse_rss_feed(url: str, source_name: str, headers: Dict, timeout: int) -> List[Dict]:
-    raw = http_get_bytes(url, headers, timeout)
+    raw = http_get_bytes(url, headers, timeout, retries=1)
     if not raw:
         return []
     try:
         root = ET.fromstring(raw)
     except ET.ParseError as exc:
-        print(f"[WARN] RSS XML 解析失敗 {url}: {exc}")
+        print(f"[WARN] RSS XML 解析失敗 {url}: {exc}", flush=True)
         return []
 
     items = []
@@ -172,13 +183,13 @@ def parse_rss_feed(url: str, source_name: str, headers: Dict, timeout: int) -> L
 def parse_news_sitemap(url: str, source_name: str, headers: Dict, timeout: int, cutoff_dt: datetime, depth: int = 0) -> List[Dict]:
     if depth > 2:
         return []
-    raw = http_get_bytes(url, headers, timeout)
+    raw = http_get_bytes(url, headers, timeout, retries=1)
     if not raw:
         return []
     try:
         root = ET.fromstring(raw)
     except ET.ParseError as exc:
-        print(f"[WARN] Sitemap XML 解析失敗 {url}: {exc}")
+        print(f"[WARN] Sitemap XML 解析失敗 {url}: {exc}", flush=True)
         return []
 
     tag = root.tag.lower()
@@ -227,13 +238,13 @@ def build_gnews_rss_url(query: str) -> str:
 
 
 def fetch_ptt_home_sale(board: str, pages: int, headers: Dict, timeout: int) -> List[Dict]:
-    """PTT home-sale 4 道漏斗爬蟲"""
+    """PTT home-sale 4 道漏斗爬蟲（含 500 重試）"""
     cookies = {"over18": "1"}
     next_url = f"https://www.ptt.cc/bbs/{board}/index.html"
     matched_items: List[Dict] = []
 
     for _ in range(pages):
-        raw = http_get_bytes(next_url, headers, timeout, cookies=cookies)
+        raw = http_get_bytes(next_url, headers, timeout, cookies=cookies, retries=2)
         if not raw:
             break
         soup = BeautifulSoup(raw.decode("utf-8", errors="ignore"), "html.parser")
@@ -261,7 +272,7 @@ def fetch_ptt_home_sale(board: str, pages: int, headers: Dict, timeout: int) -> 
                 continue
 
             # 抓內文前 500 字做第 2、3 道判斷
-            art_raw = http_get_bytes(link, headers, timeout, cookies=cookies)
+            art_raw = http_get_bytes(link, headers, timeout, cookies=cookies, retries=1)
             if not art_raw:
                 continue
             art_soup = BeautifulSoup(art_raw.decode("utf-8", errors="ignore"), "html.parser")
@@ -269,7 +280,6 @@ def fetch_ptt_home_sale(board: str, pages: int, headers: Dict, timeout: int) -> 
             if not main_el:
                 continue
 
-            # 統計留言與噓文數
             pushes = main_el.select("div.push")
             total_comments = len(pushes)
             boo_count = sum(1 for p in pushes if "噓" in (p.select_one(".push-tag").get_text() if p.select_one(".push-tag") else ""))
@@ -298,7 +308,6 @@ def fetch_ptt_home_sale(board: str, pages: int, headers: Dict, timeout: int) -> 
             })
             time.sleep(0.3)
 
-        # 找上一頁連結
         prev_btn = soup.select_one("div.btn-group-paging a:nth-of-type(2)")
         if not prev_btn or not prev_btn.get("href"):
             break
@@ -320,22 +329,32 @@ def pass_local_hard_filter(item: Dict, include_kws: List[str], exclude_kws: List
     return True
 
 
-def post_ingest_batch(items: List[Dict], batch_size: int = 20) -> Tuple[int, int]:
+def post_ingest_batch(items: List[Dict], batch_size: int = 5) -> Tuple[int, int, int]:
     total_inserted = 0
     total_filtered = 0
+    failed_batches = 0
     for i in range(0, len(items), batch_size):
+        batch_no = i // batch_size + 1
         chunk = items[i : i + batch_size]
-        resp = requests.post(
-            GAS_API_URL,
-            json={"action": "ingest_batch", "bot_token": BOT_TOKEN, "items": chunk},
-            timeout=60,
-        )
-        resp.raise_for_status()
-        res = resp.json()
-        total_inserted += int(res.get("inserted", 0))
-        total_filtered += int(res.get("filtered_out", 0))
-        print(f"[BATCH {i // batch_size + 1}] 送出 {len(chunk)} 則 -> 入庫 {res.get('inserted', 0)} / 濾除 {res.get('filtered_out', 0)} / 重複 {res.get('skipped_dup', 0)}")
-    return total_inserted, total_filtered
+        try:
+            resp = requests.post(
+                GAS_API_URL,
+                json={"action": "ingest_batch", "bot_token": BOT_TOKEN, "items": chunk},
+                timeout=150,
+            )
+            resp.raise_for_status()
+            res = resp.json()
+            total_inserted += int(res.get("inserted", 0))
+            total_filtered += int(res.get("filtered_out", 0))
+            print(
+                f"[BATCH {batch_no}] 送出 {len(chunk)} 則 -> "
+                f"入庫 {res.get('inserted', 0)} / 濾除 {res.get('filtered_out', 0)} / 重複 {res.get('skipped_dup', 0)}",
+                flush=True,
+            )
+        except Exception as exc:
+            failed_batches += 1
+            print(f"[WARN] [BATCH {batch_no}] 送出異常（已略過續跑下一批）：{exc}", flush=True)
+    return total_inserted, total_filtered, failed_batches
 
 
 def main() -> None:
@@ -344,15 +363,15 @@ def main() -> None:
     headers = {"User-Agent": defaults.get("user_agent", "Mozilla/5.0")}
     timeout = int(defaults.get("timeout_sec", 12))
     max_age_days = int(defaults.get("max_age_days", 3))
-    batch_size = int(defaults.get("batch_size", 20))
+    batch_size = int(defaults.get("batch_size", 5))
     cutoff_dt = now_taipei() - timedelta(days=max_age_days)
 
-    print("1. 正在從 GAS 拉取最新關鍵字與白名單（SSOT）...")
+    print("1. 正在從 GAS 拉取最新關鍵字與白名單（SSOT）...", flush=True)
     engine_cfg = fetch_gas_config()
     include_kws = engine_cfg.get("include_keywords", [])
     exclude_kws = engine_cfg.get("exclude_keywords", [])
     whitelist_names = [w.get("name", "") for w in engine_cfg.get("whitelist", []) if isinstance(w, dict)]
-    print(f"   取得 include={len(include_kws)}、exclude={len(exclude_kws)}、whitelist={len(whitelist_names)}")
+    print(f"   取得 include={len(include_kws)}、exclude={len(exclude_kws)}、whitelist={len(whitelist_names)}", flush=True)
 
     state = load_state()
     seen_urls = state.setdefault("seen_urls", {})
@@ -367,7 +386,7 @@ def main() -> None:
     for gq in cfg_yaml.get("gnews_topic_queries", []):
         g_url = build_gnews_rss_url(gq["query"])
         fetched = parse_rss_feed(g_url, gq["name"], headers, timeout)
-        print(f"[SOURCE] {gq['name']}: 原始抓取 {len(fetched)} 則")
+        print(f"[SOURCE] {gq['name']}: 原始抓取 {len(fetched)} 則", flush=True)
         raw_candidates.extend(fetched)
 
     # 3. 各媒體與社群來源
@@ -393,9 +412,9 @@ def main() -> None:
         if len(fetched) == 0 and src.get("fallback_domain"):
             fb_q = f"site:{src['fallback_domain']} (台北 OR 北市 OR 地政)"
             fetched = parse_rss_feed(build_gnews_rss_url(fb_q), f"{sname}(備援)", headers, timeout)
-            print(f"[FALLBACK] {sname} 切換備援抓取：{len(fetched)} 則")
+            print(f"[FALLBACK] {sname} 切換備援抓取：{len(fetched)} 則", flush=True)
         else:
-            print(f"[SOURCE] {sname}: 原始抓取 {len(fetched)} 則")
+            print(f"[SOURCE] {sname}: 原始抓取 {len(fetched)} 則", flush=True)
 
         # 零產出健康度監控（上班日超過 24 小時為 0 則標記告警）
         if len(fetched) > 0:
@@ -448,7 +467,7 @@ def main() -> None:
         seen_urls[u_key] = now_ts
 
         if PTT_OBSERVE_ONLY:
-            print(f"[PTT觀察模式] 命中：{p_item['title']} | {p_item['url']}")
+            print(f"[PTT觀察模式] 命中：{p_item['title']} | {p_item['url']}", flush=True)
             state.setdefault("ptt_observe_log", []).append({
                 "time": fmt_taipei(now_taipei()),
                 "title": p_item["title"],
@@ -467,17 +486,18 @@ def main() -> None:
                 "flags": p_item.get("flags", "[PTT前置雷達]"),
             })
 
-    print(f"\n=== 篩選完成：準備分批送出 {len(to_send)} 則至 GAS ===")
+    print(f"\n=== 篩選完成：準備分批送出 {len(to_send)} 則至 GAS（每批 {batch_size} 則） ===", flush=True)
     if to_send:
-        ins, flt = post_ingest_batch(to_send, batch_size=batch_size)
-        print(f"=== 本輪入庫完成：入庫 {ins} 則／AI 濾除 {flt} 則 ===")
+        ins, flt, failed = post_ingest_batch(to_send, batch_size=batch_size)
+        print(f"=== 本輪入庫完成：入庫 {ins} 則／AI 濾除 {flt} 則／異常批次 {failed} ===", flush=True)
 
     if zero_yield_alerts:
-        print("\n[⚠️ ZERO-YIELD ALERT] 偵測到以下主力來源異常：")
+        print("\n[⚠️ ZERO-YIELD ALERT] 偵測到以下主力來源異常：", flush=True)
         for msg in zero_yield_alerts:
-            print("  -", msg)
+            print("  -", msg, flush=True)
 
     save_state(state)
+    print("=== crawler_state.json 已儲存完成 ===", flush=True)
 
 
 if __name__ == "__main__":
