@@ -143,7 +143,19 @@
         <span class="fw-bold fs-5" style="color: var(--accent-soft);">🛠️ 幕僚初審與 AI 校正台</span>
         <span id="pendingCountBadge" class="badge rounded-pill text-bg-warning">待審 0 筆</span>
       </div>
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <div class="btn-group">
+          <button id="ingestNowBtn" type="button" class="btn btn-outline-success btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+            ⚡ 立即收案
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end small">
+            <li><button class="dropdown-item js-ingest-trigger" data-target="all">⚡ 全部管線立即巡檢</button></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><button class="dropdown-item js-ingest-trigger" data-target="word">📄 每日輿情 Word（方案 B）</button></li>
+            <li><button class="dropdown-item js-ingest-trigger" data-target="txt">💬 LINE 對話 .txt（近 3 天）</button></li>
+            <li><button class="dropdown-item js-ingest-trigger" data-target="muse">📡 Meta Muse 中繼表</button></li>
+          </ul>
+        </div>
         <button id="openGuideTopBtn" class="btn btn-outline-info btn-sm">❓ 分工與燈號速查</button>
         <button id="refreshBtn" class="btn btn-outline-secondary btn-sm">🔄 重新整理</button>
         <a href="index.html" class="btn btn-outline-primary btn-sm">🏛️ 回總覽看板</a>
@@ -284,9 +296,7 @@
     const VIEW_KEY_STORE = 'WARROOM_VIEW_KEY';
     const STAFF_KEY_STORE = 'WARROOM_STAFF_KEY';
 
-    // 依序排列局本部 6 科＋開發總隊
     const CORE_CO_UNITS = ['測繪科', '登記科', '地價科', '交易科', '地用科', '開發科', '開發總隊'];
-    // 點擊「地所 ▾」後展開
     const OFFICE_CO_UNITS = ['松山地政', '古亭地政', '建成地政', '士林地政', '中山地政', '大安地政', '待確認地所'];
 
     const DISTRICTS = [
@@ -409,10 +419,9 @@
       area.insertAdjacentHTML('afterbegin', `
         <div id="${id}" class="alert alert-${type} py-2 px-3 small shadow-sm mb-2">${escapeHtml(msg)}</div>
       `);
-      setTimeout(() => { const el = document.getElementById(id); if (el) el.remove(); }, 4500);
+      setTimeout(() => { const el = document.getElementById(id); if (el) el.remove(); }, 5500);
     }
 
-    // 同步主辦單位與協辦列互斥（已是主辦就隱藏並取消勾選）
     function syncMainAndCoUnits(card) {
       const mainVal = card.querySelector('.js-main-unit').value;
       card.querySelectorAll('.co-chip').forEach(chip => {
@@ -434,6 +443,37 @@
       const isOpen = !officeBox.classList.contains('d-none');
       toggleBtn.textContent = activeCnt > 0 ? `地所 (${activeCnt}) ${isOpen ? '▴' : '▾'}` : `地所 ${isOpen ? '▴' : '▾'}`;
       toggleBtn.classList.toggle('has-selected', activeCnt > 0);
+    }
+
+    async function triggerIngestNow(target) {
+      const btn = document.getElementById('ingestNowBtn');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>收案中...';
+
+      try {
+        const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'run_ingest_now',
+            staff_key: getAuthKey(),
+            target: target
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          showToast(`立即收案失敗：${json.message || '未知錯誤'}`, 'danger');
+        } else {
+          showToast(`⚡ 立即收案完成｜${json.summary}`, 'success');
+          await fetchCases();
+        }
+      } catch (err) {
+        showToast(`立即收案連線異常：${err.message}`, 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
     }
 
     async function fetchCases() {
@@ -522,6 +562,7 @@
         }
 
         const isSpokespersonTab = c.review_status === '待發言人裁示';
+        const linkHtml = c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" class="small ms-2 text-decoration-none">🔗 原連結</a>` : '';
 
         return `
           <div class="review-card" id="card_${cid}">
@@ -533,7 +574,7 @@
                 <span class="small text-muted">${cid}</span>
                 ${c.flags ? `<span class="badge text-bg-secondary bg-opacity-75">${escapeHtml(c.flags.replace(/\[關聯:[^\]]+\]/g, '').trim())}</span>` : ''}
               </div>
-              <span class="small text-muted">收錄：${escapeHtml((c.collected_at || '').slice(5, 16))}</span>
+              <span class="small text-muted">收錄：${escapeHtml((c.collected_at || '').slice(5, 16))}${linkHtml}</span>
             </div>
 
             <h5 class="fw-bold mb-1">${escapeHtml(c.title)}</h5>
@@ -629,7 +670,6 @@
         `;
       }).join('');
 
-      // 綁定互動事件
       document.querySelectorAll('.review-card').forEach(card => {
         const mainSel = card.querySelector('.js-main-unit');
         mainSel.addEventListener('change', () => syncMainAndCoUnits(card));
@@ -732,6 +772,10 @@
         btnEl.textContent = origText;
       }
     }
+
+    document.querySelectorAll('.js-ingest-trigger').forEach(btn => {
+      btn.addEventListener('click', () => triggerIngestNow(btn.dataset.target));
+    });
 
     document.getElementById('openGuideTopBtn').addEventListener('click', () => openGuideModal(''));
     document.getElementById('authSubmitBtn').addEventListener('click', () => {
