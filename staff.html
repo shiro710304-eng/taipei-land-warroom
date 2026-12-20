@@ -285,6 +285,8 @@
 
     let allCases = [];
     let activeTab = '待幕僚初審';
+    let currentRoleMode = 'staff';
+    let hasAutoSwitchedApproverTab = false;
     let allSubFilter = 'ALL';
     let authFailCount = 0, cooldownTimer = null;
     let selectedBatchIds = new Set();
@@ -599,14 +601,14 @@
             <div class="col-12 d-flex flex-wrap justify-content-end gap-2 mt-3 mobile-action-grid">
               <div class="btn-group"><button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">狀態／移除</button><ul class="dropdown-menu dropdown-menu-end small">
                 <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="set_observing">👁️ 列入觀察中（保留比對，不進長官精簡視角）</button></li>
-                <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="confirm_clarified">✅ 確認正式列入 [已澄清]</button></li>
+                ${currentRoleMode === 'approver' ? `<li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="confirm_clarified">✅ 確認正式列入 [已澄清]</button></li>` : ''}
                 <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="toggle_exec_visible">👔 ${isExecShown ? '取消呈閱長官' : '手動呈閱長官（長官精簡視角）'}</button></li>
                 <li><hr class="dropdown-divider"></li>
                 <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="resolve">📦 已解決／免追結案</button></li>
                 <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="delete_direct">🧹 直接刪除</button></li>
                 <li><button class="dropdown-item text-danger js-btn-action" data-id="${cid}" data-decision="delete_fp">🗑️ 誤抓排除</button></li>
               </ul></div>
-              ${isLocked ? '' : (isSpokespersonTab ? `<button class="btn btn-primary btn-sm js-btn-action" data-id="${cid}" data-decision="spokesperson_return">↩️ 發言人裁示續辦</button>` : `<button class="btn btn-outline-warning text-dark btn-sm js-btn-escalate" data-id="${cid}" data-title="${escapeHtml(c.title)}">⚖️ 請發言人裁示</button><button class="btn btn-success btn-sm js-btn-action" data-id="${cid}" data-decision="approve">✅ 核可入庫</button>`)}
+              ${isLocked ? '' : (isSpokespersonTab ? (currentRoleMode === 'approver' ? `<button class="btn btn-primary btn-sm js-btn-action" data-id="${cid}" data-decision="spokesperson_return">↩️ 發言人裁示續辦</button>` : `<span class="badge text-bg-light border text-muted align-self-center">⚖️ 待發言人核定</span>`) : `<button class="btn btn-outline-warning text-dark btn-sm js-btn-escalate" data-id="${cid}" data-title="${escapeHtml(c.title)}">⚖️ 請發言人裁示</button><button class="btn btn-success btn-sm js-btn-action" data-id="${cid}" data-decision="approve">✅ 核可入庫</button>`)}
             </div>
           </div>
         </div>`;
@@ -854,12 +856,18 @@
         authFailCount = 0;
         document.getElementById('authError').classList.add('d-none');
         document.getElementById('authOverlay').classList.add('d-none');
+        currentRoleMode = json.role_mode || 'staff';
         allCases = Array.isArray(json.data) ? json.data : [];
         document.getElementById('pendingCountBadge').textContent = `待審 ${allCases.filter(c => c.review_status === '待幕僚初審').length}`;
         const spokeCnt = allCases.filter(c => c.review_status === '待發言人裁示').length;
         const spBadge = document.getElementById('spokespersonBadge'); spBadge.textContent = spokeCnt; spBadge.classList.toggle('d-none', spokeCnt === 0);
         const obsCnt = allCases.filter(c => c.review_status === '觀察中').length;
         const obBadge = document.getElementById('observingBadge'); obBadge.textContent = obsCnt; obBadge.classList.toggle('d-none', obsCnt === 0);
+        if (currentRoleMode === 'approver' && spokeCnt > 0 && !hasAutoSwitchedApproverTab) {
+          hasAutoSwitchedApproverTab = true;
+          activeTab = '待發言人裁示';
+          document.querySelectorAll('#statusTabs .nav-link').forEach(t => t.classList.toggle('active', t.dataset.status === activeTab));
+        }
         renderCards();
       } catch (err) { document.getElementById('loadingBox').innerHTML = `<span class="text-danger">連線失敗：${escapeHtml(err.message)}</span>`; }
     }

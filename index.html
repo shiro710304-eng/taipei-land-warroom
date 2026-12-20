@@ -263,11 +263,21 @@
         b.textContent = '👔 長官精簡視角';
         n.textContent = '僅顯示：① 待發言人裁示；② 已正式 [已澄清] 之紅燈／擴散升溫／交辦案；③ 幕僚手動 [已呈閱長官] 之案件。';
         staffBtn.classList.add('d-none');
+      } else if (roleMode === 'approver') {
+        b.className = 'badge rounded-pill text-bg-danger';
+        b.textContent = '⚖️ 發言人視角';
+        n.textContent = '目前顯示所有未結案案件（具備幕僚初審與發言人核定權限）。';
+        staffBtn.classList.remove('d-none');
+        const pendingSpoke = allCases.filter(c => c.review_status === '待發言人裁示').length;
+        staffBtn.innerHTML = pendingSpoke > 0
+          ? `⚖️<span class="d-none d-sm-inline ms-1">待裁示</span> <span class="badge rounded-pill text-bg-danger ms-1">${pendingSpoke}</span>`
+          : `🛠️<span class="d-none d-sm-inline ms-1">幕僚與裁示台</span>`;
       } else if (roleMode === 'staff') {
         b.className = 'badge rounded-pill text-bg-primary';
         b.textContent = '🛠️ 幕僚總覽視角';
         n.textContent = '目前顯示所有未結案案件。';
         staffBtn.classList.remove('d-none');
+        staffBtn.innerHTML = `🛠️<span class="d-none d-sm-inline ms-1">幕僚初審台</span>`;
       } else {
         b.className = 'badge rounded-pill text-bg-success';
         b.textContent = '🏛️ 戰情室總覽';
@@ -368,9 +378,9 @@
         document.getElementById('authError').classList.add('d-none');
         document.getElementById('authOverlay').classList.add('d-none');
         roleMode = json.role_mode || 'view';
-        if (roleMode === 'staff') localStorage.setItem(STAFF_KEY_STORE, k);
-        updateRoleNotice();
+        if (roleMode === 'staff' || roleMode === 'approver') localStorage.setItem(STAFF_KEY_STORE, k);
         allCases = Array.isArray(json.data) ? json.data : [];
+        updateRoleNotice();
         document.getElementById('lastSyncBadge').textContent = '更新於 ' + new Date().toLocaleTimeString('zh-TW', { hour12: false });
         renderTable();
       } catch (err) {
