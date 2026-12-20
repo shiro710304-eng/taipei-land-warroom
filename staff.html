@@ -9,8 +9,8 @@
     :root { --bg-cream:#FFFDF9; --card-bg:#FFFFFF; --border-soft:#EAE5DC; --text-main:#2F2E2C; --red-bg:#FDECEC; --red-text:#B42318; --yellow-bg:#FEF6E0; --yellow-text:#9A6700; --green-bg:#E8F6EE; --green-text:#146C43; --accent-soft:#4A6B82; }
     body { background-color:var(--bg-cream); color:var(--text-main); font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; font-size:16px; }
     .navbar-soft { background:#FFFFFF; border-bottom:1px solid var(--border-soft); }
-    .review-card { background:var(--card-bg); border:1px solid var(--border-soft); border-radius:16px; padding:1.25rem; margin-bottom:1rem; box-shadow:0 2px 8px rgba(0,0,0,0.02); }
-    .compact-row { background:#FFFFFF; border:1px solid var(--border-soft); border-radius:12px; padding:0.65rem 0.95rem; margin-bottom:0.5rem; cursor:pointer; transition:background-color 0.12s; }
+    .review-card { background:var(--card-bg); border:1px solid var(--border-soft); border-radius:16px; padding:1.15rem; margin-bottom:1rem; box-shadow:0 2px 8px rgba(0,0,0,0.02); }
+    .compact-row { background:#FFFFFF; border:1px solid var(--border-soft); border-radius:12px; padding:0.7rem 0.9rem; margin-bottom:0.5rem; cursor:pointer; transition:background-color 0.12s; }
     .compact-row:hover { background:#FAF7F0; }
     .badge-light-red { background:var(--red-bg); color:var(--red-text); font-weight:600; }
     .badge-light-yellow { background:var(--yellow-bg); color:var(--yellow-text); font-weight:600; }
@@ -32,6 +32,25 @@
     .pw-toggle-btn:hover { background:#F8F9FA; color:#212529; }
     .contact-highlight { color:#B42318 !important; font-weight:700; background:#FDECEC; padding:0.35rem 0.6rem; border-radius:8px; }
     .section-title { font-size:0.95rem; font-weight:700; color:#4A6B82; margin:1.1rem 0 0.5rem; }
+
+    /* 手機版單行橫滑狀態分頁 */
+    .status-tabs-scroll { display:flex; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; gap:0.4rem; padding-bottom:4px; scrollbar-width:none; }
+    .status-tabs-scroll::-webkit-scrollbar { display:none; }
+    .status-tabs-scroll .nav-item { flex:0 0 auto; }
+    .status-tabs-scroll .nav-link { white-space:nowrap; border-radius:999px; border:1px solid var(--border-soft); background:#FFFFFF; color:var(--text-main); padding:0.35rem 0.75rem; font-size:0.88rem; }
+    .status-tabs-scroll .nav-link.active { background:#0D6EFD; color:#FFFFFF; border-color:#0D6EFD; }
+
+    /* 批次通知工具列與勾選區 */
+    .batch-bar { background:#FFFFFF; border:1px solid var(--border-soft); border-radius:14px; padding:0.65rem 0.85rem; }
+    .batch-chk-wrap { display:flex; align-items:center; justify-content:center; padding:0.25rem 0.4rem 0.25rem 0.1rem; cursor:pointer; }
+    .batch-chk-wrap input[type="checkbox"] { width:1.15rem; height:1.15rem; cursor:pointer; margin:0; }
+
+    @media (max-width: 767.98px) {
+      .review-card { padding:0.95rem; }
+      .mobile-action-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; width:100%; }
+      .mobile-action-grid .btn-group { grid-column:1 / -1; }
+      .mobile-action-grid .btn { padding-top:0.45rem; padding-bottom:0.45rem; }
+    }
   </style>
 </head>
 <body>
@@ -51,12 +70,16 @@
   </div>
 
   <nav class="navbar navbar-soft sticky-top py-2">
-    <div class="container-fluid px-3 px-md-4">
-      <div class="d-flex align-items-center gap-2">
-        <span class="fw-bold fs-6 fs-md-5" style="color:var(--accent-soft);">🛠️ 幕僚初審與 AI 校正台</span>
-        <span id="pendingCountBadge" class="badge rounded-pill text-bg-warning">待審 0 筆</span>
+    <div class="container-fluid px-3 px-md-4 flex-nowrap">
+      <div class="d-flex align-items-center gap-2 text-truncate">
+        <span class="fw-bold fs-6 fs-md-5 text-truncate" style="color:var(--accent-soft);">
+          🛠️ <span class="d-none d-md-inline">幕僚初審與 AI 校正台</span><span class="d-md-none">幕僚初審台</span>
+        </span>
+        <span id="pendingCountBadge" class="badge rounded-pill text-bg-warning flex-shrink-0">待審 0</span>
       </div>
-      <div class="d-flex align-items-center gap-2 flex-wrap">
+
+      <!-- 電腦版完整工具列 -->
+      <div class="d-none d-md-flex align-items-center gap-2 flex-shrink-0">
         <button id="openAssignBtn" class="btn btn-primary btn-sm">＋ 交辦立案</button>
         <div class="btn-group">
           <button id="ingestNowBtn" type="button" class="btn btn-outline-success btn-sm dropdown-toggle" data-bs-toggle="dropdown">⚡ 立即收案</button>
@@ -73,18 +96,52 @@
         <a href="index.html" class="btn btn-outline-dark btn-sm">🏛️ 總覽看板</a>
         <button id="logoutBtn" class="btn btn-link btn-sm text-muted text-decoration-none px-1">登出</button>
       </div>
+
+      <!-- 手機版精簡單行工具列 -->
+      <div class="d-flex d-md-none align-items-center gap-1 flex-shrink-0">
+        <button id="openAssignBtnMobile" class="btn btn-primary btn-sm px-2">＋ 交辦</button>
+        <div class="btn-group">
+          <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle px-2" data-bs-toggle="dropdown" aria-expanded="false">☰ 更多</button>
+          <ul class="dropdown-menu dropdown-menu-end small shadow-sm">
+            <li><button class="dropdown-item" id="refreshBtnMobile">🔄 重新整理</button></li>
+            <li><a class="dropdown-item" href="index.html">🏛️ 總覽看板</a></li>
+            <li><button class="dropdown-item" id="openGuideTopBtnMobile">❓ 分工速查</button></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><h6 class="dropdown-header py-1">⚡ 立即收案</h6></li>
+            <li><button class="dropdown-item js-ingest-trigger" data-target="all">⚡ 全部管線巡檢</button></li>
+            <li><button class="dropdown-item js-ingest-trigger" data-target="word">📄 每日輿情 Word</button></li>
+            <li><button class="dropdown-item js-ingest-trigger" data-target="txt">💬 LINE 對話 .txt</button></li>
+            <li><button class="dropdown-item js-ingest-trigger" data-target="muse">📡 Meta Muse 中繼表</button></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><button class="dropdown-item text-danger" id="logoutBtnMobile">登出</button></li>
+          </ul>
+        </div>
+      </div>
     </div>
   </nav>
 
-  <main class="container py-4" style="max-width:1040px;">
-    <ul class="nav nav-pills mb-3 gap-2 flex-wrap" id="statusTabs">
-      <li class="nav-item"><button class="nav-link active btn-sm" data-status="待幕僚初審">⏳ 待幕僚初審</button></li>
-      <li class="nav-item"><button class="nav-link btn-sm" data-status="待發言人裁示">⚖️ 待發言人裁示 <span id="spokespersonBadge" class="badge rounded-pill text-bg-danger d-none ms-1">0</span></button></li>
-      <li class="nav-item"><button class="nav-link btn-sm" data-status="已初審核可">✅ 已初審核可（追蹤中）</button></li>
+  <main class="container py-3 py-md-4" style="max-width:1040px;">
+    <ul class="nav nav-pills mb-3 status-tabs-scroll" id="statusTabs">
+      <li class="nav-item"><button class="nav-link active btn-sm" data-status="待幕僚初審">⏳ <span class="d-none d-md-inline">待幕僚初審</span><span class="d-md-none">待初審</span></button></li>
+      <li class="nav-item"><button class="nav-link btn-sm" data-status="待發言人裁示">⚖️ <span class="d-none d-md-inline">待發言人裁示</span><span class="d-md-none">待裁示</span> <span id="spokespersonBadge" class="badge rounded-pill text-bg-danger d-none ms-1">0</span></button></li>
+      <li class="nav-item"><button class="nav-link btn-sm" data-status="已初審核可">✅ <span class="d-none d-md-inline">已初審核可（追蹤中）</span><span class="d-md-none">追蹤中</span></button></li>
       <li class="nav-item"><button class="nav-link btn-sm" data-status="觀察中">👁️ 觀察中 <span id="observingBadge" class="badge rounded-pill text-bg-secondary d-none ms-1">0</span></button></li>
       <li class="nav-item"><button class="nav-link btn-sm" data-status="已解決">📦 已解決</button></li>
-      <li class="nav-item"><button class="nav-link btn-sm" data-status="ALL">📋 全部案件</button></li>
+      <li class="nav-item"><button class="nav-link btn-sm" data-status="ALL">📋 <span class="d-none d-md-inline">全部案件</span><span class="d-md-none">全部</span></button></li>
     </ul>
+
+    <!-- 已初審核可：批次 TaipeiON 通知工具列 -->
+    <div id="batchNotifyBar" class="batch-bar mb-3 d-none">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-1">
+          <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="batchSelectAllBtn">全選</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="batchSelectClearBtn">清除</button>
+          <button type="button" class="btn btn-outline-warning text-dark btn-sm py-0 px-2" id="batchSelectUnrepliedBtn">僅未回報</button>
+          <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" id="batchSelectRedYellowBtn">紅黃燈</button>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="openBatchNotifyBtn" disabled>📋 產製 TaipeiON 通知 (0)</button>
+      </div>
+    </div>
 
     <div id="allFilterBar" class="card border-0 shadow-sm p-3 mb-3 d-none" style="border-radius:14px;">
       <div class="row g-2 align-items-center">
@@ -108,6 +165,33 @@
     <div id="emptyBox" class="text-center py-5 text-muted d-none">太棒了！目前沒有符合此狀態的案件。</div>
     <div id="cardList"></div>
   </main>
+
+  <!-- 批次 TaipeiON 通知預覽 Modal（A 詳細版 + C 簡單版 共存） -->
+  <div class="modal fade" id="batchNotifyModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content" style="border-radius:16px;">
+        <div class="modal-header border-bottom-0 pb-1">
+          <h5 class="modal-title fw-bold">📋 TaipeiON 批次通報清單</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body pt-2">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div class="btn-group btn-group-sm" role="group" id="batchModeSwitch">
+              <button type="button" class="btn btn-primary active" data-mode="detail">📌 詳細版（依單位列案名）</button>
+              <button type="button" class="btn btn-outline-primary" data-mode="simple">⚡ 簡單版（純權管點名）</button>
+            </div>
+            <span id="batchModalMeta" class="small text-muted"></span>
+          </div>
+          <textarea id="batchNotifyText" class="form-control small" rows="12" style="font-family:inherit; line-height:1.6;"></textarea>
+          <div class="small text-muted mt-2">可直接微調文字（例如補上回復期限），再按下方一鍵複製貼至 TaipeiON。</div>
+        </div>
+        <div class="modal-footer border-top-0">
+          <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button>
+          <button type="button" class="btn btn-primary btn-sm" id="copyBatchNotifyBtn">📋 一鍵複製通知文字</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="modal fade" id="assignModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
@@ -203,12 +287,21 @@
     let activeTab = '待幕僚初審';
     let allSubFilter = 'ALL';
     let authFailCount = 0, cooldownTimer = null;
+    let selectedBatchIds = new Set();
+    let currentBatchMode = 'detail';
     const guideModal = new bootstrap.Modal(document.getElementById('guideModal'));
     const compareModal = new bootstrap.Modal(document.getElementById('compareModal'));
     const mediaModal = new bootstrap.Modal(document.getElementById('mediaLinksModal'));
     const assignModal = new bootstrap.Modal(document.getElementById('assignModal'));
+    const batchNotifyModal = new bootstrap.Modal(document.getElementById('batchNotifyModal'));
 
     function getAuthKey() { return localStorage.getItem(STAFF_KEY_STORE) || localStorage.getItem(VIEW_KEY_STORE) || ''; }
+    function getPortalBaseUrl() {
+      if (location.protocol.startsWith('http')) {
+        return location.origin + location.pathname.replace(/[^/]*$/, '');
+      }
+      return 'https://shiro710304-eng.github.io/taipei-land-warroom/';
+    }
     function decodeEntitiesText(str) {
       const map = { '&amp;':'&', '&lt;':'<', '&gt;':'>', '&quot;':'"', '&#39;':"'", '&sol;':'/', '&bsol;':'\\', '&nbsp;':' ' };
       return String(str || '')
@@ -219,6 +312,7 @@
     function escapeHtml(str) { return decodeEntitiesText(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function escapeRegExp(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
     function getLightClass(light) { return light === '紅燈' ? 'badge-light-red' : (light === '黃燈' ? 'badge-light-yellow' : 'badge-light-green'); }
+    function getLightEmoji(light) { return light === '紅燈' ? '🔴' : (light === '黃燈' ? '🟡' : '🟢'); }
 
     function setupPasswordToggle(inputId, btnId) {
       const inp = document.getElementById(inputId), btn = document.getElementById(btnId);
@@ -276,6 +370,10 @@
       const isOld = dt && !isNaN(dt.getTime()) && ((Date.now() - dt.getTime()) > 14 * 86400 * 1000);
       const oldBadge = isOld ? `<span class="badge text-bg-warning text-dark ms-1">逾14天舊聞</span>` : '';
       return `發布：${escapeHtml(pubShort)}｜收錄：${escapeHtml(colShort)}${oldBadge}`;
+    }
+    function formatShortTime(collectedAt) {
+      const col = String(collectedAt || '').trim();
+      return col ? col.slice(5, 16).replace('T', ' ') : '';
     }
     function showToast(msg, type = 'success') {
       const id = 't_' + Date.now();
@@ -360,6 +458,89 @@
       compareModal.show();
     }
 
+    function updateBatchBarUI() {
+      const btn = document.getElementById('openBatchNotifyBtn');
+      const cnt = selectedBatchIds.size;
+      btn.textContent = `📋 產製 TaipeiON 通知 (${cnt})`;
+      btn.disabled = cnt === 0;
+    }
+
+    function buildBatchNotifyText(mode) {
+      const chosen = allCases.filter(c => selectedBatchIds.has(c.case_id));
+      const todayStr = new Date().toLocaleDateString('zh-TW', { month: '2-digit', day: '2-digit' });
+      const portalUrl = getPortalBaseUrl();
+      const unitMap = {};
+
+      chosen.forEach(c => {
+        const main = (c.main_unit && !c.main_unit.includes('不強派')) ? c.main_unit : '（未指定主辦）';
+        if (!unitMap[main]) unitMap[main] = { mainList: [], coList: [] };
+        unitMap[main].mainList.push(c);
+
+        (c.co_units || '').split(',').map(s => s.trim()).filter(u => u && u !== '待確認地所' && u !== main).forEach(co => {
+          if (!unitMap[co]) unitMap[co] = { mainList: [], coList: [] };
+          unitMap[co].coList.push(c);
+        });
+      });
+
+      const unitNames = Object.keys(unitMap);
+      const lightRank = { '紅燈': 3, '黃燈': 2, '綠燈': 1 };
+
+      if (mode === 'simple') {
+        const lines = [
+          `【北市地政輿情派案提醒｜${todayStr}】`,
+          `本批次已初審核可 ${chosen.length} 案，請以下權責單位至戰情室檢視與回報：`
+        ];
+        unitNames.forEach(u => {
+          const allU = [...unitMap[u].mainList, ...unitMap[u].coList];
+          const r = allU.filter(x => x.light === '紅燈').length;
+          const y = allU.filter(x => x.light === '黃燈').length;
+          const g = allU.filter(x => x.light === '綠燈').length;
+          const parts = [];
+          if (r) parts.push(`🔴${r}`);
+          if (y) parts.push(`🟡${y}`);
+          if (g) parts.push(`🟢${g}`);
+          lines.push(`・${u}（${allU.length} 案${parts.length ? '：' + parts.join('、') : ''}）`);
+        });
+        lines.push('', `🔗 戰情室入口：${portalUrl}`);
+        return lines.join('\n');
+      }
+
+      // 詳細版（A：依單位列案名）
+      const lines = [
+        `【北市地政輿情派案通知｜${todayStr}】`,
+        `本批次計 ${chosen.length} 案，請相關權責單位協助檢視並至系統回報：`
+      ];
+      unitNames.forEach(u => {
+        const mList = unitMap[u].mainList.slice().sort((a, b) => (lightRank[b.light] || 0) - (lightRank[a.light] || 0));
+        const cList = unitMap[u].coList.slice().sort((a, b) => (lightRank[b.light] || 0) - (lightRank[a.light] || 0));
+        lines.push('', `📌 ${u}（主辦 ${mList.length}、協辦 ${cList.length}）`);
+        mList.forEach(c => {
+          lines.push(`・${getLightEmoji(c.light)} ${decodeEntitiesText(c.title)}（${c.case_id}）`);
+        });
+        cList.forEach(c => {
+          lines.push(`・${getLightEmoji(c.light)} ${decodeEntitiesText(c.title)}〔協辦〕（${c.case_id}）`);
+        });
+      });
+      lines.push('', `🔗 請至戰情室檢視詳情與回覆：${portalUrl}`);
+      return lines.join('\n');
+    }
+
+    function openBatchNotifyModal() {
+      const chosen = allCases.filter(c => selectedBatchIds.has(c.case_id));
+      if (!chosen.length) return;
+      const hasRed = chosen.some(c => c.light === '紅燈');
+      currentBatchMode = (chosen.length <= 5 || hasRed) ? 'detail' : 'simple';
+      document.querySelectorAll('#batchModeSwitch button').forEach(b => {
+        const active = b.dataset.mode === currentBatchMode;
+        b.classList.toggle('active', active);
+        b.classList.toggle('btn-primary', active);
+        b.classList.toggle('btn-outline-primary', !active);
+      });
+      document.getElementById('batchModalMeta').textContent = `已選 ${chosen.length} 筆案件`;
+      document.getElementById('batchNotifyText').value = buildBatchNotifyText(currentBatchMode);
+      batchNotifyModal.show();
+    }
+
     function renderFullCard(c, isLocked = false) {
       const curCoSet = new Set((c.co_units || '').split(',').map(s => s.trim()).filter(Boolean));
       const cid = escapeHtml(c.case_id);
@@ -404,7 +585,7 @@
           <div class="p-2 px-3 rounded-3 my-2 small" style="background:#FAF7F0; border:1px solid #EAE5DC;">
             <div class="d-flex justify-content-between align-items-start gap-2">
               <div><strong>AI 摘要：</strong>${escapeHtml(c.summary_30)}</div>
-              <button class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:12px;" type="button" data-bs-toggle="collapse" data-bs-target="#reason_${cid}">🔍 AI 判讀依據</button>
+              <button class="btn btn-outline-secondary btn-sm py-0 px-2 flex-shrink-0" style="font-size:12px;" type="button" data-bs-toggle="collapse" data-bs-target="#reason_${cid}">🔍 AI 判讀依據</button>
             </div>
             <div class="collapse mt-2 pt-2 border-top" id="reason_${cid}"><div class="text-muted">${escapeHtml(cleanText || '無')}</div>${keywords.length ? `<div class="d-flex flex-wrap gap-1 mt-1">${keywords.map(k => `<span class="badge rounded-pill kw-pill"># ${escapeHtml(k)}</span>`).join('')}</div>` : ''}</div>
           </div>
@@ -415,7 +596,7 @@
             <div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">行政區</label><select class="form-select form-select-sm js-district">${DISTRICTS.map(d => `<option value="${d}" ${c.district===d?'selected':''}>${d}</option>`).join('')}</select></div>
             <div class="col-12 col-md-5"><label class="form-label small text-muted mb-1">校正／排除／請示說明</label><input type="text" class="form-control form-control-sm js-reason" /></div>
             <div class="col-12 mt-2"><div class="d-flex flex-wrap gap-1 align-items-center js-co-box">${CORE_CO_UNITS.map(u => `<span class="badge rounded-pill px-2 py-1 co-chip ${curCoSet.has(u)?'active':''} ${c.main_unit===u?'d-none':''}" data-unit="${u}">${u}</span>`).join('')}<span class="badge rounded-pill px-2 py-1 office-toggle-btn js-office-toggle ${hasOfficeActive?'has-selected':''}">地所 ▾</span></div><div class="d-flex flex-wrap gap-1 mt-2 p-2 rounded bg-light border d-none js-office-box">${OFFICE_CO_UNITS.map(u => `<span class="badge rounded-pill px-2 py-1 co-chip ${curCoSet.has(u)?'active':''}" data-unit="${u}">${u}</span>`).join('')}</div></div>
-            <div class="col-12 d-flex flex-wrap justify-content-end gap-2 mt-3">
+            <div class="col-12 d-flex flex-wrap justify-content-end gap-2 mt-3 mobile-action-grid">
               <div class="btn-group"><button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">狀態／移除</button><ul class="dropdown-menu dropdown-menu-end small">
                 <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="set_observing">👁️ 列入觀察中（保留比對，不進長官精簡視角）</button></li>
                 <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="confirm_clarified">✅ 確認正式列入 [已澄清]</button></li>
@@ -431,23 +612,35 @@
         </div>`;
     }
 
-    function renderCompactItem(c, isLocked = false) {
+    function renderCompactItem(c, isLocked = false, withBatchCheckbox = false) {
       const cid = escapeHtml(c.case_id);
       const flags = String(c.flags || '');
       const matrix = buildUnitMatrix(c);
       const warnTag = (c.light === '綠燈' && (c.whitelist_hit || (Number(c.media_count) || 1) >= 2)) ? `<span class="badge rounded-pill text-bg-warning">⚠️ 留意</span>` : '';
       const obsTag = flags.includes('[觀察中升溫]') ? `<span class="badge rounded-pill text-bg-danger">🔥 觀察中升溫</span>` : '';
       const intakeTag = flags.includes('[科內交辦/待幕僚核]') ? `<span class="badge rounded-pill text-bg-info text-dark">單位補建</span>` : '';
+      const checkedAttr = selectedBatchIds.has(c.case_id) ? 'checked' : '';
+      const chkHtml = withBatchCheckbox ? `<label class="batch-chk-wrap flex-shrink-0 js-batch-chk-wrap"><input type="checkbox" class="form-check-input js-batch-chk" value="${cid}" ${checkedAttr} /></label>` : '';
+
       return `
         <div class="mb-2">
-          <div class="compact-row d-flex flex-wrap justify-content-between align-items-center gap-2" data-bs-toggle="collapse" data-bs-target="#collapse_${cid}">
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-              <span class="badge rounded-pill px-2 py-1 ${getLightClass(c.light)}">${escapeHtml(c.light)}</span>
-              ${obsTag}${intakeTag}${warnTag}${renderHeatBadge(c)}
-              <span class="fw-semibold">${escapeHtml(c.title)}</span>
-              <span class="small text-muted">${cid}</span>
+          <div class="compact-row d-flex align-items-start gap-2" data-bs-toggle="collapse" data-bs-target="#collapse_${cid}">
+            ${chkHtml}
+            <div class="flex-grow-1 min-w-0">
+              <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                <div class="d-flex align-items-center gap-1 flex-wrap">
+                  <span class="badge rounded-pill px-2 py-1 ${getLightClass(c.light)}">${escapeHtml(c.light)}</span>
+                  ${obsTag}${intakeTag}${warnTag}${renderHeatBadge(c)}${matrix.summary}
+                </div>
+                <span class="small text-muted flex-shrink-0 d-md-none">${escapeHtml(formatShortTime(c.collected_at))} ▾</span>
+                <span class="small text-muted flex-shrink-0 d-none d-md-inline">${formatDatePair(c.published_at, c.collected_at)} ▾</span>
+              </div>
+              <div class="fw-semibold" style="line-height:1.4;">${escapeHtml(c.title)}</div>
+              <div class="small text-muted mt-1 d-flex flex-wrap gap-2">
+                <span>${escapeHtml(c.main_unit || '')}${c.co_units ? '（協：' + escapeHtml(c.co_units) + '）' : ''}</span>
+                <span>${cid}</span>
+              </div>
             </div>
-            <div class="d-flex align-items-center gap-2 flex-wrap">${matrix.summary}<span class="small text-muted">${formatDatePair(c.published_at, c.collected_at)} ▾</span></div>
           </div>
           <div class="collapse" id="collapse_${cid}">${renderFullCard(c, isLocked)}</div>
         </div>`;
@@ -456,6 +649,7 @@
     function renderCards() {
       document.getElementById('loadingBox').classList.add('d-none');
       document.getElementById('allFilterBar').classList.toggle('d-none', activeTab !== 'ALL');
+      document.getElementById('batchNotifyBar').classList.toggle('d-none', activeTab !== '已初審核可');
 
       if (activeTab === '待幕僚初審') {
         const pending = allCases.filter(c => c.review_status === '待幕僚初審');
@@ -476,11 +670,11 @@
           html += `
             <div class="review-card mt-3" style="background:#FAF7F0;">
               <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                <div><strong>🍃 綠燈・市場感嘆簡易表（${marketNoise.length} 筆）</strong><span class="small text-muted ms-2">已自動抽離含機關/痛點/白名單/多媒體/關聯案</span></div>
+                <div><strong>🍃 綠燈・市場感嘆簡易表（${marketNoise.length} 筆）</strong><span class="small text-muted ms-2 d-none d-md-inline">已自動抽離含機關/痛點/白名單/多媒體/關聯案</span></div>
                 <button type="button" class="btn btn-outline-secondary btn-sm" id="batchResolveNoiseBtn">📦 勾選批次已解決歸檔</button>
               </div>
               <div class="list-group list-group-flush bg-white rounded border">
-                ${marketNoise.map(c => `<label class="list-group-item d-flex align-items-center gap-2 small py-2"><input type="checkbox" class="form-check-input js-noise-chk" value="${escapeHtml(c.case_id)}" /><span class="fw-semibold">${escapeHtml(c.title)}</span><span class="text-muted ms-auto">${escapeHtml(c.source_detail || c.source_type)}</span>${c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" class="text-decoration-none">🔗</a>` : ''}</label>`).join('')}
+                ${marketNoise.map(c => `<label class="list-group-item d-flex align-items-center gap-2 small py-2"><input type="checkbox" class="form-check-input js-noise-chk" value="${escapeHtml(c.case_id)}" /><span class="fw-semibold">${escapeHtml(c.title)}</span><span class="text-muted ms-auto d-none d-sm-inline">${escapeHtml(c.source_detail || c.source_type)}</span>${c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" class="text-decoration-none">🔗</a>` : ''}</label>`).join('')}
               </div>
             </div>`;
         }
@@ -488,10 +682,22 @@
         const batchBtn = document.getElementById('batchResolveNoiseBtn');
         if (batchBtn) batchBtn.addEventListener('click', batchResolveMarketNoise);
       } else if (activeTab === '已初審核可' || activeTab === '觀察中' || activeTab === '待發言人裁示') {
-        const list = allCases.filter(c => c.review_status === activeTab);
-        if (!list.length) { document.getElementById('emptyBox').classList.remove('d-none'); document.getElementById('cardList').innerHTML = ''; return; }
+        const lightRank = { '紅燈': 3, '黃燈': 2, '綠燈': 1 };
+        const list = allCases.filter(c => c.review_status === activeTab).sort((a, b) => {
+          const ra = lightRank[a.light] || 0, rb = lightRank[b.light] || 0;
+          if (ra !== rb) return rb - ra;
+          return String(b.collected_at || '').localeCompare(String(a.collected_at || ''));
+        });
+        if (!list.length) { document.getElementById('emptyBox').classList.remove('d-none'); document.getElementById('cardList').innerHTML = ''; updateBatchBarUI(); return; }
         document.getElementById('emptyBox').classList.add('d-none');
-        document.getElementById('cardList').innerHTML = list.map(c => activeTab === '待發言人裁示' ? renderFullCard(c) : renderCompactItem(c)).join('');
+        const withBatch = activeTab === '已初審核可';
+        // 清理已不在清單內的勾選 ID
+        if (withBatch) {
+          const validIds = new Set(list.map(c => c.case_id));
+          selectedBatchIds.forEach(id => { if (!validIds.has(id)) selectedBatchIds.delete(id); });
+          updateBatchBarUI();
+        }
+        document.getElementById('cardList').innerHTML = list.map(c => activeTab === '待發言人裁示' ? renderFullCard(c) : renderCompactItem(c, false, withBatch)).join('');
       } else if (activeTab === '已解決') {
         const resolved = allCases.filter(c => c.review_status === '已解決');
         if (!resolved.length) { document.getElementById('emptyBox').classList.remove('d-none'); document.getElementById('cardList').innerHTML = ''; return; }
@@ -528,6 +734,12 @@
     }
 
     function bindDynamicEvents() {
+      document.querySelectorAll('.js-batch-chk-wrap').forEach(wrap => wrap.addEventListener('click', (e) => e.stopPropagation()));
+      document.querySelectorAll('.js-batch-chk').forEach(chk => chk.addEventListener('change', () => {
+        if (chk.checked) selectedBatchIds.add(chk.value);
+        else selectedBatchIds.delete(chk.value);
+        updateBatchBarUI();
+      }));
       document.querySelectorAll('.js-open-media').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); openMediaLinksModal(btn.dataset.id); }));
       document.querySelectorAll('.review-card').forEach(card => {
         const mainSel = card.querySelector('.js-main-unit');
@@ -610,13 +822,16 @@
     }
 
     async function triggerIngestNow(target) {
-      const btn = document.getElementById('ingestNowBtn'); const orig = btn.innerHTML; btn.disabled = true; btn.innerHTML = '收案中...';
+      const btn = document.getElementById('ingestNowBtn');
+      const orig = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '收案中...'; }
+      showToast('⚡ 正在執行收案巡檢，請稍候...', 'info');
       try {
         const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'run_ingest_now', staff_key: getAuthKey(), target }) });
         const json = await res.json();
         showToast(json.ok ? `⚡ 立即收案完成｜${json.summary}` : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
         if (json.ok) await fetchCases(false);
-      } finally { btn.disabled = false; btn.innerHTML = orig; }
+      } finally { if (btn) { btn.disabled = false; btn.innerHTML = orig; } }
     }
 
     async function fetchCases(isManualSubmit = false) {
@@ -640,7 +855,7 @@
         document.getElementById('authError').classList.add('d-none');
         document.getElementById('authOverlay').classList.add('d-none');
         allCases = Array.isArray(json.data) ? json.data : [];
-        document.getElementById('pendingCountBadge').textContent = `待審 ${allCases.filter(c => c.review_status === '待幕僚初審').length} 筆`;
+        document.getElementById('pendingCountBadge').textContent = `待審 ${allCases.filter(c => c.review_status === '待幕僚初審').length}`;
         const spokeCnt = allCases.filter(c => c.review_status === '待發言人裁示').length;
         const spBadge = document.getElementById('spokespersonBadge'); spBadge.textContent = spokeCnt; spBadge.classList.toggle('d-none', spokeCnt === 0);
         const obsCnt = allCases.filter(c => c.review_status === '觀察中').length;
@@ -658,21 +873,76 @@
       fetchCases(true);
     }
 
-    setupPasswordToggle('keyInput', 'togglePwBtn');
-    document.getElementById('openAssignBtn').addEventListener('click', () => { initAssignOptions(); document.getElementById('assignCollisionAlert').classList.add('d-none'); document.getElementById('asForceBtn').classList.add('d-none'); assignModal.show(); });
-    document.getElementById('asSubmitBtn').addEventListener('click', () => submitAssignment(false));
-    document.getElementById('asForceBtn').addEventListener('click', () => submitAssignment(true));
-    document.querySelectorAll('.js-ingest-trigger').forEach(btn => btn.addEventListener('click', () => triggerIngestNow(btn.dataset.target)));
-    document.getElementById('openGuideTopBtn').addEventListener('click', () => openGuideModal(''));
-    document.getElementById('authSubmitBtn').addEventListener('click', submitAuth);
-    document.getElementById('keyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAuth(); });
-    document.getElementById('logoutBtn').addEventListener('click', () => {
+    function openAssignModal() {
+      initAssignOptions();
+      document.getElementById('assignCollisionAlert').classList.add('d-none');
+      document.getElementById('asForceBtn').classList.add('d-none');
+      assignModal.show();
+    }
+
+    function doLogout() {
       localStorage.removeItem(STAFF_KEY_STORE);
       localStorage.removeItem(VIEW_KEY_STORE);
       localStorage.removeItem(OFFICE_KEY_STORE);
       window.location.href = 'index.html';
-    });
+    }
+
+    setupPasswordToggle('keyInput', 'togglePwBtn');
+    document.getElementById('openAssignBtn').addEventListener('click', openAssignModal);
+    document.getElementById('openAssignBtnMobile').addEventListener('click', openAssignModal);
+    document.getElementById('asSubmitBtn').addEventListener('click', () => submitAssignment(false));
+    document.getElementById('asForceBtn').addEventListener('click', () => submitAssignment(true));
+    document.querySelectorAll('.js-ingest-trigger').forEach(btn => btn.addEventListener('click', () => triggerIngestNow(btn.dataset.target)));
+    document.getElementById('openGuideTopBtn').addEventListener('click', () => openGuideModal(''));
+    document.getElementById('openGuideTopBtnMobile').addEventListener('click', () => openGuideModal(''));
+    document.getElementById('authSubmitBtn').addEventListener('click', submitAuth);
+    document.getElementById('keyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAuth(); });
+    document.getElementById('logoutBtn').addEventListener('click', doLogout);
+    document.getElementById('logoutBtnMobile').addEventListener('click', doLogout);
     document.getElementById('refreshBtn').addEventListener('click', () => fetchCases(false));
+    document.getElementById('refreshBtnMobile').addEventListener('click', () => fetchCases(false));
+
+    // 批次通知快選事件
+    document.getElementById('batchSelectAllBtn').addEventListener('click', () => {
+      allCases.filter(c => c.review_status === '已初審核可').forEach(c => selectedBatchIds.add(c.case_id));
+      renderCards();
+    });
+    document.getElementById('batchSelectClearBtn').addEventListener('click', () => {
+      selectedBatchIds.clear();
+      renderCards();
+    });
+    document.getElementById('batchSelectUnrepliedBtn').addEventListener('click', () => {
+      selectedBatchIds.clear();
+      allCases.filter(c => c.review_status === '已初審核可').forEach(c => {
+        const m = buildUnitMatrix(c);
+        if (m.total > 0 && m.replied < m.total) selectedBatchIds.add(c.case_id);
+      });
+      renderCards();
+    });
+    document.getElementById('batchSelectRedYellowBtn').addEventListener('click', () => {
+      selectedBatchIds.clear();
+      allCases.filter(c => c.review_status === '已初審核可' && (c.light === '紅燈' || c.light === '黃燈')).forEach(c => selectedBatchIds.add(c.case_id));
+      renderCards();
+    });
+    document.getElementById('openBatchNotifyBtn').addEventListener('click', openBatchNotifyModal);
+    document.querySelectorAll('#batchModeSwitch button').forEach(btn => btn.addEventListener('click', () => {
+      currentBatchMode = btn.dataset.mode;
+      document.querySelectorAll('#batchModeSwitch button').forEach(b => {
+        const active = b.dataset.mode === currentBatchMode;
+        b.classList.toggle('active', active);
+        b.classList.toggle('btn-primary', active);
+        b.classList.toggle('btn-outline-primary', !active);
+      });
+      document.getElementById('batchNotifyText').value = buildBatchNotifyText(currentBatchMode);
+    }));
+    document.getElementById('copyBatchNotifyBtn').addEventListener('click', async () => {
+      const txt = document.getElementById('batchNotifyText').value;
+      await navigator.clipboard.writeText(txt);
+      const btn = document.getElementById('copyBatchNotifyBtn');
+      btn.textContent = '✅ 已複製通知文字';
+      setTimeout(() => { btn.textContent = '📋 一鍵複製通知文字'; }, 1800);
+    });
+
     document.querySelectorAll('#statusTabs .nav-link').forEach(tab => tab.addEventListener('click', () => { document.querySelectorAll('#statusTabs .nav-link').forEach(t => t.classList.remove('active')); tab.classList.add('active'); activeTab = tab.dataset.status; renderCards(); }));
     document.querySelectorAll('#allSubFilterGroup button').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#allSubFilterGroup button').forEach(b => { b.classList.remove('active', 'btn-dark'); b.classList.add('btn-outline-dark'); }); btn.classList.add('active', 'btn-dark'); btn.classList.remove('btn-outline-dark'); allSubFilter = btn.dataset.sub; renderCards(); }));
     document.getElementById('allSearchInput').addEventListener('input', renderCards);
