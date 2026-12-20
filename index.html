@@ -9,72 +9,140 @@
     :root { --bg-cream:#FFFDF9; --card-bg:#FFFFFF; --border-soft:#EAE5DC; --text-main:#2F2E2C; --red-bg:#FDECEC; --red-text:#B42318; --yellow-bg:#FEF6E0; --yellow-text:#9A6700; --green-bg:#E8F6EE; --green-text:#146C43; --accent-soft:#4A6B82; }
     body { background-color:var(--bg-cream); color:var(--text-main); font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; font-size:16px; }
     .navbar-soft { background-color:#FFFFFF; border-bottom:1px solid var(--border-soft); }
-    .kpi-card { background:var(--card-bg); border:1px solid var(--border-soft); border-radius:14px; padding:1rem 1.25rem; }
+    .kpi-card { background:var(--card-bg); border:1px solid var(--border-soft); border-radius:14px; padding:1rem 1.25rem; cursor:pointer; transition:transform 0.12s, box-shadow 0.12s, border-color 0.12s; }
+    .kpi-card:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,0.05); }
+    .kpi-card.active-kpi { outline:2px solid var(--accent-soft); background:#FAF7F0; }
     .kpi-num { font-size:1.9rem; font-weight:700; line-height:1.2; }
     .badge-light-red { background:var(--red-bg); color:var(--red-text); font-weight:600; }
     .badge-light-yellow { background:var(--yellow-bg); color:var(--yellow-text); font-weight:600; }
     .badge-light-green { background:var(--green-bg); color:var(--green-text); font-weight:600; }
     .badge-heat-hot { background:#FFF0E6; color:#C2410C; border:1px solid #FDBA74; font-weight:600; cursor:pointer; }
     .badge-heat-warm { background:#F1F5F9; color:#334155; border:1px solid #CBD5E1; font-weight:600; cursor:pointer; }
+    .badge-urgent { background:#B42318; color:#FFFFFF; font-weight:600; }
+    .badge-warn-tag { background:#FFF3CD; color:#856404; border:1px solid #FFE69C; font-weight:600; }
     .filter-panel, .table-panel { background:var(--card-bg); border:1px solid var(--border-soft); border-radius:14px; }
     .case-row { cursor:pointer; transition:background-color 0.12s; }
     .case-row:hover { background-color:#FAF7F0; }
+    .case-row.row-red-critical { background-color:#FFF5F5; }
+    .case-row.row-red-critical:hover { background-color:#FEECEC; }
     .auth-overlay { position:fixed; inset:0; background:rgba(255,253,249,0.96); z-index:2000; display:flex; align-items:center; justify-content:center; padding:1rem; }
     .auth-box { max-width:420px; width:100%; background:#FFFFFF; border:1px solid var(--border-soft); border-radius:16px; padding:2rem; box-shadow:0 8px 24px rgba(0,0,0,0.05); }
+    .pw-toggle-btn { border-color:#DEE2E6; background:#FFFFFF; color:#6C757D; }
+    .pw-toggle-btn:hover { background:#F8F9FA; color:#212529; }
+    .contact-highlight { color:#B42318 !important; font-weight:700; background:#FDECEC; padding:0.35rem 0.6rem; border-radius:8px; }
+
+    /* 手機版單行燈號膠囊 */
+    .mobile-pill-bar { display:flex; gap:0.4rem; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px; }
+    .mobile-pill-btn { flex:1 0 auto; border:1px solid var(--border-soft); background:#FFFFFF; color:var(--text-main); border-radius:999px; padding:0.4rem 0.7rem; font-size:0.88rem; font-weight:600; text-align:center; white-space:nowrap; }
+    .mobile-pill-btn.active { background:#2F2E2C; color:#FFFFFF; border-color:#2F2E2C; }
+    .mobile-pill-btn.pill-red.active { background:#B42318; border-color:#B42318; color:#FFFFFF; }
+    .mobile-pill-btn.pill-yellow.active { background:#9A6700; border-color:#9A6700; color:#FFFFFF; }
+    .mobile-pill-btn.pill-green.active { background:#146C43; border-color:#146C43; color:#FFFFFF; }
+
+    /* 手機版頂部急報條 */
+    .urgent-banner { background:#FDECEC; border:1px solid #F5C2C7; color:#B42318; border-radius:12px; padding:0.55rem 0.85rem; font-size:0.88rem; font-weight:600; cursor:pointer; }
+
+    /* 手機版全寬卡片 */
+    .mobile-case-card { background:#FFFFFF; border:1px solid var(--border-soft); border-radius:14px; padding:0.9rem 1rem; margin-bottom:0.75rem; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,0.02); }
+    .mobile-case-card.card-red-critical { background:#FFF5F5; border-left:5px solid #D9534F; }
+    .mobile-case-card.card-red-normal { background:#FFFFFF; border-left:3px solid #D9534F; }
+    .mobile-case-card.card-red-clarified { background:#FFFFFF; border-left:3px solid #ADB5BD; }
+    .mobile-card-title { font-weight:700; font-size:1rem; line-height:1.4; color:var(--text-main); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .mobile-card-summary { font-size:0.86rem; color:#5C5852; line-height:1.45; margin-top:0.25rem; }
   </style>
 </head>
 <body>
 
   <div id="authOverlay" class="auth-overlay d-none">
     <div class="auth-box text-center">
-      <h5 class="fw-bold mb-2">臺北市政府地政局</h5>
-      <p class="text-muted small mb-4">智慧輿情戰情室｜請輸入檢視金鑰（VIEW_KEY 或長官精簡 EXEC_KEY）</p>
-      <div class="mb-3 text-start"><input type="password" id="viewKeyInput" class="form-control form-control-lg" placeholder="請輸入金鑰" /></div>
+      <h5 class="fw-bold mb-1">臺北市政府地政局</h5>
+      <div class="fw-semibold text-secondary mb-2">智慧輿情戰情室</div>
+      <p class="text-muted small mb-4">請輸入專屬通行碼，系統將自動進入對應畫面</p>
+      <div class="input-group input-group-lg mb-3">
+        <input type="password" id="viewKeyInput" class="form-control" placeholder="請輸入通行碼" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" />
+        <button class="btn pw-toggle-btn" type="button" id="togglePwBtn" title="顯示／隱藏通行碼" aria-label="顯示或隱藏通行碼">👁️</button>
+      </div>
       <div id="authError" class="text-danger small mb-3 d-none"></div>
       <button id="authSubmitBtn" class="btn btn-dark w-100 py-2">進入戰情室</button>
+      <div id="authContactHint" class="text-muted small mt-3" style="font-size:0.8rem;">如忘記通行碼，請洽新聞聯絡人</div>
     </div>
   </div>
 
   <nav class="navbar navbar-soft sticky-top py-2">
     <div class="container-fluid px-3 px-md-4">
       <div class="d-flex align-items-center gap-2 flex-wrap">
-        <span class="fw-bold fs-5" style="color:var(--accent-soft);">🏛️ 北市地政智慧輿情戰情室</span>
-        <span id="roleModeBadge" class="badge rounded-pill text-bg-light border text-dark">總覽視角</span>
+        <span class="fw-bold fs-6 fs-md-5" style="color:var(--accent-soft);">🏛️ 北市地政智慧輿情戰情室</span>
+        <span id="roleModeBadge" class="badge rounded-pill text-bg-light border text-dark">戰情室總覽</span>
         <span id="lastSyncBadge" class="badge text-bg-light border text-muted fw-normal d-none d-sm-inline">尚未同步</span>
       </div>
-      <div class="d-flex align-items-center gap-2">
-        <button id="refreshBtn" class="btn btn-outline-secondary btn-sm">🔄 重新整理</button>
-        <a href="staff.html" class="btn btn-outline-primary btn-sm">🛠️ 幕僚初審台</a>
-        <button id="logoutBtn" class="btn btn-link btn-sm text-muted text-decoration-none">登出</button>
+      <div class="d-flex align-items-center gap-1 gap-md-2">
+        <button id="refreshBtn" class="btn btn-outline-secondary btn-sm" title="重新整理">🔄<span class="d-none d-md-inline ms-1">重新整理</span></button>
+        <a id="staffNavBtn" href="staff.html" class="btn btn-outline-primary btn-sm d-none">🛠️<span class="d-none d-sm-inline ms-1">幕僚初審台</span></a>
+        <button id="logoutBtn" class="btn btn-link btn-sm text-muted text-decoration-none px-2">登出</button>
       </div>
     </div>
   </nav>
 
-  <main class="container-fluid px-3 px-md-4 py-4">
-    <div id="modeNotice" class="alert alert-light border small py-2 px-3 mb-3"></div>
-    <div class="row g-3 mb-4">
-      <div class="col-6 col-md-3"><div class="kpi-card"><div class="text-muted small">顯示案件總數</div><div id="kpiTotal" class="kpi-num mt-1">0</div></div></div>
-      <div class="col-6 col-md-3"><div class="kpi-card" style="border-left:4px solid #D9534F;"><div class="text-muted small">🔴 紅燈急件／點名</div><div id="kpiRed" class="kpi-num mt-1" style="color:var(--red-text);">0</div></div></div>
-      <div class="col-6 col-md-3"><div class="kpi-card" style="border-left:4px solid #E0A800;"><div class="text-muted small">🟡 黃燈潛在關注</div><div id="kpiYellow" class="kpi-num mt-1" style="color:var(--yellow-text);">0</div></div></div>
-      <div class="col-6 col-md-3"><div class="kpi-card" style="border-left:4px solid #2E8B57;"><div class="text-muted small">🟢 綠燈趨勢掌握</div><div id="kpiGreen" class="kpi-num mt-1" style="color:var(--green-text);">0</div></div></div>
-    </div>
+  <main class="container-fluid px-3 px-md-4 py-3 py-md-4">
+    <div id="modeNotice" class="alert alert-light border small py-2 px-3 mb-3 d-none d-md-block"></div>
 
-    <div class="filter-panel p-3 mb-4">
-      <div class="row g-2 align-items-end">
-        <div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">燈號</label><select id="filterLight" class="form-select form-select-sm"><option value="">全部燈號</option><option value="紅燈">🔴 紅燈</option><option value="黃燈">🟡 黃燈</option><option value="綠燈">🟢 綠燈</option></select></div>
-        <div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">來源管道</label><select id="filterSource" class="form-select form-select-sm"><option value="">全部來源</option></select></div>
-        <div class="col-6 col-md-3"><label class="form-label small text-muted mb-1">權責單位</label><select id="filterUnit" class="form-select form-select-sm"><option value="">全部單位</option></select></div>
-        <div class="col-6 col-md-3"><label class="form-label small text-muted mb-1">關鍵字搜尋</label><input type="text" id="filterKeyword" class="form-control form-control-sm" placeholder="搜尋標題、摘要、案號..." /></div>
-        <div class="col-12 col-md-2"><button id="clearFilterBtn" class="btn btn-light border btn-sm w-100">清除條件</button></div>
+    <!-- 手機版：單行燈號膠囊（可直點篩選） -->
+    <div class="d-md-none mb-2">
+      <div class="mobile-pill-bar" id="mobilePillBar">
+        <button type="button" class="mobile-pill-btn active" data-light="">全部 <span id="mKpiTotal">0</span></button>
+        <button type="button" class="mobile-pill-btn pill-red" data-light="紅燈">🔴 <span id="mKpiRed">0</span></button>
+        <button type="button" class="mobile-pill-btn pill-yellow" data-light="黃燈">🟡 <span id="mKpiYellow">0</span></button>
+        <button type="button" class="mobile-pill-btn pill-green" data-light="綠燈">🟢 <span id="mKpiGreen">0</span></button>
       </div>
     </div>
 
-    <div class="table-panel p-0 overflow-hidden">
-      <div id="loadingBox" class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm me-2"></div>載入最新輿情資料中...</div>
-      <div id="emptyBox" class="text-center py-5 text-muted d-none">目前沒有符合篩選條件的案件。</div>
+    <!-- 頂部急報條（有第 1 級危急紅燈才顯示） -->
+    <div id="urgentBanner" class="urgent-banner mb-3 d-none"></div>
+
+    <!-- 電腦版：4 張 KPI 卡片（可點擊篩選） -->
+    <div class="row g-3 mb-4 d-none d-md-flex">
+      <div class="col-md-3"><div class="kpi-card active-kpi" data-kpi-light=""><div class="text-muted small">顯示案件總數</div><div id="kpiTotal" class="kpi-num mt-1">0</div></div></div>
+      <div class="col-md-3"><div class="kpi-card" data-kpi-light="紅燈" style="border-left:4px solid #D9534F;"><div class="text-muted small">🔴 紅燈急件／點名</div><div id="kpiRed" class="kpi-num mt-1" style="color:var(--red-text);">0</div></div></div>
+      <div class="col-md-3"><div class="kpi-card" data-kpi-light="黃燈" style="border-left:4px solid #E0A800;"><div class="text-muted small">🟡 黃燈潛在關注</div><div id="kpiYellow" class="kpi-num mt-1" style="color:var(--yellow-text);">0</div></div></div>
+      <div class="col-md-3"><div class="kpi-card" data-kpi-light="綠燈" style="border-left:4px solid #2E8B57;"><div class="text-muted small">🟢 綠燈趨勢掌握</div><div id="kpiGreen" class="kpi-num mt-1" style="color:var(--green-text);">0</div></div></div>
+    </div>
+
+    <!-- 手機版精簡搜尋列 + 篩選展開鈕 -->
+    <div class="d-flex d-md-none gap-2 mb-2">
+      <input type="text" id="mobileKeywordInput" class="form-control form-control-sm" placeholder="搜尋標題、摘要、案號..." />
+      <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap" data-bs-toggle="collapse" data-bs-target="#filterCollapse">⚙️ 篩選</button>
+    </div>
+
+    <!-- 篩選面板（手機預設收合，電腦版展開） -->
+    <div class="collapse d-md-block mb-3 mb-md-4" id="filterCollapse">
+      <div class="filter-panel p-3">
+        <div class="row g-2 align-items-end">
+          <div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">燈號</label><select id="filterLight" class="form-select form-select-sm"><option value="">全部燈號</option><option value="紅燈">🔴 紅燈</option><option value="黃燈">🟡 黃燈</option><option value="綠燈">🟢 綠燈</option></select></div>
+          <div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">來源管道</label><select id="filterSource" class="form-select form-select-sm"><option value="">全部來源</option></select></div>
+          <div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">權責單位</label><select id="filterUnit" class="form-select form-select-sm"><option value="">全部單位</option></select></div>
+          <div class="col-6 col-md-3 d-none d-md-block"><label class="form-label small text-muted mb-1">關鍵字搜尋</label><input type="text" id="filterKeyword" class="form-control form-control-sm" placeholder="搜尋標題、摘要、案號..." /></div>
+          <div class="col-12 col-md-3 d-flex align-items-center justify-content-between gap-2 pt-1 pt-md-0">
+            <div class="form-check mb-0">
+              <input class="form-check-input" type="checkbox" id="filterHideNoise" />
+              <label class="form-check-label small text-muted" for="filterHideNoise">隱藏市場感嘆</label>
+            </div>
+            <button id="clearFilterBtn" class="btn btn-light border btn-sm text-nowrap">清除條件</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="loadingBox" class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm me-2"></div>載入最新輿情資料中...</div>
+    <div id="emptyBox" class="text-center py-5 text-muted d-none">目前沒有符合篩選條件的案件。</div>
+
+    <!-- 手機版：全寬三層卡片 -->
+    <div id="mobileCardList" class="d-md-none"></div>
+
+    <!-- 電腦版：6 欄表格 -->
+    <div class="table-panel p-0 overflow-hidden d-none d-md-block" id="tablePanel">
       <div class="table-responsive d-none" id="tableWrapper">
         <table class="table align-middle mb-0">
-          <thead class="table-light"><tr class="small text-muted"><th style="width:90px;">燈號</th><th style="width:115px;">來源</th><th>標題與 30 字核心摘要</th><th style="width:150px;">主辦／協辦</th><th style="width:90px;">行政區</th><th style="width:145px;">收錄時間</th></tr></thead>
+          <thead class="table-light"><tr class="small text-muted"><th style="width:90px;">燈號</th><th style="width:115px;">來源</th><th>標題與 30 字核心摘要</th><th style="width:155px;">主辦／協辦</th><th style="width:90px;">行政區</th><th style="width:145px;">收錄時間</th></tr></thead>
           <tbody id="caseTableBody"></tbody>
         </table>
       </div>
@@ -117,67 +185,326 @@
   <script src="config.js"></script>
   <script>
     const STORAGE_KEY = 'WARROOM_VIEW_KEY';
+    const STAFF_KEY_STORE = 'WARROOM_STAFF_KEY';
+    const OFFICE_KEY_STORE = 'WARROOM_OFFICE_KEY';
     let allCases = [], roleMode = 'view', currentModalCase = null;
+    let authFailCount = 0, cooldownTimer = null;
     const detailModal = new bootstrap.Modal(document.getElementById('caseDetailModal'));
     const mediaModal = new bootstrap.Modal(document.getElementById('mediaLinksModal'));
-    function getViewKey() { const u = new URLSearchParams(location.search).get('key'); if (u) { localStorage.setItem(STORAGE_KEY, u.trim()); return u.trim(); } return localStorage.getItem(STORAGE_KEY) || ''; }
+
+    function getViewKey() {
+      const u = new URLSearchParams(location.search).get('key');
+      if (u) { localStorage.setItem(STORAGE_KEY, u.trim()); return u.trim(); }
+      return localStorage.getItem(STORAGE_KEY) || '';
+    }
     function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function getLightBadgeClass(l) { return l === '紅燈' ? 'badge-light-red' : (l === '黃燈' ? 'badge-light-yellow' : 'badge-light-green'); }
+
+    function setupPasswordToggle(inputId, btnId) {
+      const inp = document.getElementById(inputId), btn = document.getElementById(btnId);
+      if (!inp || !btn) return;
+      btn.addEventListener('click', () => {
+        const isPw = inp.type === 'password';
+        inp.type = isPw ? 'text' : 'password';
+        btn.textContent = isPw ? '🙈' : '👁️';
+      });
+    }
+
+    function handleAuthFailure() {
+      authFailCount++;
+      const errEl = document.getElementById('authError');
+      const btn = document.getElementById('authSubmitBtn');
+      const hint = document.getElementById('authContactHint');
+      errEl.classList.remove('d-none');
+
+      let waitSec = 0;
+      if (authFailCount <= 2) {
+        errEl.textContent = '通行碼不正確，請確認英文大小寫是否一致後重新輸入';
+      } else if (authFailCount <= 4) {
+        errEl.textContent = '已連續輸入錯誤，請留意英文大小寫（可點右側 👁️ 檢查），或洽新聞聯絡人';
+        waitSec = 10;
+      } else {
+        errEl.textContent = '錯誤次數過多，請稍候再試，或直接洽新聞聯絡人確認通行碼';
+        hint.classList.add('contact-highlight');
+        waitSec = 60;
+      }
+
+      if (waitSec > 0) {
+        if (cooldownTimer) clearInterval(cooldownTimer);
+        let remain = waitSec;
+        btn.disabled = true;
+        btn.textContent = `請稍候 (${remain}s)`;
+        cooldownTimer = setInterval(() => {
+          remain--;
+          if (remain <= 0) {
+            clearInterval(cooldownTimer);
+            btn.disabled = false;
+            btn.textContent = '進入戰情室';
+          } else {
+            btn.textContent = `請稍候 (${remain}s)`;
+          }
+        }, 1000);
+      }
+    }
+
     function initFilterOptions() {
       const cfg = window.WARROOM_CONFIG || {};
-      const srcSel = document.getElementById('filterSource'); (cfg.SOURCE_TYPES || []).forEach(s => srcSel.insertAdjacentHTML('beforeend', `<option value="${s}">${s}</option>`));
-      const unitSel = document.getElementById('filterUnit'); [...(cfg.MAIN_UNITS || []), ...(cfg.LAND_OFFICES || [])].forEach(u => unitSel.insertAdjacentHTML('beforeend', `<option value="${u}">${u}</option>`));
+      const srcSel = document.getElementById('filterSource');
+      (cfg.SOURCE_TYPES || []).forEach(s => srcSel.insertAdjacentHTML('beforeend', `<option value="${s}">${s}</option>`));
+      const unitSel = document.getElementById('filterUnit');
+      [...(cfg.MAIN_UNITS || []), ...(cfg.LAND_OFFICES || [])].forEach(u => unitSel.insertAdjacentHTML('beforeend', `<option value="${u}">${u}</option>`));
     }
+
     function updateRoleNotice() {
       const b = document.getElementById('roleModeBadge'), n = document.getElementById('modeNotice');
-      if (roleMode === 'exec') { b.className = 'badge rounded-pill text-bg-dark'; b.textContent = '👔 長官精簡視角（EXEC_KEY）'; n.textContent = '僅顯示：① 待發言人裁示；② 已正式 [已澄清] 之紅燈／擴散升溫／交辦案；③ 幕僚手動 [已呈閱長官] 之案件。'; }
-      else if (roleMode === 'staff') { b.className = 'badge rounded-pill text-bg-primary'; b.textContent = '🛠️ 幕僚總覽視角'; n.textContent = '目前顯示所有未結案案件。'; }
-      else { b.className = 'badge rounded-pill text-bg-success'; b.textContent = '🏛️ 戰情室總覽（VIEW_KEY）'; n.textContent = '僅顯示幕僚「已初審核可」之案件；未核可與已結案案件已自動過濾。'; }
+      const staffBtn = document.getElementById('staffNavBtn');
+      if (roleMode === 'exec') {
+        b.className = 'badge rounded-pill text-bg-dark';
+        b.textContent = '👔 長官精簡視角';
+        n.textContent = '僅顯示：① 待發言人裁示；② 已正式 [已澄清] 之紅燈／擴散升溫／交辦案；③ 幕僚手動 [已呈閱長官] 之案件。';
+        staffBtn.classList.add('d-none');
+      } else if (roleMode === 'staff') {
+        b.className = 'badge rounded-pill text-bg-primary';
+        b.textContent = '🛠️ 幕僚總覽視角';
+        n.textContent = '目前顯示所有未結案案件。';
+        staffBtn.classList.remove('d-none');
+      } else {
+        b.className = 'badge rounded-pill text-bg-success';
+        b.textContent = '🏛️ 戰情室總覽';
+        n.textContent = '僅顯示幕僚「已初審核可」之案件；未核可與已結案案件已自動過濾。';
+        staffBtn.classList.add('d-none');
+      }
     }
-    async function fetchCases() {
-      const k = getViewKey(); if (!k) { document.getElementById('authOverlay').classList.remove('d-none'); return; }
-      document.getElementById('loadingBox').classList.remove('d-none'); document.getElementById('tableWrapper').classList.add('d-none'); document.getElementById('emptyBox').classList.add('d-none');
+
+    // 紅燈 4 層危急權重計算（數字越小越優先）
+    function getRedPriorityInfo(c) {
+      const flags = String(c.flags || '');
+      const cnt = Number(c.media_count) || 1;
+      const revs = Array.isArray(c.office_reviews) ? c.office_reviews : [];
+      const isClarified = flags.includes('[已澄清]');
+      const isMediaInquiry = c.sop_category === '網路第三類急迫' || Boolean(c.media_inquiry);
+      const isSpokesperson = c.review_status === '待發言人裁示';
+      const isAssigned = flags.includes('交辦');
+      const isWhitelist = Boolean(String(c.whitelist_hit || '').trim());
+      const isObsHot = flags.includes('觀察中升溫');
+
+      if (c.light !== '紅燈') return { tier: 9, tags: [], isUrgent: false, isClarified };
+
+      const tags = [];
+      if (isMediaInquiry) tags.push('<span class="badge rounded-pill badge-urgent">🚨 媒體索授權</span>');
+      if (isSpokesperson) tags.push('<span class="badge rounded-pill badge-urgent">⚖️ 待發言人裁示</span>');
+      if (isAssigned) tags.push('<span class="badge rounded-pill badge-urgent">📌 長官交辦</span>');
+      if (isWhitelist) tags.push('<span class="badge rounded-pill badge-warn-tag">🏛️ 議員點名</span>');
+      if (isClarified) tags.push('<span class="badge rounded-pill text-bg-success">✅ 已澄清</span>');
+
+      if (isClarified) return { tier: 4, tags, isUrgent: false, isClarified: true };
+      if (isMediaInquiry || isSpokesperson || isAssigned) return { tier: 1, tags, isUrgent: true, isClarified: false };
+      if (isWhitelist || cnt >= 3 || isObsHot) return { tier: 2, tags, isUrgent: false, isClarified: false };
+      return { tier: revs.length === 0 ? 3.0 : 3.5, tags, isUrgent: false, isClarified: false };
+    }
+
+    function getReplyProgressBadge(c) {
+      if (c.light !== '紅燈') return '';
+      const flags = String(c.flags || '');
+      if (flags.includes('[已澄清]')) return '';
+      const revs = Array.isArray(c.office_reviews) ? c.office_reviews : [];
+      if (!revs.length) return '<span class="badge rounded-pill bg-warning-subtle text-danger border border-danger-subtle">⏳ 未回報</span>';
+      const last = revs[revs.length - 1];
+      if (last.action === 'SUBMITTED_FOR_APPROVAL' || last.action === 'CLARIFIED') {
+        return '<span class="badge rounded-pill bg-info-subtle text-info-emphasis border border-info-subtle">📤 已陳核</span>';
+      }
+      return '<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">📝 草擬中</span>';
+    }
+
+    function sortCases(list) {
+      const lightRank = { '紅燈': 3, '黃燈': 2, '綠燈': 1 };
+      return list.slice().sort((a, b) => {
+        const ra = lightRank[a.light] || 0, rb = lightRank[b.light] || 0;
+        if (ra !== rb) return rb - ra;
+        if (a.light === '紅燈' && b.light === '紅燈') {
+          const ta = getRedPriorityInfo(a).tier, tb = getRedPriorityInfo(b).tier;
+          if (ta !== tb) return ta - tb;
+        }
+        return String(b.collected_at || '').localeCompare(String(a.collected_at || ''));
+      });
+    }
+
+    async function fetchCases(isManualSubmit = false) {
+      const k = getViewKey();
+      if (!k) { document.getElementById('authOverlay').classList.remove('d-none'); return; }
+      document.getElementById('loadingBox').classList.remove('d-none');
+      document.getElementById('tableWrapper').classList.add('d-none');
+      document.getElementById('mobileCardList').innerHTML = '';
+      document.getElementById('emptyBox').classList.add('d-none');
+
       try {
         const res = await fetch(`${window.WARROOM_CONFIG.GAS_API_URL}?action=listCases&view_key=${encodeURIComponent(k)}`);
         const json = await res.json();
-        if (!json.ok) { localStorage.removeItem(STORAGE_KEY); document.getElementById('authError').textContent = json.message || '金鑰驗證失敗'; document.getElementById('authError').classList.remove('d-none'); document.getElementById('authOverlay').classList.remove('d-none'); return; }
-        document.getElementById('authOverlay').classList.add('d-none'); roleMode = json.role_mode || 'view'; updateRoleNotice();
-        allCases = Array.isArray(json.data) ? json.data : []; document.getElementById('lastSyncBadge').textContent = '更新於 ' + new Date().toLocaleTimeString('zh-TW', { hour12: false }); renderTable();
-      } catch (err) { document.getElementById('loadingBox').innerHTML = `<span class="text-danger">讀取失敗：${err.message}</span>`; }
+        if (!json.ok) {
+          // 嘗試以權責單位通行碼驗證，成功則自動導向 review.html
+          try {
+            const officeRes = await fetch(`${window.WARROOM_CONFIG.GAS_API_URL}?action=listOfficeCases&office_key=${encodeURIComponent(k)}`);
+            const officeJson = await officeRes.json();
+            if (officeJson.ok) {
+              localStorage.removeItem(STORAGE_KEY);
+              localStorage.setItem(OFFICE_KEY_STORE, k);
+              window.location.href = 'review.html';
+              return;
+            }
+          } catch (e) {}
+
+          localStorage.removeItem(STORAGE_KEY);
+          document.getElementById('authOverlay').classList.remove('d-none');
+          if (isManualSubmit) {
+            handleAuthFailure();
+          } else {
+            document.getElementById('authError').textContent = '請重新輸入通行碼';
+            document.getElementById('authError').classList.remove('d-none');
+          }
+          return;
+        }
+
+        authFailCount = 0;
+        document.getElementById('authError').classList.add('d-none');
+        document.getElementById('authOverlay').classList.add('d-none');
+        roleMode = json.role_mode || 'view';
+        if (roleMode === 'staff') localStorage.setItem(STAFF_KEY_STORE, k);
+        updateRoleNotice();
+        allCases = Array.isArray(json.data) ? json.data : [];
+        document.getElementById('lastSyncBadge').textContent = '更新於 ' + new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        renderTable();
+      } catch (err) {
+        document.getElementById('loadingBox').innerHTML = `<span class="text-danger">讀取失敗：${escapeHtml(err.message)}</span>`;
+      }
     }
+
     function openMediaLinksModal(caseId) {
       const c = allCases.find(x => x.case_id === caseId); if (!c) return;
       const links = Array.isArray(c.media_links) && c.media_links.length ? c.media_links : [{ case_id: c.case_id, name: c.source_detail || c.source_type, title: c.title, url: c.url }];
       document.getElementById('mediaLinksModalBody').innerHTML = `<div class="small text-muted mb-2">案號：${escapeHtml(c.case_id)}</div><div class="list-group list-group-flush">${links.map(m => `<div class="list-group-item px-0 py-2"><div class="d-flex justify-content-between">${m.url ? `<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" class="fw-bold text-decoration-none">🔗 ${escapeHtml(m.name)}</a>` : `<span class="fw-bold">${escapeHtml(m.name)}</span>`}<span class="badge text-bg-light border text-muted">${escapeHtml(m.case_id)}</span></div><div class="small text-muted mt-1">${escapeHtml(m.title)}</div></div>`).join('')}</div>`;
       mediaModal.show();
     }
+
     function renderHeatBadge(c) {
       const cnt = Number(c.media_count) || 1;
-      if (cnt >= 3) return `<button type="button" class="badge rounded-pill badge-heat-hot ms-1 js-open-media" data-id="${escapeHtml(c.case_id)}">🔥 擴散升溫 (${cnt}家) ?</button>`;
-      if (cnt === 2) return `<button type="button" class="badge rounded-pill badge-heat-warm ms-1 js-open-media" data-id="${escapeHtml(c.case_id)}">📰 2家媒體 ?</button>`;
+      if (cnt >= 3) return `<button type="button" class="badge rounded-pill badge-heat-hot js-open-media" data-id="${escapeHtml(c.case_id)}">🔥 擴散升溫 (${cnt}家) ?</button>`;
+      if (cnt === 2) return `<button type="button" class="badge rounded-pill badge-heat-warm js-open-media" data-id="${escapeHtml(c.case_id)}">📰 2家媒體 ?</button>`;
       return '';
     }
+
+    function syncLightActiveUI(selectedLight) {
+      document.querySelectorAll('[data-kpi-light]').forEach(card => {
+        card.classList.toggle('active-kpi', card.dataset.kpiLight === selectedLight);
+      });
+      document.querySelectorAll('#mobilePillBar .mobile-pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.light === selectedLight);
+      });
+    }
+
     function renderTable() {
-      const fLight = document.getElementById('filterLight').value, fSource = document.getElementById('filterSource').value, fUnit = document.getElementById('filterUnit').value, fKw = document.getElementById('filterKeyword').value.trim().toLowerCase();
-      const filtered = allCases.filter(c => {
-        if (fLight && c.light !== fLight) return false;
+      const fLight = document.getElementById('filterLight').value;
+      const fSource = document.getElementById('filterSource').value;
+      const fUnit = document.getElementById('filterUnit').value;
+      const fKw = (document.getElementById('filterKeyword').value || document.getElementById('mobileKeywordInput').value || '').trim().toLowerCase();
+      const hideNoise = document.getElementById('filterHideNoise').checked;
+
+      // 先算「不含燈號篩選」的基底清單，讓膠囊與 KPI 數字保持準確可點
+      const baseFiltered = allCases.filter(c => {
+        if (hideNoise && c.light === '綠燈' && String(c.main_unit || '').includes('不強派')) return false;
         if (fSource && c.source_type !== fSource) return false;
         if (fUnit && !(`${c.main_unit || ''},${c.co_units || ''}`).includes(fUnit)) return false;
         if (fKw && !(`${c.case_id} ${c.title} ${c.summary_30} ${c.district} ${c.main_unit}`).toLowerCase().includes(fKw)) return false;
         return true;
       });
-      document.getElementById('kpiTotal').textContent = filtered.length;
-      document.getElementById('kpiRed').textContent = filtered.filter(c => c.light === '紅燈').length;
-      document.getElementById('kpiYellow').textContent = filtered.filter(c => c.light === '黃燈').length;
-      document.getElementById('kpiGreen').textContent = filtered.filter(c => c.light === '綠燈').length;
+
+      const redCnt = baseFiltered.filter(c => c.light === '紅燈').length;
+      const yellowCnt = baseFiltered.filter(c => c.light === '黃燈').length;
+      const greenCnt = baseFiltered.filter(c => c.light === '綠燈').length;
+
+      document.getElementById('kpiTotal').textContent = baseFiltered.length;
+      document.getElementById('kpiRed').textContent = redCnt;
+      document.getElementById('kpiYellow').textContent = yellowCnt;
+      document.getElementById('kpiGreen').textContent = greenCnt;
+      document.getElementById('mKpiTotal').textContent = baseFiltered.length;
+      document.getElementById('mKpiRed').textContent = redCnt;
+      document.getElementById('mKpiYellow').textContent = yellowCnt;
+      document.getElementById('mKpiGreen').textContent = greenCnt;
+
+      syncLightActiveUI(fLight);
+
+      const urgentCases = baseFiltered.filter(c => getRedPriorityInfo(c).isUrgent);
+      const urgentBanner = document.getElementById('urgentBanner');
+      if (urgentCases.length > 0) {
+        urgentBanner.textContent = `🚨 目前有 ${urgentCases.length} 筆急迫紅燈待處理（點擊快速檢視）`;
+        urgentBanner.classList.remove('d-none');
+      } else {
+        urgentBanner.classList.add('d-none');
+      }
+
+      const filtered = sortCases(fLight ? baseFiltered.filter(c => c.light === fLight) : baseFiltered);
+
       document.getElementById('loadingBox').classList.add('d-none');
-      if (!filtered.length) { document.getElementById('tableWrapper').classList.add('d-none'); document.getElementById('emptyBox').classList.remove('d-none'); return; }
-      document.getElementById('emptyBox').classList.add('d-none'); document.getElementById('tableWrapper').classList.remove('d-none');
+      if (!filtered.length) {
+        document.getElementById('tableWrapper').classList.add('d-none');
+        document.getElementById('mobileCardList').innerHTML = '';
+        document.getElementById('emptyBox').classList.remove('d-none');
+        return;
+      }
+      document.getElementById('emptyBox').classList.add('d-none');
+      document.getElementById('tableWrapper').classList.remove('d-none');
+
+      // 1. 電腦版表格
       const tbody = document.getElementById('caseTableBody');
-      tbody.innerHTML = filtered.map((c, idx) => `<tr class="case-row" data-idx="${idx}"><td><span class="badge rounded-pill px-2 py-1 ${getLightBadgeClass(c.light)}">${escapeHtml(c.light)}</span></td><td><div class="small fw-semibold">${escapeHtml(c.source_type)}</div><div class="text-muted" style="font-size:12px;">${escapeHtml(c.source_detail || '')}</div></td><td><div class="fw-semibold">${escapeHtml(c.title)}${renderHeatBadge(c)}</div><div class="small text-muted mt-1">${escapeHtml(c.summary_30 || '')}</div></td><td><div class="small fw-semibold">${escapeHtml(c.main_unit || '')}</div>${c.co_units ? `<div class="text-muted" style="font-size:12px;">協：${escapeHtml(c.co_units)}</div>` : ''}</td><td class="small">${escapeHtml(c.district || '未指定')}</td><td class="small text-muted">${escapeHtml((c.collected_at || '').slice(5, 16))}</td></tr>`).join('');
+      tbody.innerHTML = filtered.map((c, idx) => {
+        const pInfo = getRedPriorityInfo(c);
+        const rowCls = (c.light === '紅燈' && pInfo.tier <= 2) ? 'case-row row-red-critical' : 'case-row';
+        const tagsHtml = [...pInfo.tags, getReplyProgressBadge(c), renderHeatBadge(c)].filter(Boolean).join(' ');
+        return `<tr class="${rowCls}" data-idx="${idx}">
+          <td><span class="badge rounded-pill px-2 py-1 ${getLightBadgeClass(c.light)}">${escapeHtml(c.light)}</span></td>
+          <td><div class="small fw-semibold">${escapeHtml(c.source_type)}</div><div class="text-muted" style="font-size:12px;">${escapeHtml(c.source_detail || '')}</div></td>
+          <td><div class="fw-semibold">${escapeHtml(c.title)}</div>${tagsHtml ? `<div class="d-flex flex-wrap gap-1 mt-1">${tagsHtml}</div>` : ''}<div class="small text-muted mt-1">${escapeHtml(c.summary_30 || '')}</div></td>
+          <td><div class="small fw-semibold">${escapeHtml(c.main_unit || '')}</div>${c.co_units ? `<div class="text-muted" style="font-size:12px;">協：${escapeHtml(c.co_units)}</div>` : ''}</td>
+          <td class="small">${escapeHtml(c.district || '未指定')}</td>
+          <td class="small text-muted">${escapeHtml((c.collected_at || '').slice(5, 16))}</td>
+        </tr>`;
+      }).join('');
+
       tbody.querySelectorAll('.js-open-media').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); openMediaLinksModal(btn.dataset.id); }));
       tbody.querySelectorAll('.case-row').forEach(row => row.addEventListener('click', () => openDetail(filtered[Number(row.dataset.idx)])));
+
+      // 2. 手機版三層全寬卡片
+      const mobileList = document.getElementById('mobileCardList');
+      mobileList.innerHTML = filtered.map((c, idx) => {
+        const pInfo = getRedPriorityInfo(c);
+        let cardCls = 'mobile-case-card';
+        if (c.light === '紅燈') {
+          if (pInfo.tier <= 2) cardCls += ' card-red-critical';
+          else if (pInfo.isClarified) cardCls += ' card-red-clarified';
+          else cardCls += ' card-red-normal';
+        }
+        const tagsHtml = [...pInfo.tags, getReplyProgressBadge(c), renderHeatBadge(c)].filter(Boolean).join(' ');
+        return `<div class="${cardCls}" data-idx="${idx}">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+            <div class="d-flex align-items-center gap-1 flex-wrap">
+              <span class="badge rounded-pill px-2 py-1 ${getLightBadgeClass(c.light)}">${escapeHtml(c.light)}</span>
+              <span class="small fw-bold text-dark">${escapeHtml(c.main_unit || '')}</span>
+            </div>
+            <span class="text-muted" style="font-size:12px; white-space:nowrap;">${escapeHtml((c.collected_at || '').slice(5, 16))}</span>
+          </div>
+          ${tagsHtml ? `<div class="d-flex flex-wrap gap-1 mb-1">${tagsHtml}</div>` : ''}
+          <div class="mobile-card-title">${escapeHtml(c.title)}</div>
+          <div class="mobile-card-summary">${escapeHtml(c.summary_30 || '')}</div>
+          <div class="d-flex justify-content-between align-items-center mt-2 pt-1 border-top" style="font-size:12px; color:#6C757D;">
+            <span>${escapeHtml(c.source_type)}${c.source_detail ? '・' + escapeHtml(c.source_detail) : ''}</span>
+            <span>${escapeHtml(c.district || '未指定')} ▸</span>
+          </div>
+        </div>`;
+      }).join('');
+
+      mobileList.querySelectorAll('.js-open-media').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); openMediaLinksModal(btn.dataset.id); }));
+      mobileList.querySelectorAll('.mobile-case-card').forEach(card => card.addEventListener('click', () => openDetail(filtered[Number(card.dataset.idx)])));
     }
+
     function openDetail(c) {
       currentModalCase = c;
       const badge = document.getElementById('modalLightBadge'); badge.className = `badge rounded-pill px-2 py-1 ${getLightBadgeClass(c.light)}`; badge.textContent = c.light;
@@ -188,19 +515,70 @@
       document.getElementById('modalMeta').textContent = `來源：${c.source_type}（${c.source_detail || '無'}）｜主辦：${c.main_unit}` + (c.co_units ? `｜協辦：${c.co_units}` : '') + `｜行政區：${c.district || '未指定'}`;
       const srcBox = document.getElementById('modalMediaSources'); if (cnt >= 2 && c.media_sources) { srcBox.textContent = `📡 累計跟進媒體：${c.media_sources}`; srcBox.classList.remove('d-none'); } else srcBox.classList.add('d-none');
       const revBox = document.getElementById('modalReviewSummary'), revs = Array.isArray(c.office_reviews) ? c.office_reviews : [];
-      if (revs.length) { revBox.innerHTML = '<strong>🏢 業務科審視紀錄：</strong>' + revs.slice(-3).map(r => `${escapeHtml(r.unit_code)}（${escapeHtml(r.action)}）：${escapeHtml(r.draft_text || r.note || '已回報')}`).join('；'); revBox.classList.remove('d-none'); } else revBox.classList.add('d-none');
+      if (revs.length) { revBox.innerHTML = '<strong>🏢 權責單位審視紀錄：</strong>' + revs.slice(-3).map(r => `${escapeHtml(r.unit_code)}（${escapeHtml(r.action)}）：${escapeHtml(r.draft_text || r.note || '已回報')}`).join('；'); revBox.classList.remove('d-none'); } else revBox.classList.add('d-none');
       document.getElementById('modalSummary').textContent = c.summary_30 || '';
       document.getElementById('modalReason').textContent = `分派依據：${c.ai_reason || '無'}`;
       document.getElementById('modalContent').textContent = c.content || '（無內文）';
       const urlBtn = document.getElementById('modalUrlBtn'); if (c.url) { urlBtn.href = c.url; urlBtn.classList.remove('d-none'); } else urlBtn.classList.add('d-none');
       detailModal.show();
     }
-    document.getElementById('authSubmitBtn').addEventListener('click', () => { const v = document.getElementById('viewKeyInput').value.trim(); if (!v) return; localStorage.setItem(STORAGE_KEY, v); fetchCases(); });
-    document.getElementById('logoutBtn').addEventListener('click', () => { localStorage.removeItem(STORAGE_KEY); location.reload(); });
-    document.getElementById('refreshBtn').addEventListener('click', fetchCases);
-    ['filterLight','filterSource','filterUnit'].forEach(id => document.getElementById(id).addEventListener('change', renderTable));
-    document.getElementById('filterKeyword').addEventListener('input', renderTable);
-    document.getElementById('clearFilterBtn').addEventListener('click', () => { ['filterLight','filterSource','filterUnit','filterKeyword'].forEach(id => document.getElementById(id).value = ''); renderTable(); });
+
+    function submitAuth() {
+      const btn = document.getElementById('authSubmitBtn');
+      if (btn.disabled) return;
+      const v = document.getElementById('viewKeyInput').value.trim();
+      if (!v) return;
+      localStorage.setItem(STORAGE_KEY, v);
+      fetchCases(true);
+    }
+
+    setupPasswordToggle('viewKeyInput', 'togglePwBtn');
+    document.getElementById('authSubmitBtn').addEventListener('click', submitAuth);
+    document.getElementById('viewKeyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAuth(); });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STAFF_KEY_STORE);
+      localStorage.removeItem(OFFICE_KEY_STORE);
+      window.location.href = 'index.html';
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', () => fetchCases(false));
+
+    // KPI 卡片與手機單行膠囊點擊連動
+    document.querySelectorAll('[data-kpi-light]').forEach(card => {
+      card.addEventListener('click', () => {
+        document.getElementById('filterLight').value = card.dataset.kpiLight;
+        renderTable();
+      });
+    });
+    document.querySelectorAll('#mobilePillBar .mobile-pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('filterLight').value = btn.dataset.light;
+        renderTable();
+      });
+    });
+    document.getElementById('urgentBanner').addEventListener('click', () => {
+      document.getElementById('filterLight').value = '紅燈';
+      renderTable();
+      window.scrollTo({ top: 120, behavior: 'smooth' });
+    });
+
+    ['filterLight','filterSource','filterUnit','filterHideNoise'].forEach(id => document.getElementById(id).addEventListener('change', renderTable));
+    document.getElementById('filterKeyword').addEventListener('input', (e) => {
+      document.getElementById('mobileKeywordInput').value = e.target.value;
+      renderTable();
+    });
+    document.getElementById('mobileKeywordInput').addEventListener('input', (e) => {
+      document.getElementById('filterKeyword').value = e.target.value;
+      renderTable();
+    });
+    document.getElementById('clearFilterBtn').addEventListener('click', () => {
+      ['filterLight','filterSource','filterUnit','filterKeyword','mobileKeywordInput'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('filterHideNoise').checked = false;
+      renderTable();
+    });
+
     document.getElementById('copyTaipeiOnBtn').addEventListener('click', async () => {
       if (!currentModalCase) return;
       const c = currentModalCase, cnt = Number(c.media_count) || 1;
@@ -208,7 +586,9 @@
       await navigator.clipboard.writeText(msg);
       const btn = document.getElementById('copyTaipeiOnBtn'); btn.textContent = '✅ 已複製通報文字'; setTimeout(() => { btn.textContent = '📋 複製 TaipeiON 通報文字'; }, 1800);
     });
-    initFilterOptions(); fetchCases();
+
+    initFilterOptions();
+    fetchCases(false);
   </script>
 </body>
 </html>

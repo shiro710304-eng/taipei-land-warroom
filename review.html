@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>業務科初審與回覆台｜北市地政智慧輿情戰情室</title>
+  <title>權責單位初審與回覆台｜北市地政智慧輿情戰情室</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <style>
     :root { --bg-cream:#FFFDF9; --card-bg:#FFFFFF; --border-soft:#EAE5DC; --text-main:#2F2E2C; --red-bg:#FDECEC; --red-text:#B42318; --yellow-bg:#FEF6E0; --yellow-text:#9A6700; --green-bg:#E8F6EE; --green-text:#146C43; --accent-soft:#4A6B82; }
@@ -16,31 +16,38 @@
     .badge-heat-hot { background:#FFF0E6; color:#C2410C; border:1px solid #FDBA74; font-weight:600; cursor:pointer; }
     .badge-heat-warm { background:#F1F5F9; color:#334155; border:1px solid #CBD5E1; font-weight:600; cursor:pointer; }
     .auth-overlay { position:fixed; inset:0; background:rgba(255,253,249,0.96); z-index:2000; display:flex; align-items:center; justify-content:center; padding:1rem; }
-    .auth-box { max-width:420px; width:100%; background:#FFFFFF; border:1px solid var(--border-soft); border-radius:16px; padding:2rem; }
+    .auth-box { max-width:420px; width:100%; background:#FFFFFF; border:1px solid var(--border-soft); border-radius:16px; padding:2rem; box-shadow:0 8px 24px rgba(0,0,0,0.05); }
+    .pw-toggle-btn { border-color:#DEE2E6; background:#FFFFFF; color:#6C757D; }
+    .pw-toggle-btn:hover { background:#F8F9FA; color:#212529; }
+    .contact-highlight { color:#B42318 !important; font-weight:700; background:#FDECEC; padding:0.35rem 0.6rem; border-radius:8px; }
   </style>
 </head>
 <body>
 
   <div id="authOverlay" class="auth-overlay d-none">
     <div class="auth-box text-center">
-      <h5 class="fw-bold mb-2">🏢 業務科初審與回覆台</h5>
-      <p class="text-muted small mb-4">請輸入所屬單位金鑰（OFFICE_KEYS_JSON，共 13 組單位）</p>
-      <div class="mb-3"><input type="password" id="officeKeyInput" class="form-control form-control-lg" placeholder="請輸入單位金鑰" /></div>
+      <h5 class="fw-bold mb-2">🏢 權責單位初審與回覆台</h5>
+      <p class="text-muted small mb-4">請輸入所屬單位通行碼（局本部各科、開發總隊、各地所適用）</p>
+      <div class="input-group input-group-lg mb-3">
+        <input type="password" id="officeKeyInput" class="form-control" placeholder="請輸入單位通行碼" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" />
+        <button class="btn pw-toggle-btn" type="button" id="togglePwBtn" title="顯示／隱藏通行碼" aria-label="顯示或隱藏通行碼">👁️</button>
+      </div>
       <div id="authError" class="text-danger small mb-3 d-none"></div>
-      <button id="authSubmitBtn" class="btn btn-dark w-100 py-2">進入本科專區</button>
+      <button id="authSubmitBtn" class="btn btn-dark w-100 py-2">進入單位專區</button>
+      <div id="authContactHint" class="text-muted small mt-3" style="font-size:0.8rem;">如忘記通行碼，請洽新聞聯絡人</div>
     </div>
   </div>
 
   <nav class="navbar navbar-soft sticky-top py-2">
     <div class="container-fluid px-3 px-md-4">
       <div class="d-flex align-items-center gap-2 flex-wrap">
-        <span class="fw-bold fs-5" style="color:var(--accent-soft);">🏢 業務科初審與回覆台</span>
+        <span class="fw-bold fs-6 fs-md-5" style="color:var(--accent-soft);">🏢 權責單位初審與回覆台</span>
         <span id="officeBadge" class="badge rounded-pill text-bg-primary">未登入</span>
         <span id="caseCountBadge" class="badge rounded-pill text-bg-light border text-dark">0 筆</span>
       </div>
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-1 gap-md-2">
         <button id="openSelfIntakeBtn" class="btn btn-primary btn-sm">＋ 交辦補建</button>
-        <button id="refreshBtn" class="btn btn-outline-secondary btn-sm">🔄 重新整理</button>
+        <button id="refreshBtn" class="btn btn-outline-secondary btn-sm" title="重新整理">🔄<span class="d-none d-md-inline ms-1">重新整理</span></button>
         <button id="logoutBtn" class="btn btn-outline-danger btn-sm">登出</button>
       </div>
     </div>
@@ -60,21 +67,21 @@
           <button type="button" class="btn btn-outline-dark" data-role="CO">僅協辦</button>
         </div>
       </div>
-      <div class="small text-muted">顯示「已初審核可」、「觀察中」及本科補建之交辦案。</div>
+      <div class="small text-muted">顯示「已初審核可」、「觀察中」及本單位補建之交辦案。</div>
     </div>
 
     <div id="toastArea" class="mb-3"></div>
-    <div id="loadingBox" class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm me-2"></div>載入本科案件中...</div>
+    <div id="loadingBox" class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm me-2"></div>載入本單位案件中...</div>
     <div id="emptyBox" class="text-center py-5 text-muted d-none">目前沒有符合條件的案件。</div>
     <div id="cardList"></div>
   </main>
 
-  <!-- 科內交辦補建 Modal（鎖定本科） -->
+  <!-- 單位交辦補建 Modal（鎖定本單位） -->
   <div class="modal fade" id="selfIntakeModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
       <div class="modal-content" style="border-radius:16px;">
         <div class="modal-header border-bottom-0 pb-1">
-          <h5 class="modal-title fw-bold">＋ 科內交辦補建（鎖定本科）</h5>
+          <h5 class="modal-title fw-bold">＋ 單位交辦補建（鎖定本單位）</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body pt-2">
@@ -131,6 +138,8 @@
   <script src="config.js"></script>
   <script>
     const OFFICE_KEY_STORE = 'WARROOM_OFFICE_KEY';
+    const VIEW_KEY_STORE = 'WARROOM_VIEW_KEY';
+    const STAFF_KEY_STORE = 'WARROOM_STAFF_KEY';
     const ALL_UNITS = ['測繪科','登記科','地價科','交易科','地用科','開發科','開發總隊','松山地政','古亭地政','建成地政','士林地政','中山地政','大安地政','待確認地所'];
     const ACTION_LABELS = {
       'ACK_DRAFT': { label: '認領／草擬中', cls: 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' },
@@ -145,6 +154,7 @@
     let allCases = [];
     let roleFilter = 'ALL';
     let replyFilter = 'ALL';
+    let authFailCount = 0, cooldownTimer = null;
     const mediaModal = new bootstrap.Modal(document.getElementById('mediaLinksModal'));
     const selfIntakeModal = new bootstrap.Modal(document.getElementById('selfIntakeModal'));
 
@@ -158,6 +168,53 @@
       setTimeout(() => { const el = document.getElementById(id); if (el) el.remove(); }, 5000);
     }
 
+    function setupPasswordToggle(inputId, btnId) {
+      const inp = document.getElementById(inputId), btn = document.getElementById(btnId);
+      if (!inp || !btn) return;
+      btn.addEventListener('click', () => {
+        const isPw = inp.type === 'password';
+        inp.type = isPw ? 'text' : 'password';
+        btn.textContent = isPw ? '🙈' : '👁️';
+      });
+    }
+
+    function handleAuthFailure() {
+      authFailCount++;
+      const errEl = document.getElementById('authError');
+      const btn = document.getElementById('authSubmitBtn');
+      const hint = document.getElementById('authContactHint');
+      errEl.classList.remove('d-none');
+
+      let waitSec = 0;
+      if (authFailCount <= 2) {
+        errEl.textContent = '通行碼不正確，請確認英文大小寫是否一致後重新輸入';
+      } else if (authFailCount <= 4) {
+        errEl.textContent = '已連續輸入錯誤，請留意英文大小寫（可點右側 👁️ 檢查），或洽新聞聯絡人';
+        waitSec = 10;
+      } else {
+        errEl.textContent = '錯誤次數過多，請稍候再試，或直接洽新聞聯絡人確認通行碼';
+        hint.classList.add('contact-highlight');
+        waitSec = 60;
+      }
+
+      if (waitSec > 0) {
+        if (cooldownTimer) clearInterval(cooldownTimer);
+        let remain = waitSec;
+        btn.disabled = true;
+        btn.textContent = `請稍候 (${remain}s)`;
+        cooldownTimer = setInterval(() => {
+          remain--;
+          if (remain <= 0) {
+            clearInterval(cooldownTimer);
+            btn.disabled = false;
+            btn.textContent = '進入單位專區';
+          } else {
+            btn.textContent = `請稍候 (${remain}s)`;
+          }
+        }, 1000);
+      }
+    }
+
     function openMediaLinksModal(caseId) {
       const c = allCases.find(x => x.case_id === caseId);
       if (!c) return;
@@ -166,15 +223,27 @@
       mediaModal.show();
     }
 
-    async function fetchOfficeCases() {
+    async function fetchOfficeCases(isManualSubmit = false) {
       const key = getOfficeKey(); if (!key) { document.getElementById('authOverlay').classList.remove('d-none'); return; }
       document.getElementById('loadingBox').classList.remove('d-none'); document.getElementById('cardList').innerHTML = ''; document.getElementById('emptyBox').classList.add('d-none');
       try {
         const res = await fetch(`${window.WARROOM_CONFIG.GAS_API_URL}?action=listOfficeCases&office_key=${encodeURIComponent(key)}`);
         const json = await res.json();
-        if (!json.ok) { localStorage.removeItem(OFFICE_KEY_STORE); document.getElementById('authError').textContent = json.message || '單位金鑰驗證失敗'; document.getElementById('authError').classList.remove('d-none'); document.getElementById('authOverlay').classList.remove('d-none'); return; }
+        if (!json.ok) {
+          localStorage.removeItem(OFFICE_KEY_STORE);
+          document.getElementById('authOverlay').classList.remove('d-none');
+          if (isManualSubmit) {
+            handleAuthFailure();
+          } else {
+            document.getElementById('authError').textContent = '請重新輸入單位通行碼';
+            document.getElementById('authError').classList.remove('d-none');
+          }
+          return;
+        }
+        authFailCount = 0;
+        document.getElementById('authError').classList.add('d-none');
         document.getElementById('authOverlay').classList.add('d-none');
-        currentOffice = json.office_name || '業務單位';
+        currentOffice = json.office_name || '權責單位';
         allCases = Array.isArray(json.data) ? json.data : [];
         document.getElementById('officeBadge').textContent = currentOffice;
         document.getElementById('lockedOfficeName').textContent = currentOffice;
@@ -184,6 +253,7 @@
 
     function renderCards() {
       document.getElementById('loadingBox').classList.add('d-none');
+      const lightRank = { '紅燈': 3, '黃燈': 2, '綠燈': 1 };
       const list = allCases.filter(c => {
         const isMain = c.main_unit === currentOffice;
         if (roleFilter === 'MAIN' && !isMain) return false;
@@ -192,7 +262,12 @@
         if (replyFilter === 'PENDING' && myReview) return false;
         if (replyFilter === 'REPLIED' && !myReview) return false;
         return true;
+      }).sort((a, b) => {
+        const ra = lightRank[a.light] || 0, rb = lightRank[b.light] || 0;
+        if (ra !== rb) return rb - ra;
+        return String(b.collected_at || '').localeCompare(String(a.collected_at || ''));
       });
+
       document.getElementById('caseCountBadge').textContent = `${list.length} 筆`;
       if (!list.length) { document.getElementById('emptyBox').classList.remove('d-none'); document.getElementById('cardList').innerHTML = ''; return; }
       document.getElementById('emptyBox').classList.add('d-none');
@@ -205,9 +280,9 @@
         const cnt = Number(c.media_count) || 1;
         const heatBadge = cnt >= 3 ? `<button type="button" class="badge rounded-pill badge-heat-hot js-open-media" data-id="${cid}">🔥 擴散升溫 (${cnt}家) ?</button>` : (cnt === 2 ? `<button type="button" class="badge rounded-pill badge-heat-warm js-open-media" data-id="${cid}">📰 2家媒體 ?</button>` : '');
         const obsBadge = c.review_status === '觀察中' ? `<span class="badge rounded-pill text-bg-secondary">👁️ 觀察中</span>` : '';
-        const selfBadge = flags.includes('[科內交辦/待幕僚核]') ? `<span class="badge rounded-pill text-bg-info text-dark">科內補建/待幕僚核</span>` : '';
+        const selfBadge = flags.includes('[科內交辦/待幕僚核]') ? `<span class="badge rounded-pill text-bg-info text-dark">單位補建/待幕僚核</span>` : '';
         const myReview = (c.reviews_by_unit && c.reviews_by_unit[currentOffice]) || null;
-        const replyStatusBadge = myReview ? `<span class="badge rounded-pill ${getActionMeta(myReview.action).cls}">✅ 本科：${escapeHtml(getActionMeta(myReview.action).label)}</span>` : `<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">⏳ 待本科回覆</span>`;
+        const replyStatusBadge = myReview ? `<span class="badge rounded-pill ${getActionMeta(myReview.action).cls}">✅ 本單位：${escapeHtml(getActionMeta(myReview.action).label)}</span>` : `<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">⏳ 待本單位回覆</span>`;
         const myLogBanner = myReview ? `<div class="alert alert-light border py-2 px-3 small mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2"><div><span class="badge ${getActionMeta(myReview.action).cls} me-1">${escapeHtml(getActionMeta(myReview.action).label)}</span><span>${escapeHtml(myReview.draft_text || myReview.note || '已填報完成')}</span><span class="text-muted ms-2">${escapeHtml((myReview.updated_at || '').slice(5, 16))}</span></div><button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" data-bs-toggle="collapse" data-bs-target="#form_${cid}">✏️ 修改／補充回報</button></div>` : '';
         const hasPendingOffice = (c.co_units || '').includes('待確認地所');
 
@@ -273,8 +348,8 @@
       alertBox.classList.add('d-none'); forceBtn.classList.add('d-none');
       ['siTitle','siUrl','siAnchor','siRelatedId','siContent'].forEach(id => document.getElementById(id).value = '');
       selfIntakeModal.hide();
-      showToast(`✅ 已補建科內交辦 ${json.case_id}`, 'success');
-      await fetchOfficeCases();
+      showToast(`✅ 已補建單位交辦 ${json.case_id}`, 'success');
+      await fetchOfficeCases(false);
     }
 
     async function submitOfficeReview(caseId, btnEl) {
@@ -296,19 +371,35 @@
         const json = await res.json();
         if (!json.ok) { showToast(`送出失敗：${json.message}`, 'danger'); btnEl.disabled = false; btnEl.textContent = orig; return; }
         showToast(`✅ ${caseId} 回報已送出（${getActionMeta(action).label}）`, 'success');
-        await fetchOfficeCases();
+        await fetchOfficeCases(false);
       } catch (err) { showToast(`連線異常：${err.message}`, 'danger'); btnEl.disabled = false; btnEl.textContent = orig; }
     }
 
+    function submitAuth() {
+      const btn = document.getElementById('authSubmitBtn');
+      if (btn.disabled) return;
+      const v = document.getElementById('officeKeyInput').value.trim();
+      if (!v) return;
+      localStorage.setItem(OFFICE_KEY_STORE, v);
+      fetchOfficeCases(true);
+    }
+
+    setupPasswordToggle('officeKeyInput', 'togglePwBtn');
     document.getElementById('openSelfIntakeBtn').addEventListener('click', () => { document.getElementById('selfCollisionAlert').classList.add('d-none'); document.getElementById('siForceBtn').classList.add('d-none'); selfIntakeModal.show(); });
     document.getElementById('siSubmitBtn').addEventListener('click', () => submitSelfIntake(false));
     document.getElementById('siForceBtn').addEventListener('click', () => submitSelfIntake(true));
-    document.getElementById('authSubmitBtn').addEventListener('click', () => { const v = document.getElementById('officeKeyInput').value.trim(); if (!v) return; localStorage.setItem(OFFICE_KEY_STORE, v); fetchOfficeCases(); });
-    document.getElementById('logoutBtn').addEventListener('click', () => { localStorage.removeItem(OFFICE_KEY_STORE); location.reload(); });
-    document.getElementById('refreshBtn').addEventListener('click', fetchOfficeCases);
+    document.getElementById('authSubmitBtn').addEventListener('click', submitAuth);
+    document.getElementById('officeKeyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAuth(); });
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem(OFFICE_KEY_STORE);
+      localStorage.removeItem(VIEW_KEY_STORE);
+      localStorage.removeItem(STAFF_KEY_STORE);
+      window.location.href = 'index.html';
+    });
+    document.getElementById('refreshBtn').addEventListener('click', () => fetchOfficeCases(false));
     document.querySelectorAll('#replyFilterGroup button').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#replyFilterGroup button').forEach(b => { b.classList.remove('active','btn-primary'); b.classList.add('btn-outline-primary'); }); btn.classList.add('active','btn-primary'); btn.classList.remove('btn-outline-primary'); replyFilter = btn.dataset.reply; renderCards(); }));
     document.querySelectorAll('#roleFilterGroup button').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#roleFilterGroup button').forEach(b => { b.classList.remove('active','btn-dark'); b.classList.add('btn-outline-dark'); }); btn.classList.add('active','btn-dark'); btn.classList.remove('btn-outline-dark'); roleFilter = btn.dataset.role; renderCards(); }));
-    fetchOfficeCases();
+    fetchOfficeCases(false);
   </script>
 </body>
 </html>
