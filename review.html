@@ -20,6 +20,64 @@
     .pw-toggle-btn { border-color:#DEE2E6; background:#FFFFFF; color:#6C757D; }
     .pw-toggle-btn:hover { background:#F8F9FA; color:#212529; }
     .contact-highlight { color:#B42318 !important; font-weight:700; background:#FDECEC; padding:0.35rem 0.6rem; border-radius:8px; }
+    .pill-filter-group { display:inline-flex; gap:0.32rem; flex-wrap:wrap; background:#FAF7F0; border:1px solid var(--border-soft); border-radius:999px; padding:0.2rem; }
+    .pill-filter-group .btn { border-radius:999px !important; border:1px solid transparent; padding:0.26rem 0.72rem; font-size:0.84rem; background:transparent; color:#5A544C; }
+    .pill-filter-group .btn:hover { background:#F2ECE1; color:#262523; }
+    .pill-filter-group .btn.active,
+    .pill-filter-group .btn.btn-primary,
+    .pill-filter-group .btn.btn-dark { background:#FFFFFF !important; border-color:#C6DAE8 !important; color:#1F4158 !important; font-weight:700; box-shadow:0 1px 3px rgba(31,65,88,0.08); }
+
+    /* === v4.6 暖系柔和莫蘭迪視覺系統 === */
+    main { padding-bottom: 5.5rem !important; }
+    .navbar-soft { background-color: rgba(255, 255, 255, 0.96); backdrop-filter: blur(6px); border-bottom: 1px solid #EAE3D5; }
+    .btn { border-radius: 10px; font-weight: 500; transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease; }
+    .btn-sm { border-radius: 9px; }
+
+    /* 柔化 Bootstrap 高飽和白字按鈕 → 粉彩底＋深墨色字 */
+    .btn-primary { background-color: #E3EEF6; border-color: #BDD4E5; color: #1F4158; font-weight: 600; }
+    .btn-primary:hover, .btn-primary:focus { background-color: #D2E4F1; border-color: #A6C6DD; color: #173245; }
+    .btn-primary:disabled, .btn-primary.disabled { background-color: #EFF4F8; border-color: #D8E4ED; color: #7C92A3; }
+    .btn-outline-primary { background-color: #FFFFFF; border-color: #C3D8E7; color: #2B5470; }
+    .btn-outline-primary:hover, .btn-outline-primary:focus { background-color: #EBF3F9; border-color: #A8C6DC; color: #1D3E54; }
+
+    .btn-success { background-color: #E2F2E9; border-color: #B2DEC5; color: #145937; font-weight: 600; }
+    .btn-success:hover, .btn-success:focus { background-color: #D1EBD9; border-color: #98D1B1; color: #0F472B; }
+    .btn-outline-success { background-color: #FFFFFF; border-color: #B9DEC9; color: #19643E; }
+    .btn-outline-success:hover, .btn-outline-success:focus { background-color: #EAF7F0; border-color: #9BD0B3; color: #124E30; }
+
+    .btn-dark { background-color: #ECE7DE; border-color: #D2C9BA; color: #2F2E2C; font-weight: 600; }
+    .btn-dark:hover, .btn-dark:focus { background-color: #E1DACD; border-color: #C4B9A6; color: #1F1E1C; }
+    .btn-outline-dark { background-color: #FFFFFF; border-color: #D9D2C6; color: #4A4640; }
+    .btn-outline-dark:hover, .btn-outline-dark:focus { background-color: #F6F2EA; border-color: #C9C0B1; color: #2F2E2C; }
+
+    .btn-outline-warning { background-color: #FFFDF7; border-color: #EAD08D; color: #7A5200; }
+    .btn-outline-warning:hover, .btn-outline-warning:focus { background-color: #FEF4D6; border-color: #DFBE6A; color: #614000; }
+
+    .btn-outline-danger { background-color: #FFFDFD; border-color: #F0B8B5; color: #A6261B; }
+    .btn-outline-danger:hover, .btn-outline-danger:focus { background-color: #FDECEC; border-color: #E69E9A; color: #8A1E14; }
+
+    .btn-outline-info { background-color: #FFFFFF; border-color: #B8D6DE; color: #255B69; }
+    .btn-outline-info:hover, .btn-outline-info:focus { background-color: #EAF5F8; border-color: #9AC4D0; color: #1A4652; }
+
+    .btn-outline-secondary { background-color: #FFFFFF; border-color: #DCD6CB; color: #4E4A44; }
+    .btn-outline-secondary:hover, .btn-outline-secondary:focus { background-color: #F6F2EA; border-color: #CCC4B6; color: #2F2E2C; }
+
+    /* 柔化高飽和徽章 */
+    .text-bg-primary { background-color: #E3EEF6 !important; color: #1F4158 !important; border: 1px solid #C4D9E8; }
+    .text-bg-dark { background-color: #EFEAE1 !important; color: #3A352F !important; border: 1px solid #D6CEC1; }
+    .text-bg-danger { background-color: #FCE5E5 !important; color: #A62117 !important; border: 1px solid #F2BBBA; }
+    .text-bg-warning { background-color: #FEF3D3 !important; color: #7C5100 !important; border: 1px solid #F0D996; }
+    .text-bg-success { background-color: #E2F2E9 !important; color: #145937 !important; border: 1px solid #B5DEC7; }
+    .text-bg-info { background-color: #E5F3F7 !important; color: #1E5666 !important; border: 1px solid #BBDCE6; }
+
+    /* 卡片左側燈號色條與字體層級 */
+    .light-stripe-red { border-left: 4px solid #E0827E !important; }
+    .light-stripe-yellow { border-left: 4px solid #E6BA5C !important; }
+    .light-stripe-green { border-left: 4px solid #78B894 !important; }
+    .card-title-lg { font-size: 1.05rem; font-weight: 700; line-height: 1.45; color: #262523; }
+    .meta-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; color: #8A837A; }
+    .ai-summary-quote { background: #FAF7F0; border-left: 3px solid #D5C8B3; border-radius: 0 10px 10px 0; padding: 0.55rem 0.85rem; }
+
   </style>
 </head>
 <body>
@@ -39,29 +97,31 @@
   </div>
 
   <nav class="navbar navbar-soft sticky-top py-2">
-    <div class="container-fluid px-3 px-md-4">
-      <div class="d-flex align-items-center gap-2 flex-wrap">
-        <span class="fw-bold fs-6 fs-md-5" style="color:var(--accent-soft);">🏢 權責單位初審與回覆台</span>
-        <span id="officeBadge" class="badge rounded-pill text-bg-primary">未登入</span>
-        <span id="caseCountBadge" class="badge rounded-pill text-bg-light border text-dark">0 筆</span>
+    <div class="container-fluid px-3 px-md-4 flex-nowrap gap-2">
+      <div class="d-flex align-items-center gap-1 gap-md-2 min-w-0">
+        <span class="fw-bold fs-6 fs-md-5 text-truncate" style="color:var(--accent-soft);">
+          🏢 <span class="d-none d-md-inline">權責單位初審與回覆台</span><span class="d-md-none">單位回覆台</span>
+        </span>
+        <span id="officeBadge" class="badge rounded-pill text-bg-primary flex-shrink-0">未登入</span>
+        <span id="caseCountBadge" class="badge rounded-pill text-bg-light border text-dark flex-shrink-0 d-none d-sm-inline">0 筆</span>
       </div>
-      <div class="d-flex align-items-center gap-1 gap-md-2">
-        <button id="openSelfIntakeBtn" class="btn btn-primary btn-sm">＋ 交辦補建</button>
-        <button id="refreshBtn" class="btn btn-outline-secondary btn-sm" title="重新整理">🔄<span class="d-none d-md-inline ms-1">重新整理</span></button>
-        <button id="logoutBtn" class="btn btn-outline-danger btn-sm">登出</button>
+      <div class="d-flex align-items-center gap-1 gap-md-2 flex-shrink-0">
+        <button id="openSelfIntakeBtn" class="btn btn-primary btn-sm px-2">＋ <span class="d-none d-sm-inline">交辦補建</span><span class="d-sm-none">補建</span></button>
+        <button id="refreshBtn" class="btn btn-outline-secondary btn-sm px-2" title="重新整理">🔄<span class="d-none d-md-inline ms-1">重新整理</span></button>
+        <button id="logoutBtn" class="btn btn-link btn-sm text-muted text-decoration-none px-1 px-md-2">登出</button>
       </div>
     </div>
   </nav>
 
-  <main class="container py-4" style="max-width:980px;">
+  <main class="container py-3 py-md-4" style="max-width:980px;">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div class="d-flex flex-wrap gap-2">
-        <div class="btn-group btn-group-sm" id="replyFilterGroup">
+        <div class="pill-filter-group" id="replyFilterGroup">
           <button type="button" class="btn btn-primary active" data-reply="ALL">全部狀態</button>
           <button type="button" class="btn btn-outline-primary" data-reply="PENDING">⏳ 待回覆</button>
           <button type="button" class="btn btn-outline-primary" data-reply="REPLIED">✅ 已回覆</button>
         </div>
-        <div class="btn-group btn-group-sm" id="roleFilterGroup">
+        <div class="pill-filter-group" id="roleFilterGroup">
           <button type="button" class="btn btn-dark active" data-role="ALL">全部（主辦＋協辦）</button>
           <button type="button" class="btn btn-outline-dark" data-role="MAIN">僅主辦</button>
           <button type="button" class="btn btn-outline-dark" data-role="CO">僅協辦</button>
@@ -318,20 +378,20 @@
         const hasPendingOffice = (c.co_units || '').includes('待確認地所');
 
         return `
-          <div class="office-card" id="card_${cid}">
+          <div class="office-card ${c.light === '紅燈' ? 'light-stripe-red' : (c.light === '黃燈' ? 'light-stripe-yellow' : 'light-stripe-green')}" id="card_${cid}">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
               <div class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="badge rounded-pill px-2 py-1 ${getLightClass(c.light)}">${escapeHtml(c.light)}</span>
                 ${obsBadge}${selfBadge}${heatBadge}
                 <span class="badge ${isMain ? 'text-bg-primary' : 'text-bg-secondary'}">${isMain ? '主辦' : '協辦'}</span>
                 ${replyStatusBadge}
-                <span class="small text-muted">${cid}｜${escapeHtml(c.source_type)}</span>
+                <span class="meta-mono">${cid}</span><span class="small text-muted">｜${escapeHtml(c.source_type)}</span>
               </div>
               <span class="small text-muted">收錄：${escapeHtml((c.collected_at || '').slice(5, 16))}</span>
             </div>
-            <h5 class="fw-bold mb-1">${escapeHtml(c.title)}</h5>
+            <h5 class="card-title-lg mb-1">${escapeHtml(c.title)}</h5>
             <div class="small text-muted mb-2">主辦：<strong>${escapeHtml(c.main_unit)}</strong>${c.co_units ? `｜協辦：${escapeHtml(c.co_units)}` : ''}｜行政區：${escapeHtml(c.district || '未指定')}${c.url ? `｜<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener">🔗 原文</a>` : ''}</div>
-            <div class="p-2 px-3 rounded-3 mb-2 small" style="background:#FAF7F0; border:1px solid #EAE5DC;"><strong>摘要：</strong>${escapeHtml(c.summary_30 || '')}</div>
+            <div class="ai-summary-quote mb-2 small"><strong>摘要：</strong>${escapeHtml(c.summary_30 || '')}</div>
             <details class="mb-2"><summary class="small text-primary" style="cursor:pointer;">展開原始內文</summary><div class="mt-2 p-3 rounded bg-light small" style="white-space:pre-wrap;max-height:220px;overflow-y:auto;">${escapeHtml(c.content || '（無內文）')}</div></details>
             ${myLogBanner}
             <div class="collapse ${myReview ? '' : 'show'}" id="form_${cid}">

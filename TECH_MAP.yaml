@@ -1,7 +1,7 @@
 # TECH_MAP.yaml — 臺北市政府地政局「智慧輿情戰情室 V1.0」技術索引（v4 實碼對齊版）
 meta:
   project: "taipei-land-warroom"
-  version: "V1.0 (Stage D-3 / P4 Attachments & Noise Reduction v4.4)"
+  version: "V1.0 (Stage D-3 / UI Soft Morandi Polish v4.6)"
   updated_at: "2026-12-20"
   ssot_companion: "PROJECT_BRAIN.md"
   deployment:
@@ -149,11 +149,14 @@ script_properties_keys:
 
 cache_and_meta_keys:
   cache_service: ["CASES_PUBLIC_CACHE", "AUTH_FAIL_COUNT_10M", "LINE_EV_<id>", "TV_RECENT_CASE_<userId>"]
-  system_meta: ["DRY_RUN_MODE", "MUSE_STATUS", "MUSE_LAST_HEARTBEAT", "MUSE_TIMEOUT_HOURS", "PROCESSED_DOC_HASHES", "PROCESSED_LINE_TXT_FINGERPRINTS", "SAME_EVENT_WINDOW_DAYS", "LAST_AUTH_ALERT"]
+  system_meta: ["DRY_RUN_MODE", "MUSE_STATUS", "MUSE_LAST_HEARTBEAT", "MUSE_TIMEOUT_HOURS", "PROCESSED_DOC_HASHES", "PROCESSED_LINE_TXT_FINGERPRINTS", "SAME_EVENT_WINDOW_DAYS", "LAST_AUTH_ALERT", "AI_FALLBACK_COUNT", "LAST_CRAWLER_PING"]
 
 backlog_roadmap:
   - "P1: [已完成 v4.1] 實碼對齊小包"
   - "P2: [已完成 v4.2] 三頁前端改讀本地 vendor/bootstrap/（免外部 CDN）"
   - "P3: [已完成 v4.3] 新聞稿雙軌追蹤（Press_Releases 15 欄、官網每 30 分鐘抓取略過採訪通知、LINE #澄清、收案自動比對露出/反噬、staff/index 介面整合）"
   - "P4: [已完成 v4.4] 雙端交辦附圖（Ctrl+V/選檔、Canvas 壓縮、私人 Drive＋getImage 代理）、按需 AI 讀圖預填、市場感嘆沉底/預設隱藏、429/503 降級記帳"
-  - "P5: PTT home-sale Atom Feed／備援收網"
+  - "P4.5: [已完成 v4.5] 上班日 LINE 區間戰報推播（09:00/13:30/17:30 精簡平安報）＋ #戰報 隨時查 ＋ LAST_CRAWLER_PING 心跳"
+  - "P4.5.1-2: [已完成 v4.5.1–v4.5.2] 官網新聞稿日期雙重解析修正、LINE #指令/#help 指令表與 Quick Reply"
+  - "P4.6: [已完成 v4.6] 三頁前端暖系柔和莫蘭迪版面優化（降飽和按鈕、燈號左色條、單行導覽列、底部浮動 TaipeiON 批次列、市場感嘆透明切換列、手機安全留白）"
+  - "P5: PTT home-sale Atom Feed／備援收網（待實跑觀察後啟動）"
