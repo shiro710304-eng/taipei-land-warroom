@@ -1,0 +1,158 @@
+# TECH_MAP.yaml — 臺北市政府地政局「智慧輿情戰情室 V1.0」技術索引（v4 實碼對齊版）
+meta:
+  project: "taipei-land-warroom"
+  version: "V1.0 (Stage D-3 / P2 Vendor v4.2)"
+  updated_at: "2026-12-20"
+  ssot_companion: "PROJECT_BRAIN.md"
+  deployment:
+    frontend: "GitHub Pages (https://shiro710304-eng.github.io/taipei-land-warroom/)"
+    backend: "Google Apps Script Web App"
+    database: "Google Sheets (Single-main-table: Pending_Opinions 24 cols)"
+    crawler: "GitHub Actions (Python 3)"
+
+frontend_files:
+  index.html:
+    role: "統一登入入口與戰情室總覽（長官精簡 / 一般檢視 / 幕僚 / 發言人）"
+    features:
+      - "單一入口自動分流（權責單位通行碼自動寫入並跳轉 review.html；幕僚/發言人同步寫入 WARROOM_STAFF_KEY）"
+      - "白話通行碼＋👁️ 切換（預設隱藏）＋大小寫錯誤提示＋前端漸進冷卻（10s/60s）"
+      - "角色按鈕隔離（僅 staff/approver 顯示幕僚台按鈕；approver 顯示待裁示紅點）"
+      - "手機版：單行燈號膠囊、頂部急報條、收合篩選、全寬三層卡片"
+      - "排序：紅＞黃＞綠；紅燈 4 層危急權重（分秒必爭＞政治/擴散＞未回報缺口＞已澄清下沉）"
+    local_storage_keys: ["WARROOM_VIEW_KEY", "WARROOM_STAFF_KEY", "WARROOM_OFFICE_KEY"]
+    vendor_local: "vendor/bootstrap/ (bootstrap.min.css, bootstrap.bundle.min.js)"
+
+  staff.html:
+    role: "幕僚初審與 AI 校正台（幕僚與發言人共用）"
+    features:
+      - "6 狀態分頁（待幕僚初審 / 待發言人裁示 / 已初審核可 / 觀察中 / 已解決 / 全部案件）"
+      - "手機版單行頂欄（＋交辦、☰ 更多收納）與單行橫滑狀態膠囊"
+      - "已初審核可分頁：批次 TaipeiON 通知（A 詳細版依單位列案名 ＋ C 簡單版純權管點名共存）"
+      - "長官交辦立案、立即收案（all/word/txt/muse）、同案比對與併案累計熱度、市場感嘆批次歸檔"
+      - "發言人（approver）進場有待裁示案件時自動切至『待發言人裁示』分頁"
+    vendor_local: "vendor/bootstrap/ (bootstrap.min.css, bootstrap.bundle.min.js)"
+
+  review.html:
+    role: "權責單位初審與回覆台（局本部各科、開發總隊、6 大地所）"
+    features:
+      - "僅顯示本單位主辦/協辦之已初審核可、觀察中及本單位補建交辦案"
+      - "回報動作：ACK_DRAFT / SUBMITTED_FOR_APPROVAL / CLARIFIED / OBSERVING / TRANSFER_SUGGESTION / MERGE_SUGGESTION"
+      - "單位交辦補建（鎖定 main_unit = 本單位，標記 [科內交辦/待幕僚核]）"
+      - "紅＞黃＞綠排序、白話通行碼＋👁️ 切換＋漸進冷卻、統一登出導回 index.html"
+    vendor_local: "vendor/bootstrap/ (bootstrap.min.css, bootstrap.bundle.min.js)"
+
+  config.js:
+    role: "前端設定檔（GAS_API_URL、SOURCE_TYPES、MAIN_UNITS、LAND_OFFICES）"
+
+gas_backend_files:
+  01_SetupAndSchema.gs:
+    role: "Google Sheets 11 張主分頁與外部獨立 Muse_Staging（3 分頁）初始化與升級"
+    exported_functions:
+      - "setupMainSpreadsheet(): 建立 11 分頁表頭並寫入預設詞庫/白名單/紅線詞/System_Meta"
+      - "upgradeSchemaForStageD1(): 為 Pending_Opinions 補齊第 23 欄 media_count 與第 24 欄 media_sources"
+      - "createIsolatedMuseStagingSheet(): 建立隔離中繼表並寫入 MUSE_STAGING_SHEET_ID"
+    sheets_defined:
+      Pending_Opinions: 24 # 現行唯一核心主表（col 20=review_status, col 21=content_hash, col 22=flags, col 23=media_count, col 24=media_sources）
+      Cases_Main: 30       # 初始化保留，現行實碼採單主表流程未啟用雙表搬移
+      Reviews_Log: 10      # 只增不改（appendRow）
+      Trash: 10            # 注意：05_WebAppRouter.gs 目前寫入 24 欄，待對齊
+      Filtered_Log: 8
+      AI_Calibration: 8
+      Keywords_Config: 6
+      Whitelist_Config: 7
+      Redline_Config: 4
+      Quick_Phrases: 5
+      System_Meta: 4
+
+  02_ConfigAndAuth.gs:
+    role: "13 單位常數、地理正則、PropertiesService 存取、通行碼輔助、System_Meta 與動態詞庫載入"
+    exported_functions:
+      - "getProp_(key, defaultVal)"
+      - "verifyBotToken_(token)"
+      - "verifyReadKey_(key) # 已補齊 EXEC_KEY 與 OFFICE_KEYS_JSON 解析"
+      - "formatTaipeiTime_(dateObj) / generateCaseId_() / computeHash_(text) / isWorkingHours_(dateObj)"
+      - "getMetaValue_(key, defaultVal) / setMetaValue_(key, value, note) / isDryRunMode_()"
+      - "loadKeywordsAndWhitelist_() / jsonResponse_(obj)"
+    constants:
+      - "VALID_MAIN_UNITS (8項含不強派)"
+      - "VALID_CO_UNITS (14項含待確認地所)"
+      - "VALID_LIGHTS / VALID_SOP_CATEGORIES / TAIPEI_DISTRICTS"
+      - "OTHER_COUNTIES_REGEX / TAIPEI_SIGNAL_REGEX"
+
+  03_GeminiAndCalibration.gs:
+    role: "AI 動態校正、Gemini 預審（429/503 自動降級 3.5-flash-lite）、10 天同案比對、雙保險 OCR、HTML 解碼與同批聚類"
+    exported_functions:
+      - "decodeHtmlEntities_(text) # 完整版含 &sol; 與數值實體"
+      - "normalizeTitleForCluster_(title) / groupBatchCandidates_(items) # 待接入 04_IngestPipeline.gs"
+      - "getGNewsMaxAgeDays_() / isStalePublishedDate_() / sanitizeGNewsItem_(item, options)"
+      - "buildDynamicCalibrationBlock_() / appendCalibrationRecord_()"
+      - "analyzeWithGemini_(item) / checkRelatedEventWithGemini_(item, recentCases)"
+      - "extractTvNewsFromImage_(blob) # 主力 Drive OCR＋備援 Gemini 純文字 8192 tokens"
+      - "sanitizeAiResult_(data, item) / buildFallbackAnalysis_(item, reasonMsg)"
+
+  04_IngestPipeline.gs:
+    role: "統一入庫核心管線、每日輿情 Word（方案 B）、LINE Webhook（文字/單網址降級/補圖/OCR/檔案）、LINE .txt（3天窗指紋去重）、Muse 拉取與心跳"
+    exported_functions:
+      - "ingestRawItems_(rawItems) # 寫入 Pending_Opinions 與 Filtered_Log，觸發急件 Email"
+      - "ingestDailyWordDocs() # 方案 B：局處點名強制紅燈＋窄安全網，雜湊 PROCESSED_DOC_HASHES"
+      - "handleLineWebhook_(bodyObj) # 綁定群組、電視輿情、單一網址抓文降級、補圖掛載、長截圖 OCR、檔案收件"
+      - "ingestTvBackupTxt() # 3 天滑動視窗＋逐則指紋 PROCESSED_LINE_TXT_FINGERPRINTS＋無日期上限 30 則"
+      - "pullMuseStagingAndCheckHeartbeat() # 單向拉取 Muse_Staging 並更新 MUSE_STATUS"
+    p1_aligned: true # 已補齊 23-24 欄、納入觀察中比對池、移除重複 decodeHtmlEntities_、串接 sanitizeGNewsItem_ 與 groupBatchCandidates_
+
+  05_WebAppRouter.gs:
+    role: "Web App GET/POST 路由入口、五級通行碼驗證與 1.5s 防暴力防線、雙軌交辦立案、幕僚/發言人審核與併案、權責單位查詢與回報、排程安裝"
+    endpoints:
+      doGet:
+        - "listCases (view_key / staff_key -> role_mode: approver|staff|exec|view)"
+        - "listOfficeCases (office_key -> office_name + 權責案件)"
+      doPost:
+        - "LINE Webhook (events array)"
+        - "ingest_batch (bot_token)"
+        - "get_engine_config (bot_token)"
+        - "getImage (key, file_id -> Base64 Data URI)"
+        - "reviewCase (staff_key -> approve|spokesperson_return|confirm_clarified|set_observing|toggle_exec_visible|resolve|escalate_spokesperson|delete_direct|delete_fp)"
+        - "run_ingest_now (staff_key, target: all|word|txt|muse)"
+        - "submitOfficeReview (office_key, case_id, review_action, ...)"
+        - "createAssignmentCase (staff_key or office_key)"
+    security:
+      - "recordAuthFailure_(actionName): sleep 1500ms + CacheService AUTH_FAIL_COUNT_10M (TTL 600s, >=15 寫入 System_Meta LAST_AUTH_ALERT)"
+      - "LockService.getScriptLock().tryLock(10000)"
+    triggers:
+      - "installStage1ATriggers(): 每 10 分鐘執行 ingestDailyWordDocs / ingestTvBackupTxt / pullMuseStagingAndCheckHeartbeat"
+    p1_aligned: true # 已套用選項 B 核定軌跡、移除重複 generateCaseId_、對齊 Trash 10 欄寫入
+
+python_crawler:
+  repo_files:
+    - "scripts/requirements.txt"
+    - "scripts/sources.yaml"
+    - "scripts/fetch_opinions.py"
+    - ".github/workflows/fetch_opinions.yml"
+  secrets: ["GAS_API_URL", "BOT_TOKEN"]
+  config_ssot: "GAS action=get_engine_config"
+  params:
+    batch_size: 5
+    gas_timeout_sec: 150
+    max_age_days: 3
+    sitemap_lastmod_fallback: false
+  ptt_home_sale:
+    status: "DEFERRED_IP_500"
+    observe_only: true
+    next_plan: "Atom Feed or Google News site: fallback"
+
+script_properties_keys:
+  auth_keys: ["EXEC_KEY", "VIEW_KEY", "STAFF_KEY", "APPROVER_KEY", "OFFICE_KEYS_JSON", "BOT_TOKEN"]
+  ai_and_limits: ["GEMINI_API_KEY", "GEMINI_MODEL", "GNEWS_MAX_AGE_DAYS"]
+  line_and_alerts: ["LINE_CHANNEL_ACCESS_TOKEN", "LINE_ALLOWED_GROUP_ID", "ALERT_EMAILS"]
+  drive_and_sheets: ["DAILY_DOC_FOLDER_ID", "TV_BACKUP_FOLDER_ID", "SCREENSHOT_FOLDER_ID", "MUSE_STAGING_SHEET_ID"]
+
+cache_and_meta_keys:
+  cache_service: ["CASES_PUBLIC_CACHE", "AUTH_FAIL_COUNT_10M", "LINE_EV_<id>", "TV_RECENT_CASE_<userId>"]
+  system_meta: ["DRY_RUN_MODE", "MUSE_STATUS", "MUSE_LAST_HEARTBEAT", "MUSE_TIMEOUT_HOURS", "PROCESSED_DOC_HASHES", "PROCESSED_LINE_TXT_FINGERPRINTS", "SAME_EVENT_WINDOW_DAYS", "LAST_AUTH_ALERT"]
+
+backlog_roadmap:
+  - "P1: [已完成 v4.1] 實碼對齊小包"
+  - "P2: [已完成 v4.2] 三頁前端改讀本地 vendor/bootstrap/（免外部 CDN）"
+  - "P3: 新聞稿雙軌追蹤（Press_Releases：官網定時抓例行稿＋LINE Bot 搶先綁澄清稿與反噬追蹤）"
+  - "P4: 交辦案件附圖（前端壓縮存私人 Drive＋getImage 代理）與 AI 讀圖預填表單"
+  - "P5: PTT home-sale Atom Feed／備援收網"
