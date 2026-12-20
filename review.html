@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>權責單位初審與回覆台｜北市地政智慧輿情戰情室</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="vendor/bootstrap/bootstrap.min.css" rel="stylesheet" />
   <style>
     :root { --bg-cream:#FFFDF9; --card-bg:#FFFFFF; --border-soft:#EAE5DC; --text-main:#2F2E2C; --red-bg:#FDECEC; --red-text:#B42318; --yellow-bg:#FEF6E0; --yellow-text:#9A6700; --green-bg:#E8F6EE; --green-text:#146C43; --accent-soft:#4A6B82; }
     body { background-color:var(--bg-cream); color:var(--text-main); font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; font-size:16px; }
@@ -77,6 +77,23 @@
   </main>
 
   <!-- 單位交辦補建 Modal（鎖定本單位） -->
+  
+  <!-- P4 私人雲端附圖檢視 Modal（走 GAS getImage 驗證代理） -->
+  <div class="modal fade" id="imageViewerModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content" style="border-radius:16px;">
+        <div class="modal-header border-bottom-0 pb-1">
+          <h6 class="modal-title fw-bold">🖼️ 案件附圖檢視（私人雲端驗證代理）</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body pt-2 text-center" id="imageViewerBody"></div>
+        <div class="modal-footer border-top-0">
+          <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal fade" id="selfIntakeModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
       <div class="modal-content" style="border-radius:16px;">
@@ -111,6 +128,20 @@
             <div class="col-12">
               <label class="form-label small text-muted mb-1">交辦內容／備註</label>
               <textarea id="siContent" class="form-control form-control-sm" rows="3" placeholder="簡述長官交辦重點..."></textarea>
+            <div class="mt-2 p-2 rounded border bg-light">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <span class="small fw-semibold">📷 附圖截圖（最多 3 張｜支援 Ctrl+V 貼圖或選檔）</span>
+                <div class="d-flex gap-1">
+                  <label class="btn btn-outline-secondary btn-sm py-0 px-2 mb-0" style="cursor:pointer;">
+                    📷 選擇／拍攝截圖
+                    <input type="file" id="siImageInput" accept="image/*" multiple class="d-none" />
+                  </label>
+                  <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 d-none" id="siAiPrefillBtn">✨ AI 讀圖預填</button>
+                </div>
+              </div>
+              <div id="siImagePreview" class="d-flex flex-wrap gap-2"></div>
+              <div class="small text-muted mt-1" style="font-size:12px;">圖片將自動壓縮並存於私人雲端，僅限系統驗證檢視；點「AI 讀圖預填」不會覆蓋您已輸入的欄位。</div>
+            </div>
             </div>
           </div>
         </div>
@@ -134,7 +165,7 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
   <script src="config.js"></script>
   <script>
     const OFFICE_KEY_STORE = 'WARROOM_OFFICE_KEY';
@@ -326,6 +357,120 @@
         showToast('已帶入「建議移除待確認地所」，請按送出回報。', 'info');
       }));
       document.querySelectorAll('.js-submit-review').forEach(btn => btn.addEventListener('click', () => submitOfficeReview(btn.dataset.id, btn)));
+      document.querySelectorAll('.js-btn-view-imgs').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); openImageViewer(btn.dataset.ids); }));
+    }
+
+    
+    const imageViewerModal = new bootstrap.Modal(document.getElementById('imageViewerModal'));
+    const imageDataCache = {};
+    let selfIntakeImages = [];
+
+    function compressImageFile(file, maxEdge = 1280, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('讀取圖片失敗'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('解析圖片失敗'));
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxEdge || h > maxEdge) {
+              if (w >= h) { h = Math.round(h * maxEdge / w); w = maxEdge; }
+              else { w = Math.round(w * maxEdge / h); h = maxEdge; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve({ name: file.name || 'screenshot.jpg', data_uri: canvas.toDataURL('image/jpeg', quality) });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderSelfImagePreviews() {
+      const box = document.getElementById('siImagePreview');
+      const aiBtn = document.getElementById('siAiPrefillBtn');
+      if (!box) return;
+      box.innerHTML = selfIntakeImages.map((img, idx) => `
+        <div class="position-relative border rounded bg-white p-1" style="width:88px;height:88px;">
+          <img src="${img.data_uri}" style="width:100%;height:100%;object-fit:cover;border-radius:4px;" />
+          <button type="button" class="btn btn-danger btn-sm p-0 position-absolute top-0 end-0 js-rm-si-img" data-idx="${idx}" style="width:20px;height:20px;line-height:1;">×</button>
+        </div>`).join('');
+      if (aiBtn) aiBtn.classList.toggle('d-none', selfIntakeImages.length === 0);
+      box.querySelectorAll('.js-rm-si-img').forEach(b => b.addEventListener('click', () => {
+        selfIntakeImages.splice(Number(b.dataset.idx), 1);
+        renderSelfImagePreviews();
+      }));
+    }
+
+    async function addSelfFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+      if (!files.length) return;
+      for (const f of files) {
+        if (selfIntakeImages.length >= 3) { showToast('單案最多上傳 3 張附圖', 'warning'); break; }
+        try {
+          const comp = await compressImageFile(f);
+          selfIntakeImages.push(comp);
+        } catch (e) { showToast('圖片壓縮失敗：' + e.message, 'warning'); }
+      }
+      renderSelfImagePreviews();
+    }
+
+    async function runSelfAiPrefill() {
+      if (!selfIntakeImages.length) return;
+      const btn = document.getElementById('siAiPrefillBtn');
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = '⏳ 讀圖中...';
+      try {
+        const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'parseAssignmentImage', office_key: getOfficeKey(), data_uri: selfIntakeImages[0].data_uri })
+        });
+        const json = await res.json();
+        if (!json.ok || !json.data) {
+          showToast(json.message || '讀圖預填暫時無法使用，請手動填寫', 'warning');
+          return;
+        }
+        const d = json.data;
+        if (!document.getElementById('siTitle').value.trim() && d.title) document.getElementById('siTitle').value = d.title;
+        if (!document.getElementById('siContent').value.trim() && d.content) document.getElementById('siContent').value = d.content;
+        if (d.light) document.getElementById('siLight').value = d.light;
+        showToast('✨ AI 讀圖預填完成（已保留您原先輸入的欄位）', 'success');
+      } catch (e) {
+        showToast('讀圖預填暫時無法使用，請手動填寫', 'warning');
+      } finally {
+        btn.disabled = false; btn.textContent = orig;
+      }
+    }
+
+    async function openImageViewer(idsStr) {
+      const ids = String(idsStr || '').split(',').map(s => s.trim()).filter(Boolean);
+      if (!ids.length) return;
+      const body = document.getElementById('imageViewerBody');
+      body.innerHTML = '<div class="py-4 text-muted small"><div class="spinner-border spinner-border-sm me-2"></div>透過安全代理載入附圖中...</div>';
+      imageViewerModal.show();
+      const htmlParts = [];
+      for (const fid of ids) {
+        try {
+          let uri = imageDataCache[fid];
+          if (!uri) {
+            const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+              method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'getImage', key: getOfficeKey(), file_id: fid })
+            });
+            const json = await res.json();
+            if (json.ok && json.data_uri) { uri = json.data_uri; imageDataCache[fid] = uri; }
+          }
+          htmlParts.push(uri
+            ? `<div class="mb-3"><img src="${uri}" class="img-fluid rounded border shadow-sm" style="max-height:70vh;" /></div>`
+            : `<div class="alert alert-warning small">無法載入附圖（${escapeHtml(fid)}）</div>`);
+        } catch (e) {
+          htmlParts.push(`<div class="alert alert-warning small">載入附圖逾時（${escapeHtml(fid)}）</div>`);
+        }
+      }
+      body.innerHTML = htmlParts.join('');
     }
 
     async function submitSelfIntake(forceCreate = false) {
@@ -339,7 +484,7 @@
           action: 'createAssignmentCase', office_key: getOfficeKey(),
           title, url: document.getElementById('siUrl').value.trim(), light: document.getElementById('siLight').value,
           anchor_keywords: document.getElementById('siAnchor').value.trim(), related_case_id: document.getElementById('siRelatedId').value.trim(),
-          content: document.getElementById('siContent').value.trim() || title, force_create: forceCreate
+          content: document.getElementById('siContent').value.trim() || title, force_create: forceCreate, images: selfIntakeImages
         })
       });
       const json = await res.json();
@@ -388,6 +533,9 @@
     document.getElementById('openSelfIntakeBtn').addEventListener('click', () => { document.getElementById('selfCollisionAlert').classList.add('d-none'); document.getElementById('siForceBtn').classList.add('d-none'); selfIntakeModal.show(); });
     document.getElementById('siSubmitBtn').addEventListener('click', () => submitSelfIntake(false));
     document.getElementById('siForceBtn').addEventListener('click', () => submitSelfIntake(true));
+    document.getElementById('siImageInput').addEventListener('change', (e) => { addSelfFiles(e.target.files); e.target.value = ''; });
+    document.getElementById('siAiPrefillBtn').addEventListener('click', runSelfAiPrefill);
+    document.getElementById('selfIntakeModal').addEventListener('paste', (e) => { if (e.clipboardData && e.clipboardData.files && e.clipboardData.files.length) addSelfFiles(e.clipboardData.files); });
     document.getElementById('authSubmitBtn').addEventListener('click', submitAuth);
     document.getElementById('officeKeyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAuth(); });
     document.getElementById('logoutBtn').addEventListener('click', () => {

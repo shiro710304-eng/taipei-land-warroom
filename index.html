@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>臺北市政府地政局｜智慧輿情戰情室</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="vendor/bootstrap/bootstrap.min.css" rel="stylesheet" />
   <style>
     :root { --bg-cream:#FFFDF9; --card-bg:#FFFFFF; --border-soft:#EAE5DC; --text-main:#2F2E2C; --red-bg:#FDECEC; --red-text:#B42318; --yellow-bg:#FEF6E0; --yellow-text:#9A6700; --green-bg:#E8F6EE; --green-text:#146C43; --accent-soft:#4A6B82; }
     body { background-color:var(--bg-cream); color:var(--text-main); font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; font-size:16px; }
@@ -123,8 +123,8 @@
           <div class="col-6 col-md-3 d-none d-md-block"><label class="form-label small text-muted mb-1">關鍵字搜尋</label><input type="text" id="filterKeyword" class="form-control form-control-sm" placeholder="搜尋標題、摘要、案號..." /></div>
           <div class="col-12 col-md-3 d-flex align-items-center justify-content-between gap-2 pt-1 pt-md-0">
             <div class="form-check mb-0">
-              <input class="form-check-input" type="checkbox" id="filterHideNoise" />
-              <label class="form-check-label small text-muted" for="filterHideNoise">隱藏市場感嘆</label>
+              <input class="form-check-input" type="checkbox" id="filterHideNoise" checked />
+              <label class="form-check-label small text-muted" for="filterHideNoise">🍃 隱藏市場感嘆</label>
             </div>
             <button id="clearFilterBtn" class="btn btn-light border btn-sm text-nowrap">清除條件</button>
           </div>
@@ -158,6 +158,8 @@
           <div id="modalMeta" class="small text-muted mb-2"></div>
           <div id="modalMediaSources" class="small text-muted mb-3 d-none"></div>
           <div id="modalReviewSummary" class="alert alert-light border small py-2 px-3 mb-3 d-none"></div>
+          <div id="modalPressReleaseBox" class="alert alert-info small py-2 px-3 mb-3 d-none"></div>
+          <div id="modalAttachBox" class="mb-3 d-none"></div>
           <div class="p-3 rounded-3 mb-3" style="background:#FAF7F0; border:1px solid var(--border-soft);"><div class="small fw-bold text-muted mb-1">🤖 AI 預審摘要與分派依據</div><div id="modalSummary" class="fw-semibold mb-1"></div><div id="modalReason" class="small text-muted"></div></div>
           <div class="mb-2 small fw-bold text-muted">📄 原始內容</div>
           <div id="modalContent" class="p-3 rounded-3 bg-light small" style="white-space:pre-wrap;max-height:300px;overflow-y:auto;"></div>
@@ -165,6 +167,23 @@
         <div class="modal-footer border-top-0">
           <a id="modalUrlBtn" href="#" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm d-none">🔗 開啟原文連結</a>
           <button id="copyTaipeiOnBtn" type="button" class="btn btn-primary btn-sm">📋 複製 TaipeiON 通報文字</button>
+          <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- P4 私人雲端附圖檢視 Modal（走 GAS getImage 驗證代理） -->
+  <div class="modal fade" id="imageViewerModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content" style="border-radius:16px;">
+        <div class="modal-header border-bottom-0 pb-1">
+          <h6 class="modal-title fw-bold">🖼️ 案件附圖檢視（私人雲端驗證代理）</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body pt-2 text-center" id="imageViewerBody"></div>
+        <div class="modal-footer border-top-0">
           <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button>
         </div>
       </div>
@@ -181,7 +200,7 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
   <script src="config.js"></script>
   <script>
     const STORAGE_KEY = 'WARROOM_VIEW_KEY';
@@ -191,6 +210,8 @@
     let authFailCount = 0, cooldownTimer = null;
     const detailModal = new bootstrap.Modal(document.getElementById('caseDetailModal'));
     const mediaModal = new bootstrap.Modal(document.getElementById('mediaLinksModal'));
+    const imageViewerModal = new bootstrap.Modal(document.getElementById('imageViewerModal'));
+    const imageDataCache = {};
 
     function getViewKey() {
       return localStorage.getItem(STORAGE_KEY) || '';
@@ -513,6 +534,33 @@
       mobileList.querySelectorAll('.mobile-case-card').forEach(card => card.addEventListener('click', () => openDetail(filtered[Number(card.dataset.idx)])));
     }
 
+    
+    async function openIndexImageViewer(ids) {
+      const body = document.getElementById('imageViewerBody');
+      body.innerHTML = '<div class="py-4 text-muted small"><div class="spinner-border spinner-border-sm me-2"></div>透過安全代理載入附圖中...</div>';
+      imageViewerModal.show();
+      const htmlParts = [];
+      for (const fid of ids) {
+        try {
+          let uri = imageDataCache[fid];
+          if (!uri) {
+            const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+              method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'getImage', key: getViewKey(), file_id: fid })
+            });
+            const json = await res.json();
+            if (json.ok && json.data_uri) { uri = json.data_uri; imageDataCache[fid] = uri; }
+          }
+          htmlParts.push(uri
+            ? `<div class="mb-3"><img src="${uri}" class="img-fluid rounded border shadow-sm" style="max-height:70vh;" /></div>`
+            : `<div class="alert alert-warning small">無法載入附圖（${escapeHtml(fid)}）</div>`);
+        } catch (e) {
+          htmlParts.push(`<div class="alert alert-warning small">載入附圖逾時（${escapeHtml(fid)}）</div>`);
+        }
+      }
+      body.innerHTML = htmlParts.join('');
+    }
+
     function openDetail(c) {
       currentModalCase = c;
       const badge = document.getElementById('modalLightBadge'); badge.className = `badge rounded-pill px-2 py-1 ${getLightBadgeClass(c.light)}`; badge.textContent = c.light;
@@ -524,6 +572,21 @@
       const srcBox = document.getElementById('modalMediaSources'); if (cnt >= 2 && c.media_sources) { srcBox.textContent = `📡 累計跟進媒體：${c.media_sources}`; srcBox.classList.remove('d-none'); } else srcBox.classList.add('d-none');
       const revBox = document.getElementById('modalReviewSummary'), revs = Array.isArray(c.office_reviews) ? c.office_reviews : [];
       if (revs.length) { revBox.innerHTML = '<strong>🏢 權責單位審視紀錄：</strong>' + revs.slice(-3).map(r => `${escapeHtml(r.unit_code)}（${escapeHtml(r.action)}）：${escapeHtml(r.draft_text || r.note || '已回報')}`).join('；'); revBox.classList.remove('d-none'); } else revBox.classList.add('d-none');
+      const prBox = document.getElementById('modalPressReleaseBox'), prs = Array.isArray(c.press_releases) ? c.press_releases : [];
+      if (prs.length) {
+        prBox.innerHTML = '<strong>📢 已發澄清／新聞稿追蹤：</strong><br>' + prs.map(p => `${escapeHtml(p.title)}（${escapeHtml(p.effect_verdict || p.status)}｜露出 ${Number(p.exposure_count) || 0} 家${p.source_url ? `｜<a href="${escapeHtml(p.source_url)}" target="_blank" rel="noopener">原文</a>` : ''}）`).join('<br>');
+        prBox.classList.remove('d-none');
+      } else { prBox.classList.add('d-none'); }
+      
+      const attBox = document.getElementById('modalAttachBox');
+      const attIds = String(c.drive_image_ids || '').split(',').map(s => s.trim()).filter(Boolean);
+      if (attIds.length) {
+        attBox.innerHTML = `<button type="button" class="btn btn-outline-secondary btn-sm" id="modalViewImgsBtn">🖼️ 檢視案件附圖（${attIds.length} 張）</button>`;
+        attBox.classList.remove('d-none');
+        document.getElementById('modalViewImgsBtn').addEventListener('click', () => openIndexImageViewer(attIds));
+      } else {
+        attBox.classList.add('d-none');
+      }
       document.getElementById('modalSummary').textContent = c.summary_30 || '';
       document.getElementById('modalReason').textContent = `分派依據：${c.ai_reason || '無'}`;
       document.getElementById('modalContent').textContent = c.content || '（無內文）';

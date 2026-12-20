@@ -1,7 +1,7 @@
 # TECH_MAP.yaml — 臺北市政府地政局「智慧輿情戰情室 V1.0」技術索引（v4 實碼對齊版）
 meta:
   project: "taipei-land-warroom"
-  version: "V1.0 (Stage D-3 / P2 Vendor v4.2)"
+  version: "V1.0 (Stage D-3 / P4 Attachments & Noise Reduction v4.4)"
   updated_at: "2026-12-20"
   ssot_companion: "PROJECT_BRAIN.md"
   deployment:
@@ -55,7 +55,7 @@ gas_backend_files:
       Pending_Opinions: 24 # 現行唯一核心主表（col 20=review_status, col 21=content_hash, col 22=flags, col 23=media_count, col 24=media_sources）
       Cases_Main: 30       # 初始化保留，現行實碼採單主表流程未啟用雙表搬移
       Reviews_Log: 10      # 只增不改（appendRow）
-      Trash: 10            # 注意：05_WebAppRouter.gs 目前寫入 24 欄，待對齊
+      Trash: 10            # 已對齊 10 欄寫入
       Filtered_Log: 8
       AI_Calibration: 8
       Keywords_Config: 6
@@ -63,6 +63,7 @@ gas_backend_files:
       Redline_Config: 4
       Quick_Phrases: 5
       System_Meta: 4
+      Press_Releases: 15   # P3 新增：新聞稿雙軌追蹤（upgradeSchemaForStageP3）
 
   02_ConfigAndAuth.gs:
     role: "13 單位常數、地理正則、PropertiesService 存取、通行碼輔助、System_Meta 與動態詞庫載入"
@@ -153,6 +154,6 @@ cache_and_meta_keys:
 backlog_roadmap:
   - "P1: [已完成 v4.1] 實碼對齊小包"
   - "P2: [已完成 v4.2] 三頁前端改讀本地 vendor/bootstrap/（免外部 CDN）"
-  - "P3: 新聞稿雙軌追蹤（Press_Releases：官網定時抓例行稿＋LINE Bot 搶先綁澄清稿與反噬追蹤）"
-  - "P4: 交辦案件附圖（前端壓縮存私人 Drive＋getImage 代理）與 AI 讀圖預填表單"
+  - "P3: [已完成 v4.3] 新聞稿雙軌追蹤（Press_Releases 15 欄、官網每 30 分鐘抓取略過採訪通知、LINE #澄清、收案自動比對露出/反噬、staff/index 介面整合）"
+  - "P4: [已完成 v4.4] 雙端交辦附圖（Ctrl+V/選檔、Canvas 壓縮、私人 Drive＋getImage 代理）、按需 AI 讀圖預填、市場感嘆沉底/預設隱藏、429/503 降級記帳"
   - "P5: PTT home-sale Atom Feed／備援收網"

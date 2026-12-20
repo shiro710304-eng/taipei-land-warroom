@@ -259,12 +259,45 @@
             <div class="col-12 col-md-6"><label class="form-label small text-muted mb-1">無連結時・事件錨點詞</label><input type="text" id="asAnchor" class="form-control form-control-sm" /></div>
             <div class="col-12 col-md-6"><label class="form-label small text-muted mb-1">人工指定關聯案號</label><input type="text" id="asRelatedId" class="form-control form-control-sm" /></div>
             <div class="col-12"><label class="form-label small text-muted mb-1">交辦內容／截圖文字摘要</label><textarea id="asContent" class="form-control form-control-sm" rows="3"></textarea></div>
+            <div class="col-12 mt-2">
+              <div class="p-2 rounded border bg-light" id="asPasteZone">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                  <span class="small fw-semibold">📷 附圖截圖（最多 3 張｜支援 Ctrl+V 貼圖或選檔）</span>
+                  <div class="d-flex gap-1">
+                    <label class="btn btn-outline-secondary btn-sm py-0 px-2 mb-0" style="cursor:pointer;">
+                      📷 選擇／拍攝截圖
+                      <input type="file" id="asImageInput" accept="image/*" multiple class="d-none" />
+                    </label>
+                    <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 d-none" id="asAiPrefillBtn">✨ AI 讀圖預填</button>
+                  </div>
+                </div>
+                <div id="asImagePreview" class="d-flex flex-wrap gap-2"></div>
+                <div class="small text-muted mt-1" style="font-size:12px;">圖片將自動壓縮並存於私人雲端，僅限系統驗證檢視；點「AI 讀圖預填」不會覆蓋您已輸入的欄位。</div>
+              </div>
+            </div>
           </div>
         </div>
         <div class="modal-footer border-top-0">
           <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">取消</button>
           <button type="button" class="btn btn-warning btn-sm d-none" id="asForceBtn">仍強制建立新案</button>
           <button type="button" class="btn btn-primary btn-sm" id="asSubmitBtn">建立交辦案件</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- P4 私人雲端附圖檢視 Modal（走 GAS getImage 驗證代理） -->
+  <div class="modal fade" id="imageViewerModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content" style="border-radius:16px;">
+        <div class="modal-header border-bottom-0 pb-1">
+          <h6 class="modal-title fw-bold">🖼️ 案件附圖檢視（私人雲端驗證代理）</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body pt-2 text-center" id="imageViewerBody"></div>
+        <div class="modal-footer border-top-0">
+          <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button>
         </div>
       </div>
     </div>
@@ -360,6 +393,9 @@
     const guideModal = new bootstrap.Modal(document.getElementById('guideModal'));
     const compareModal = new bootstrap.Modal(document.getElementById('compareModal'));
     const mediaModal = new bootstrap.Modal(document.getElementById('mediaLinksModal'));
+    const imageViewerModal = new bootstrap.Modal(document.getElementById('imageViewerModal'));
+    const imageDataCache = {};
+    let assignImages = [];
     const assignModal = new bootstrap.Modal(document.getElementById('assignModal'));
     const pressReleaseModal = new bootstrap.Modal(document.getElementById('pressReleaseModal'));
     const batchNotifyModal = new bootstrap.Modal(document.getElementById('batchNotifyModal'));
@@ -674,6 +710,7 @@
             </div>
             <div class="collapse mt-2 pt-2 border-top" id="reason_${cid}"><div class="text-muted">${escapeHtml(cleanText || '無')}</div>${keywords.length ? `<div class="d-flex flex-wrap gap-1 mt-1">${keywords.map(k => `<span class="badge rounded-pill kw-pill"># ${escapeHtml(k)}</span>`).join('')}</div>` : ''}</div>
           </div>
+          ${c.drive_image_ids ? `<div class="mb-2"><button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 js-btn-view-imgs" data-ids="${escapeHtml(c.drive_image_ids)}">🖼️ 檢視附圖 (${c.drive_image_ids.split(",").filter(Boolean).length})</button></div>` : ""}
           <details class="mb-3"><summary class="small text-primary" style="cursor:pointer;">展開原始內文${hitCount ? ` <span class="badge rounded-pill kw-pill ms-1">已標亮 ${hitCount} 處</span>` : ''}</summary><div class="mt-2 p-3 rounded bg-light small" style="white-space:pre-wrap;max-height:240px;overflow-y:auto;">${highlightedHtml}</div></details>
           <div class="row g-2 align-items-end border-top pt-3">
             <div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">校正燈號</label><select class="form-select form-select-sm js-light">${['紅燈','黃燈','綠燈'].map(l => `<option value="${l}" ${c.light===l?'selected':''}>${l}</option>`).join('')}</select></div>
@@ -781,11 +818,36 @@
         const withBatch = activeTab === '已初審核可';
         // 清理已不在清單內的勾選 ID
         if (withBatch) {
-          const validIds = new Set(list.map(c => c.case_id));
+          const mainList = list.filter(c => !String(c.main_unit || '').includes('不強派'));
+          const noiseList = list.filter(c => String(c.main_unit || '').includes('不強派'));
+          const validIds = new Set(mainList.map(c => c.case_id));
           selectedBatchIds.forEach(id => { if (!validIds.has(id)) selectedBatchIds.delete(id); });
           updateBatchBarUI();
+          let html = mainList.map(c => renderCompactItem(c, false, true)).join('');
+          if (noiseList.length) {
+            html += `
+              <div class="review-card mt-3" style="background:#FAF7F0;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                  <button class="btn btn-link p-0 text-decoration-none text-dark fw-bold small" type="button" data-bs-toggle="collapse" data-bs-target="#trackingNoiseCollapse">
+                    🍃 市場感嘆／趨勢參考（${noiseList.length} 筆・已排除批次派案） ▾
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="batchResolveTrackingNoiseBtn">📦 一鍵歸檔全部市場感嘆</button>
+                </div>
+                <div class="collapse mt-2" id="trackingNoiseCollapse">
+                  ${noiseList.map(c => renderCompactItem(c, false, false)).join('')}
+                </div>
+              </div>`;
+          }
+          document.getElementById('cardList').innerHTML = html || '<div class="text-center py-4 text-muted small">目前無需權責單位處理之追蹤案件。</div>';
+          const trkNoiseBtn = document.getElementById('batchResolveTrackingNoiseBtn');
+          if (trkNoiseBtn) trkNoiseBtn.addEventListener('click', () => {
+            pendingNoiseIds = noiseList.map(c => c.case_id);
+            document.getElementById('confirmNoiseModalBody').textContent = `確定要將追蹤中全部 ${pendingNoiseIds.length} 筆「不強派（市場感嘆）」批次已解決歸檔嗎？`;
+            confirmNoiseModal.show();
+          });
+        } else {
+          document.getElementById('cardList').innerHTML = list.map(c => activeTab === '待發言人裁示' ? renderFullCard(c) : renderCompactItem(c, false, false)).join('');
         }
-        document.getElementById('cardList').innerHTML = list.map(c => activeTab === '待發言人裁示' ? renderFullCard(c) : renderCompactItem(c, false, withBatch)).join('');
       } else if (activeTab === '已解決') {
         const resolved = allCases.filter(c => c.review_status === '已解決');
         if (!resolved.length) { document.getElementById('emptyBox').classList.remove('d-none'); document.getElementById('cardList').innerHTML = ''; return; }
@@ -844,6 +906,7 @@
       document.querySelectorAll('.js-btn-merge').forEach(btn => btn.addEventListener('click', () => submitReview(btn.dataset.id, 'resolve', btn, btn.dataset.target)));
       document.querySelectorAll('.js-btn-action').forEach(btn => btn.addEventListener('click', () => submitReview(btn.dataset.id, btn.dataset.decision, btn)));
       document.querySelectorAll('.js-btn-open-pr').forEach(btn => btn.addEventListener('click', () => openPressReleaseModal(btn.dataset.id, btn.dataset.unit, btn.dataset.title)));
+      document.querySelectorAll('.js-btn-view-imgs').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); openImageViewer(btn.dataset.ids); }));
       document.querySelectorAll('.js-btn-escalate').forEach(btn => btn.addEventListener('click', async () => {
         const cid = btn.dataset.id;
         try { await navigator.clipboard.writeText(`【請發言人裁示】案號：${cid}｜${btn.dataset.title}`); } catch (e) {}
@@ -971,6 +1034,117 @@
       }
     }
 
+    
+    function compressImageFile(file, maxEdge = 1280, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('讀取圖片失敗'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('解析圖片失敗'));
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxEdge || h > maxEdge) {
+              if (w >= h) { h = Math.round(h * maxEdge / w); w = maxEdge; }
+              else { w = Math.round(w * maxEdge / h); h = maxEdge; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve({ name: file.name || 'screenshot.jpg', data_uri: canvas.toDataURL('image/jpeg', quality) });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderAssignImagePreviews() {
+      const box = document.getElementById('asImagePreview');
+      const aiBtn = document.getElementById('asAiPrefillBtn');
+      if (!box) return;
+      box.innerHTML = assignImages.map((img, idx) => `
+        <div class="position-relative border rounded bg-white p-1" style="width:88px;height:88px;">
+          <img src="${img.data_uri}" style="width:100%;height:100%;object-fit:cover;border-radius:4px;" />
+          <button type="button" class="btn btn-danger btn-sm p-0 position-absolute top-0 end-0 js-rm-as-img" data-idx="${idx}" style="width:20px;height:20px;line-height:1;">×</button>
+        </div>`).join('');
+      if (aiBtn) aiBtn.classList.toggle('d-none', assignImages.length === 0);
+      box.querySelectorAll('.js-rm-as-img').forEach(b => b.addEventListener('click', () => {
+        assignImages.splice(Number(b.dataset.idx), 1);
+        renderAssignImagePreviews();
+      }));
+    }
+
+    async function addAssignFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+      if (!files.length) return;
+      for (const f of files) {
+        if (assignImages.length >= 3) { showToast('單案最多上傳 3 張附圖', 'warning'); break; }
+        try {
+          const comp = await compressImageFile(f);
+          assignImages.push(comp);
+        } catch (e) { showToast('圖片壓縮失敗：' + e.message, 'warning'); }
+      }
+      renderAssignImagePreviews();
+    }
+
+    async function runAssignAiPrefill() {
+      if (!assignImages.length) return;
+      const btn = document.getElementById('asAiPrefillBtn');
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = '⏳ 讀圖中...';
+      try {
+        const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'parseAssignmentImage', staff_key: getAuthKey(), data_uri: assignImages[0].data_uri })
+        });
+        const json = await res.json();
+        if (!json.ok || !json.data) {
+          showToast(json.message || '讀圖預填暫時無法使用，請手動填寫', 'warning');
+          return;
+        }
+        const d = json.data;
+        if (!document.getElementById('asTitle').value.trim() && d.title) document.getElementById('asTitle').value = d.title;
+        if (!document.getElementById('asContent').value.trim() && d.content) document.getElementById('asContent').value = d.content;
+        if (d.light) document.getElementById('asLight').value = d.light;
+        if (d.main_unit) document.getElementById('asMainUnit').value = d.main_unit;
+        if (d.district) document.getElementById('asDistrict').value = d.district;
+        showToast('✨ AI 讀圖預填完成（已保留您原先輸入的欄位）', 'success');
+      } catch (e) {
+        showToast('讀圖預填暫時無法使用，請手動填寫', 'warning');
+      } finally {
+        btn.disabled = false; btn.textContent = orig;
+      }
+    }
+
+    async function openImageViewer(idsStr) {
+      const ids = String(idsStr || '').split(',').map(s => s.trim()).filter(Boolean);
+      if (!ids.length) return;
+      const body = document.getElementById('imageViewerBody');
+      body.innerHTML = '<div class="py-4 text-muted small"><div class="spinner-border spinner-border-sm me-2"></div>透過安全代理載入附圖中...</div>';
+      imageViewerModal.show();
+      const htmlParts = [];
+      for (const fid of ids) {
+        try {
+          let uri = imageDataCache[fid];
+          if (!uri) {
+            const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+              method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'getImage', key: getAuthKey(), file_id: fid })
+            });
+            const json = await res.json();
+            if (json.ok && json.data_uri) { uri = json.data_uri; imageDataCache[fid] = uri; }
+          }
+          htmlParts.push(uri
+            ? `<div class="mb-3"><img src="${uri}" class="img-fluid rounded border shadow-sm" style="max-height:70vh;" /></div>`
+            : `<div class="alert alert-warning small">無法載入附圖（${escapeHtml(fid)}）</div>`);
+        } catch (e) {
+          htmlParts.push(`<div class="alert alert-warning small">載入附圖逾時（${escapeHtml(fid)}）</div>`);
+        }
+      }
+      body.innerHTML = htmlParts.join('');
+    }
+
     async function submitAssignment(forceCreate = false) {
       const title = document.getElementById('asTitle').value.trim();
       if (!title) { showToast('請輸入案件標題', 'warning'); return; }
@@ -982,7 +1156,8 @@
         light: document.getElementById('asLight').value, main_unit: document.getElementById('asMainUnit').value,
         district: document.getElementById('asDistrict').value, anchor_keywords: document.getElementById('asAnchor').value.trim(),
         related_case_id: document.getElementById('asRelatedId').value.trim(), content: document.getElementById('asContent').value.trim() || title,
-        force_create: forceCreate
+        force_create: forceCreate,
+        images: assignImages
       };
       const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
       const json = await res.json();
@@ -990,6 +1165,7 @@
       if (!json.ok) { showToast(`立案失敗：${json.message}`, 'danger'); return; }
       alertBox.classList.add('d-none'); forceBtn.classList.add('d-none');
       ['asTitle','asUrl','asAnchor','asRelatedId','asContent'].forEach(id => document.getElementById(id).value = '');
+      assignImages = []; renderAssignImagePreviews();
       assignModal.hide();
       showToast(`✅ 已建立交辦案件 ${json.case_id}`, 'success');
       await fetchCases(false);
@@ -1109,6 +1285,7 @@
       initAssignOptions();
       document.getElementById('assignCollisionAlert').classList.add('d-none');
       document.getElementById('asForceBtn').classList.add('d-none');
+      assignImages = []; renderAssignImagePreviews();
       assignModal.show();
     }
 
@@ -1124,6 +1301,9 @@
     document.getElementById('openAssignBtnMobile').addEventListener('click', openAssignModal);
     document.getElementById('openNewPressBtn').addEventListener('click', () => openPressReleaseModal());
     document.getElementById('prSubmitBtn').addEventListener('click', submitPressRelease);
+    document.getElementById('asImageInput').addEventListener('change', (e) => { addAssignFiles(e.target.files); e.target.value = ''; });
+    document.getElementById('asAiPrefillBtn').addEventListener('click', runAssignAiPrefill);
+    document.getElementById('assignModal').addEventListener('paste', (e) => { if (e.clipboardData && e.clipboardData.files && e.clipboardData.files.length) addAssignFiles(e.clipboardData.files); });
     document.getElementById('asSubmitBtn').addEventListener('click', () => submitAssignment(false));
     document.getElementById('asForceBtn').addEventListener('click', () => submitAssignment(true));
     document.getElementById('confirmNoiseProceedBtn').addEventListener('click', executeBatchResolveMarketNoise);
@@ -1139,7 +1319,7 @@
 
     // 批次通知快選事件
     document.getElementById('batchSelectAllBtn').addEventListener('click', () => {
-      allCases.filter(c => c.review_status === '已初審核可').forEach(c => selectedBatchIds.add(c.case_id));
+      allCases.filter(c => c.review_status === '已初審核可' && !String(c.main_unit || '').includes('不強派')).forEach(c => selectedBatchIds.add(c.case_id));
       renderCards();
     });
     document.getElementById('batchSelectClearBtn').addEventListener('click', () => {
