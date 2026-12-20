@@ -101,7 +101,6 @@
     <div id="cardList"></div>
   </main>
 
-  <!-- 新增交辦立案 Modal -->
   <div class="modal fade" id="assignModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
       <div class="modal-content" style="border-radius:16px;">
@@ -112,49 +111,15 @@
         <div class="modal-body pt-2">
           <div id="assignCollisionAlert" class="alert alert-warning small d-none"></div>
           <div class="row g-2">
-            <div class="col-12">
-              <label class="form-label small text-muted mb-1">案件標題 *</label>
-              <input type="text" id="asTitle" class="form-control form-control-sm" placeholder="例：社子島區段徵收說明會民眾陳情" />
-            </div>
-            <div class="col-12 col-md-8">
-              <label class="form-label small text-muted mb-1">原始連結（選填，系統自動比對防撞車）</label>
-              <input type="url" id="asUrl" class="form-control form-control-sm" placeholder="https://..." />
-            </div>
-            <div class="col-12 col-md-4">
-              <label class="form-label small text-muted mb-1">建立後狀態</label>
-              <select id="asStatus" class="form-select form-select-sm">
-                <option value="已初審核可">直接進「已初審核可」派科</option>
-                <option value="待幕僚初審">先放「待幕僚初審」</option>
-              </select>
-            </div>
-            <div class="col-4 col-md-3">
-              <label class="form-label small text-muted mb-1">燈號</label>
-              <select id="asLight" class="form-select form-select-sm">
-                <option value="紅燈">紅燈</option>
-                <option value="黃燈" selected>黃燈</option>
-                <option value="綠燈">綠燈</option>
-              </select>
-            </div>
-            <div class="col-4 col-md-4">
-              <label class="form-label small text-muted mb-1">主辦單位</label>
-              <select id="asMainUnit" class="form-select form-select-sm"></select>
-            </div>
-            <div class="col-4 col-md-5">
-              <label class="form-label small text-muted mb-1">行政區</label>
-              <select id="asDistrict" class="form-select form-select-sm"></select>
-            </div>
-            <div class="col-12 col-md-6">
-              <label class="form-label small text-muted mb-1">無連結時・事件錨點詞（選填，逗號分隔）</label>
-              <input type="text" id="asAnchor" class="form-control form-control-sm" placeholder="例：社子島, 區段徵收, 拆遷" />
-            </div>
-            <div class="col-12 col-md-6">
-              <label class="form-label small text-muted mb-1">人工指定關聯案號（選填）</label>
-              <input type="text" id="asRelatedId" class="form-control form-control-sm" placeholder="例：TP20261219-uwt9" />
-            </div>
-            <div class="col-12">
-              <label class="form-label small text-muted mb-1">交辦內容／截圖文字摘要</label>
-              <textarea id="asContent" class="form-control form-control-sm" rows="3" placeholder="貼上長官交辦重點或截圖文字..."></textarea>
-            </div>
+            <div class="col-12"><label class="form-label small text-muted mb-1">案件標題 *</label><input type="text" id="asTitle" class="form-control form-control-sm" /></div>
+            <div class="col-12 col-md-8"><label class="form-label small text-muted mb-1">原始連結（選填）</label><input type="url" id="asUrl" class="form-control form-control-sm" /></div>
+            <div class="col-12 col-md-4"><label class="form-label small text-muted mb-1">建立後狀態</label><select id="asStatus" class="form-select form-select-sm"><option value="已初審核可">直接進「已初審核可」派科</option><option value="待幕僚初審">先放「待幕僚初審」</option></select></div>
+            <div class="col-4 col-md-3"><label class="form-label small text-muted mb-1">燈號</label><select id="asLight" class="form-select form-select-sm"><option value="紅燈">紅燈</option><option value="黃燈" selected>黃燈</option><option value="綠燈">綠燈</option></select></div>
+            <div class="col-4 col-md-4"><label class="form-label small text-muted mb-1">主辦單位</label><select id="asMainUnit" class="form-select form-select-sm"></select></div>
+            <div class="col-4 col-md-5"><label class="form-label small text-muted mb-1">行政區</label><select id="asDistrict" class="form-select form-select-sm"></select></div>
+            <div class="col-12 col-md-6"><label class="form-label small text-muted mb-1">無連結時・事件錨點詞</label><input type="text" id="asAnchor" class="form-control form-control-sm" /></div>
+            <div class="col-12 col-md-6"><label class="form-label small text-muted mb-1">人工指定關聯案號</label><input type="text" id="asRelatedId" class="form-control form-control-sm" /></div>
+            <div class="col-12"><label class="form-label small text-muted mb-1">交辦內容／截圖文字摘要</label><textarea id="asContent" class="form-control form-control-sm" rows="3"></textarea></div>
           </div>
         </div>
         <div class="modal-footer border-top-0">
@@ -166,7 +131,6 @@
     </div>
   </div>
 
-  <!-- 媒體來源清單 Modal -->
   <div class="modal fade" id="mediaLinksModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content" style="border-radius:16px;">
@@ -177,7 +141,6 @@
     </div>
   </div>
 
-  <!-- 分工速查 Modal -->
   <div class="modal fade" id="guideModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content" style="border-radius:16px;">
@@ -199,7 +162,6 @@
     </div>
   </div>
 
-  <!-- 同案比對 Modal -->
   <div class="modal fade" id="compareModal" tabindex="-1">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
       <div class="modal-content" style="border-radius:16px;">
@@ -237,23 +199,38 @@
     const assignModal = new bootstrap.Modal(document.getElementById('assignModal'));
 
     function getAuthKey() { return localStorage.getItem(STAFF_KEY_STORE) || localStorage.getItem(VIEW_KEY_STORE) || ''; }
-    function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function decodeEntitiesText(str) {
+      const map = { '&amp;':'&', '&lt;':'<', '&gt;':'>', '&quot;':'"', '&#39;':"'", '&sol;':'/', '&bsol;':'\\', '&nbsp;':' ' };
+      return String(str || '')
+        .replace(/&(amp|lt|gt|quot|#39|sol|bsol|nbsp);/gi, m => map[m.toLowerCase()] || m)
+        .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(parseInt(d, 10)))
+        .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+    }
+    function escapeHtml(str) { return decodeEntitiesText(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function escapeRegExp(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
     function getLightClass(light) { return light === '紅燈' ? 'badge-light-red' : (light === '黃燈' ? 'badge-light-yellow' : 'badge-light-green'); }
+    function formatDatePair(publishedAt, collectedAt) {
+      const pub = String(publishedAt || '').trim();
+      const col = String(collectedAt || '').trim();
+      const pubShort = pub ? pub.slice(0, 16).replace('T', ' ') : '未知';
+      const colShort = col ? col.slice(5, 16).replace('T', ' ') : '未知';
+      const dt = pub ? new Date(pub) : null;
+      const isOld = dt && !isNaN(dt.getTime()) && ((Date.now() - dt.getTime()) > 14 * 86400 * 1000);
+      const oldBadge = isOld ? `<span class="badge text-bg-warning text-dark ms-1">逾14天舊聞</span>` : '';
+      return `發布：${escapeHtml(pubShort)}｜收錄：${escapeHtml(colShort)}${oldBadge}`;
+    }
     function showToast(msg, type = 'success') {
       const id = 't_' + Date.now();
       document.getElementById('toastArea').insertAdjacentHTML('afterbegin', `<div id="${id}" class="alert alert-${type} py-2 px-3 small shadow-sm mb-2">${escapeHtml(msg)}</div>`);
       setTimeout(() => { const el = document.getElementById(id); if (el) el.remove(); }, 5500);
     }
-
     function initAssignOptions() {
       const units = (window.WARROOM_CONFIG && window.WARROOM_CONFIG.MAIN_UNITS) || CORE_CO_UNITS;
       document.getElementById('asMainUnit').innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join('');
       document.getElementById('asDistrict').innerHTML = DISTRICTS.map(d => `<option value="${d}">${d}</option>`).join('');
     }
-
     function parseAiReason(reasonStr) {
-      const raw = String(reasonStr || '').trim();
+      const raw = decodeEntitiesText(reasonStr).trim();
       const match = raw.match(/【關鍵詞[：:]([^】]+)】/);
       let keywords = [], cleanText = raw;
       if (match) { keywords = match[1].split(/[、,，\s\/]+/).map(s => s.trim()).filter(s => s.length >= 2); cleanText = raw.replace(match[0], '').trim(); }
@@ -362,7 +339,7 @@
               <span class="small text-muted">${cid}</span>
               ${flags ? `<span class="badge text-bg-secondary bg-opacity-75">${escapeHtml(flags.replace(/\[關聯:[^\]]+\]/g, '').trim())}</span>` : ''}
             </div>
-            <span class="small text-muted">收錄：${escapeHtml((c.collected_at || '').slice(5, 16))}${c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" class="small ms-2 text-decoration-none">🔗 原連結</a>` : ''}</span>
+            <span class="small text-muted">${formatDatePair(c.published_at, c.collected_at)}${c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" class="small ms-2 text-decoration-none">🔗 原連結</a>` : ''}</span>
           </div>
           <h5 class="fw-bold mb-1">${escapeHtml(c.title)}</h5>
           ${matrix.total > 0 ? `<div class="d-flex flex-wrap align-items-center gap-1 mt-2">${matrix.summary} ${matrix.chipsHtml}</div>` : ''}
@@ -412,7 +389,7 @@
               <span class="fw-semibold">${escapeHtml(c.title)}</span>
               <span class="small text-muted">${cid}</span>
             </div>
-            <div class="d-flex align-items-center gap-2 flex-wrap">${matrix.summary}<span class="small text-muted">${escapeHtml((c.collected_at || '').slice(5, 16))} ▾</span></div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">${matrix.summary}<span class="small text-muted">${formatDatePair(c.published_at, c.collected_at)} ▾</span></div>
           </div>
           <div class="collapse" id="collapse_${cid}">${renderFullCard(c, isLocked)}</div>
         </div>`;
@@ -521,27 +498,16 @@
       const alertBox = document.getElementById('assignCollisionAlert');
       const forceBtn = document.getElementById('asForceBtn');
       const payload = {
-        action: 'createAssignmentCase',
-        staff_key: getAuthKey(),
-        title,
-        url: document.getElementById('asUrl').value.trim(),
-        initial_status: document.getElementById('asStatus').value,
-        light: document.getElementById('asLight').value,
-        main_unit: document.getElementById('asMainUnit').value,
-        district: document.getElementById('asDistrict').value,
-        anchor_keywords: document.getElementById('asAnchor').value.trim(),
-        related_case_id: document.getElementById('asRelatedId').value.trim(),
-        content: document.getElementById('asContent').value.trim() || title,
+        action: 'createAssignmentCase', staff_key: getAuthKey(), title,
+        url: document.getElementById('asUrl').value.trim(), initial_status: document.getElementById('asStatus').value,
+        light: document.getElementById('asLight').value, main_unit: document.getElementById('asMainUnit').value,
+        district: document.getElementById('asDistrict').value, anchor_keywords: document.getElementById('asAnchor').value.trim(),
+        related_case_id: document.getElementById('asRelatedId').value.trim(), content: document.getElementById('asContent').value.trim() || title,
         force_create: forceCreate
       };
       const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
       const json = await res.json();
-      if (!json.ok && json.code === 409) {
-        alertBox.textContent = json.message;
-        alertBox.classList.remove('d-none');
-        forceBtn.classList.remove('d-none');
-        return;
-      }
+      if (!json.ok && json.code === 409) { alertBox.textContent = json.message; alertBox.classList.remove('d-none'); forceBtn.classList.remove('d-none'); return; }
       if (!json.ok) { showToast(`立案失敗：${json.message}`, 'danger'); return; }
       alertBox.classList.add('d-none'); forceBtn.classList.add('d-none');
       ['asTitle','asUrl','asAnchor','asRelatedId','asContent'].forEach(id => document.getElementById(id).value = '');

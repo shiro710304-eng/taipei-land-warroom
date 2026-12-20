@@ -1,0 +1,31 @@
+# TECH_MAP.yaml 增量規格（2026-12-20｜交辦／觀察中／澄清閉環／EXEC_KEY）
+stage_d3_governance_rules:
+  intake_assignment:
+    staff_tag: "[長官交辦]"
+    office_tag: "[科內交辦/待幕僚核]"
+    office_lock_main_unit: true
+    url_collision_check: "normalize_url -> prompt_merge_before_insert"
+    linkless_linking:
+      fields: ["related_case_id", "anchor_keywords"]
+      tag: "[交辦錨點:...]"
+      auto_merge: false
+      candidate_flag: "[疑似關聯交辦:TP...]"
+  observation_state:
+    tag: "[觀察中]"
+    keep_in_10d_similarity_pool: true
+    escalation_flag: "[觀察中升溫]"
+    escalation_triggers: ["media_count >= 3", "light == 紅燈", "whitelist_hit != empty"]
+    default_exec_key_visible: false
+  clarification_flow:
+    office_submitted_flag: "[科擬澄清:單位]"
+    official_flag: "[已澄清]"
+    requires_approver_or_staff_confirm: true
+    merge_with_clarification:
+      steps:
+        - "verify_mother_case"
+        - "merge_and_carry_draft_to_mother"
+        - "confirm_mother_clarified_status"
+  exec_key_allowlist:
+    - "review_status == 待發言人裁示"
+    - "official_clarified AND (light == 紅燈 OR media_count >= 3 OR 長官交辦)"
+    - "flags contains [已呈閱長官]"
