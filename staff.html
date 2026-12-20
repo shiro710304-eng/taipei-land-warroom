@@ -254,6 +254,24 @@
     </div>
   </div>
 
+  
+  <!-- 批次歸檔確認 Modal（取代原生 confirm） -->
+  <div class="modal fade" id="confirmNoiseModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius:16px;">
+        <div class="modal-header border-bottom-0 pb-1">
+          <h6 class="modal-title fw-bold">📦 確認批次歸檔</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body pt-2 small" id="confirmNoiseModalBody"></div>
+        <div class="modal-footer border-top-0">
+          <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">取消</button>
+          <button type="button" class="btn btn-primary btn-sm" id="confirmNoiseProceedBtn">確認歸檔</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal fade" id="compareModal" tabindex="-1">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
       <div class="modal-content" style="border-radius:16px;">
@@ -296,6 +314,8 @@
     const mediaModal = new bootstrap.Modal(document.getElementById('mediaLinksModal'));
     const assignModal = new bootstrap.Modal(document.getElementById('assignModal'));
     const batchNotifyModal = new bootstrap.Modal(document.getElementById('batchNotifyModal'));
+    const confirmNoiseModal = new bootstrap.Modal(document.getElementById('confirmNoiseModal'));
+    let pendingNoiseIds = [];
 
     function getAuthKey() { return localStorage.getItem(STAFF_KEY_STORE) || localStorage.getItem(VIEW_KEY_STORE) || ''; }
     function getPortalBaseUrl() {
@@ -601,14 +621,14 @@
             <div class="col-12 d-flex flex-wrap justify-content-end gap-2 mt-3 mobile-action-grid">
               <div class="btn-group"><button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">狀態／移除</button><ul class="dropdown-menu dropdown-menu-end small">
                 <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="set_observing">👁️ 列入觀察中（保留比對，不進長官精簡視角）</button></li>
-                ${currentRoleMode === 'approver' ? `<li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="confirm_clarified">✅ 確認正式列入 [已澄清]</button></li>` : ''}
+                <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="confirm_clarified">✅ 確認正式列入 [已澄清]</button></li>
                 <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="toggle_exec_visible">👔 ${isExecShown ? '取消呈閱長官' : '手動呈閱長官（長官精簡視角）'}</button></li>
                 <li><hr class="dropdown-divider"></li>
                 <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="resolve">📦 已解決／免追結案</button></li>
                 <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="delete_direct">🧹 直接刪除</button></li>
                 <li><button class="dropdown-item text-danger js-btn-action" data-id="${cid}" data-decision="delete_fp">🗑️ 誤抓排除</button></li>
               </ul></div>
-              ${isLocked ? '' : (isSpokespersonTab ? (currentRoleMode === 'approver' ? `<button class="btn btn-primary btn-sm js-btn-action" data-id="${cid}" data-decision="spokesperson_return">↩️ 發言人裁示續辦</button>` : `<span class="badge text-bg-light border text-muted align-self-center">⚖️ 待發言人核定</span>`) : `<button class="btn btn-outline-warning text-dark btn-sm js-btn-escalate" data-id="${cid}" data-title="${escapeHtml(c.title)}">⚖️ 請發言人裁示</button><button class="btn btn-success btn-sm js-btn-action" data-id="${cid}" data-decision="approve">✅ 核可入庫</button>`)}
+              ${isLocked ? '' : (isSpokespersonTab ? `<button class="btn btn-primary btn-sm js-btn-action" data-id="${cid}" data-decision="spokesperson_return">↩️ ${currentRoleMode === 'approver' ? '發言人裁示續辦' : '轉錄發言人裁示續辦'}</button>` : `<button class="btn btn-outline-warning text-dark btn-sm js-btn-escalate" data-id="${cid}" data-title="${escapeHtml(c.title)}">⚖️ 請發言人裁示</button><button class="btn btn-success btn-sm js-btn-action" data-id="${cid}" data-decision="approve">✅ 核可入庫</button>`)}
             </div>
           </div>
         </div>`;
@@ -788,18 +808,34 @@
       await fetchCases(false);
     }
 
-    async function batchResolveMarketNoise() {
+    function batchResolveMarketNoise() {
       const checked = Array.from(document.querySelectorAll('.js-noise-chk:checked')).map(el => el.value);
       if (!checked.length) { showToast('請先勾選要歸檔的市場感嘆案件。', 'warning'); return; }
-      if (!confirm(`確定要將勾選的 ${checked.length} 筆「市場感嘆」批次已解決歸檔嗎？`)) return;
-      for (const cid of checked) {
-        await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
-          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'reviewCase', staff_key: getAuthKey(), case_id: cid, decision: 'resolve', reason: '市場感嘆批次歸檔' })
-        });
+      pendingNoiseIds = checked;
+      document.getElementById('confirmNoiseModalBody').textContent = `確定要將勾選的 ${checked.length} 筆「市場感嘆」批次已解決歸檔嗎？`;
+      confirmNoiseModal.show();
+    }
+
+    async function executeBatchResolveMarketNoise() {
+      const ids = pendingNoiseIds.slice();
+      if (!ids.length) return;
+      const btn = document.getElementById('confirmNoiseProceedBtn');
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = '歸檔中...';
+      try {
+        for (const cid of ids) {
+          await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+            method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'reviewCase', staff_key: getAuthKey(), case_id: cid, decision: 'resolve', reason: '市場感嘆批次歸檔' })
+          });
+        }
+        confirmNoiseModal.hide();
+        pendingNoiseIds = [];
+        showToast(`✅ 已批次歸檔 ${ids.length} 筆市場感嘆案件`, 'success');
+        await fetchCases(false);
+      } finally {
+        btn.disabled = false; btn.textContent = orig;
       }
-      showToast(`✅ 已批次歸檔 ${checked.length} 筆市場感嘆案件`, 'success');
-      await fetchCases(false);
     }
 
     async function submitReview(caseId, decision, btnEl, mergeTargetId = '') {
@@ -900,6 +936,7 @@
     document.getElementById('openAssignBtnMobile').addEventListener('click', openAssignModal);
     document.getElementById('asSubmitBtn').addEventListener('click', () => submitAssignment(false));
     document.getElementById('asForceBtn').addEventListener('click', () => submitAssignment(true));
+    document.getElementById('confirmNoiseProceedBtn').addEventListener('click', executeBatchResolveMarketNoise);
     document.querySelectorAll('.js-ingest-trigger').forEach(btn => btn.addEventListener('click', () => triggerIngestNow(btn.dataset.target)));
     document.getElementById('openGuideTopBtn').addEventListener('click', () => openGuideModal(''));
     document.getElementById('openGuideTopBtnMobile').addEventListener('click', () => openGuideModal(''));

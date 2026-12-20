@@ -193,8 +193,6 @@
     const mediaModal = new bootstrap.Modal(document.getElementById('mediaLinksModal'));
 
     function getViewKey() {
-      const u = new URLSearchParams(location.search).get('key');
-      if (u) { localStorage.setItem(STORAGE_KEY, u.trim()); return u.trim(); }
       return localStorage.getItem(STORAGE_KEY) || '';
     }
     function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
