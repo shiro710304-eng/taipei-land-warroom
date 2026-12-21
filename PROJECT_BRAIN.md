@@ -1,5 +1,5 @@
 # PROJECT_BRAIN：臺北市政府地政局「智慧輿情戰情室 V1.0」
-## 核心記憶與專案技術整合基準（Single Source of Truth｜v4.6 三頁暖系柔和版面優化版）
+## 核心記憶與專案技術整合基準（Single Source of Truth｜v4.7 三角色獨立 PWA 與吹哨巡查兔圖示版）
 
 > **文件更新日：** 2026-12-20
 > **文件定位：** 本文件與 `TECH_MAP.yaml` 為本專案唯一真實來源（SSOT）。凡開啟新對話或進行各階段開發，AI 必須嚴格遵守本文件內所有原則、資安鐵律、權限矩陣與實碼規格；**手頭沒有最新實碼前，必須主動向使用者索取，絕不憑記憶臆測欄位或函式**。
@@ -84,7 +84,7 @@
 
 ## 五、 已完成里程碑與後續待辦開發池
 
-### 已完成里程碑（截至 v4.6）
+### 已完成里程碑（截至 v4.7）
 * **階段 1A/1B：** 11 分頁初始化、每日輿情 Word（方案 B）、LINE Webhook（文字／單網址抓文降級／補圖／雙保險 OCR／檔案收件）、LINE 跨月 `.txt`（3 天窗＋逐則指紋去重）、Muse 隔離拉取＋心跳監測、10 分鐘排程與前端 `⚡ 立即收案`。
 * **階段 C：** GitHub Actions Python 爬蟲（`fetch_opinions.py` ＋ `sources.yaml`，嚴格區分 `published_at` 與 `collected_at`，禁止 `lastmod` 降級；新聞 3 天硬篩）。
 * **階段 D-1 / D-3 / v2–v4：** 擴散熱度（24 欄＋媒體清單 Modal）、雙軌交辦、觀察中與澄清閉環、五級通行碼統一入口、白話文案＋`👁️` 切換＋漸進冷卻＋後端 1.5s 防暴力延遲、手機版全寬卡片與單行膠囊、紅燈 4 層排序、幕僚手機版瘦身與 TaipeiON A/C 批次通知、同批候選聚類函式（`groupBatchCandidates_`）。
@@ -97,4 +97,5 @@
 5. **【已完成｜v4.5 LINE 區間爬蟲戰報】** 上班日定時推播 3 次（09:00 早報／13:30 午報／17:30 晚報，假日靜默，月耗約 66 則安全控管免費額度），無新增且健康時採兩行精簡平安報；LINE 群組支援 `#戰報`／`#戰報 N`（0 推播額度隨時查）；`System_Meta` 同步記錄 `LAST_CRAWLER_PING` 爬蟲心跳。
 6. **【已完成｜v4.5.1–v4.5.2 細節修補】** 修正官網新聞稿發稿日期抓取（列表頁民國日保底＋單篇寬鬆比對＋`總隊長`→`開發總隊`）；LINE Bot 新增 `#指令`／`#說明`／`#help` 指令表與 Quick Reply 快速按鈕（預留 `LINE_ALLOWED_USER_IDS` 私訊白名單）。
 7. **【已完成｜v4.6 三頁暖系柔和版面優化】** 統一 `index.html`、`staff.html`、`review.html` 暖奶油與莫蘭迪柔和粉彩按鈕／徽章（降飽和＋深墨色字）、全卡片左側 4px 燈號色條、手機單行防折行導覽列＋底部 5.5rem 安全留白、`staff.html` 分頁橫滑漸層提示與件數徽章＋底部浮動 TaipeiON 批次動作列、`index.html` 市場感嘆隱藏透明提示列一鍵切換、`review.html` 輕量膠囊篩選列。
-8. **【爬蟲補完】** PTT `home-sale` 改接 Atom Feed 或備援方案（Dcard 不納入）；待現有版本實跑觀察後再行排程。
+8. **【已完成｜v4.7 三角色獨立 PWA 支援】** 新增 `sw.js`（僅快取本地 `vendor/` 與 `icons/`，HTML 與 GAS API 嚴守網路優先不快取）、三支獨立 manifest（`manifest.webmanifest`／`manifest-staff.webmanifest`／`manifest-review.webmanifest`）與三色莫蘭迪吹哨巡查兔圖示（`icons/` 共 9 檔：總覽霧藍、幕僚暖杏、單位鼠尾草綠）；`index.html` 補齊 `WARROOM_OFFICE_KEY` 自動轉址防呆。
+9. **【爬蟲補完】** PTT `home-sale` 改接 Atom Feed 或備援方案（Dcard 不納入）；待現有版本實跑觀察後再行排程。

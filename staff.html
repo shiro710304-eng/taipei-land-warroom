@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>幕僚初審與 AI 校正台｜北市地政智慧輿情戰情室</title>
+    <meta name="theme-color" content="#F5E2C6" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="輿情幕僚初審台" />
+  <link rel="manifest" href="manifest-staff.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/staff-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/staff-180.png" />
   <link href="vendor/bootstrap/bootstrap.min.css" rel="stylesheet" />
   <style>
     :root { --bg-cream:#FFFDF9; --card-bg:#FFFFFF; --border-soft:#EAE5DC; --text-main:#2F2E2C; --red-bg:#FDECEC; --red-text:#B42318; --yellow-bg:#FEF6E0; --yellow-text:#9A6700; --green-bg:#E8F6EE; --green-text:#146C43; --accent-soft:#4A6B82; }
@@ -1458,6 +1466,12 @@
     document.querySelectorAll('#allSubFilterGroup button').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#allSubFilterGroup button').forEach(b => { b.classList.remove('active', 'btn-dark'); b.classList.add('btn-outline-dark'); }); btn.classList.add('active', 'btn-dark'); btn.classList.remove('btn-outline-dark'); allSubFilter = btn.dataset.sub; renderCards(); }));
     document.getElementById('allSearchInput').addEventListener('input', renderCards);
     fetchCases(false);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>

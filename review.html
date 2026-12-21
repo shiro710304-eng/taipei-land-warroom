@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>權責單位初審與回覆台｜北市地政智慧輿情戰情室</title>
+    <meta name="theme-color" content="#D6EBDE" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="輿情單位回覆台" />
+  <link rel="manifest" href="manifest-review.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/review-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/review-180.png" />
   <link href="vendor/bootstrap/bootstrap.min.css" rel="stylesheet" />
   <style>
     :root { --bg-cream:#FFFDF9; --card-bg:#FFFFFF; --border-soft:#EAE5DC; --text-main:#2F2E2C; --red-bg:#FDECEC; --red-text:#B42318; --yellow-bg:#FEF6E0; --yellow-text:#9A6700; --green-bg:#E8F6EE; --green-text:#146C43; --accent-soft:#4A6B82; }
@@ -608,6 +616,12 @@
     document.querySelectorAll('#replyFilterGroup button').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#replyFilterGroup button').forEach(b => { b.classList.remove('active','btn-primary'); b.classList.add('btn-outline-primary'); }); btn.classList.add('active','btn-primary'); btn.classList.remove('btn-outline-primary'); replyFilter = btn.dataset.reply; renderCards(); }));
     document.querySelectorAll('#roleFilterGroup button').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#roleFilterGroup button').forEach(b => { b.classList.remove('active','btn-dark'); b.classList.add('btn-outline-dark'); }); btn.classList.add('active','btn-dark'); btn.classList.remove('btn-outline-dark'); roleFilter = btn.dataset.role; renderCards(); }));
     fetchOfficeCases(false);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>

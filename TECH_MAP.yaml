@@ -1,7 +1,7 @@
 # TECH_MAP.yaml — 臺北市政府地政局「智慧輿情戰情室 V1.0」技術索引（v4 實碼對齊版）
 meta:
   project: "taipei-land-warroom"
-  version: "V1.0 (Stage D-3 / UI Soft Morandi Polish v4.6)"
+  version: "V1.0 (Stage D-3 / PWA & Custom Icons v4.7)"
   updated_at: "2026-12-20"
   ssot_companion: "PROJECT_BRAIN.md"
   deployment:
@@ -159,4 +159,5 @@ backlog_roadmap:
   - "P4.5: [已完成 v4.5] 上班日 LINE 區間戰報推播（09:00/13:30/17:30 精簡平安報）＋ #戰報 隨時查 ＋ LAST_CRAWLER_PING 心跳"
   - "P4.5.1-2: [已完成 v4.5.1–v4.5.2] 官網新聞稿日期雙重解析修正、LINE #指令/#help 指令表與 Quick Reply"
   - "P4.6: [已完成 v4.6] 三頁前端暖系柔和莫蘭迪版面優化（降飽和按鈕、燈號左色條、單行導覽列、底部浮動 TaipeiON 批次列、市場感嘆透明切換列、手機安全留白）"
+  - "P4.7: [已完成 v4.7] 三角色獨立 PWA（sw.js 網路優先安全快取、三支獨立 manifest、三色莫蘭迪吹哨兔 180/192/512 圖示、index.html 單位自動導向防呆）"
   - "P5: PTT home-sale Atom Feed／備援收網（待實跑觀察後啟動）"

@@ -1,0 +1,26 @@
+{
+  "id": "./staff.html",
+  "name": "幕僚初審與 AI 校正台｜北市地政輿情",
+  "short_name": "輿情幕僚初審台",
+  "description": "臺北市政府地政局輿情幕僚初審、交辦立案與新聞稿追蹤台",
+  "start_url": "./staff.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFFDF9",
+  "theme_color": "#F5E2C6",
+  "icons": [
+    {
+      "src": "icons/staff-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/staff-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

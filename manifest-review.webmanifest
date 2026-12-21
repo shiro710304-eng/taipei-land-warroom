@@ -1,0 +1,26 @@
+{
+  "id": "./review.html",
+  "name": "權責單位初審與回覆台｜北市地政輿情",
+  "short_name": "輿情單位回覆台",
+  "description": "臺北市政府地政局所屬科室與地政事務所輿情回覆台",
+  "start_url": "./review.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFFDF9",
+  "theme_color": "#D6EBDE",
+  "icons": [
+    {
+      "src": "icons/review-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/review-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

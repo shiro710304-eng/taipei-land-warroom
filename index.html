@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>臺北市政府地政局｜智慧輿情戰情室</title>
+    <meta name="theme-color" content="#DCE8F2" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="地政輿情戰情室" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/index-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/index-180.png" />
   <link href="vendor/bootstrap/bootstrap.min.css" rel="stylesheet" />
   <style>
     :root { --bg-cream:#FFFDF9; --card-bg:#FFFFFF; --border-soft:#EAE5DC; --text-main:#2F2E2C; --red-bg:#FDECEC; --red-text:#B42318; --yellow-bg:#FEF6E0; --yellow-text:#9A6700; --green-bg:#E8F6EE; --green-text:#146C43; --accent-soft:#4A6B82; }
@@ -423,7 +431,15 @@
 
     async function fetchCases(isManualSubmit = false) {
       const k = getViewKey();
-      if (!k) { document.getElementById('authOverlay').classList.remove('d-none'); return; }
+      if (!k) {
+        // 防呆：若本機已存權責單位通行碼（例如誤釘選總覽頁），自動導向單位回覆台免重登
+        if (localStorage.getItem(OFFICE_KEY_STORE)) {
+          window.location.replace('review.html');
+          return;
+        }
+        document.getElementById('authOverlay').classList.remove('d-none');
+        return;
+      }
       document.getElementById('loadingBox').classList.remove('d-none');
       document.getElementById('tableWrapper').classList.add('d-none');
       document.getElementById('mobileCardList').innerHTML = '';
@@ -751,6 +767,12 @@
 
     initFilterOptions();
     fetchCases(false);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
