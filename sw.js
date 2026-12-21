@@ -1,7 +1,7 @@
-/* 臺北市政府地政局 智慧輿情戰情室 PWA Service Worker (v4.7)
+/* 臺北市政府地政局 智慧輿情戰情室 PWA Service Worker (v4.8)
  * 原則：僅快取本地靜態套件與圖示；HTML、config.js 與 GAS API 一律走網路優先（絕不快取機敏與即時資料）
  */
-const STATIC_CACHE = 'taipei-land-warroom-static-v4-7';
+const STATIC_CACHE = 'taipei-land-warroom-static-v4-8';
 const PRECACHE_ASSETS = [
   './vendor/bootstrap/bootstrap.min.css',
   './vendor/bootstrap/bootstrap.bundle.min.js'

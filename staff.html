@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="輿情幕僚初審台" />
+  <meta name="apple-mobile-web-app-title" content="輿情初審" />
   <link rel="manifest" href="manifest-staff.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/staff-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/staff-180.png" />
@@ -410,7 +410,7 @@
             <tr data-unit="地用科"><td class="fw-bold">地用科</td><td>土地徵收、補償費、三七五減租、非都編定。</td></tr>
             <tr data-unit="開發科"><td class="fw-bold">開發科</td><td>市地重劃與區段徵收政策規劃與督導。</td></tr>
             <tr data-unit="開發總隊"><td class="fw-bold">開發總隊</td><td>社子島、北士科等開發實務與工程。</td></tr>
-            <tr data-unit="不強派（市場感嘆）"><td class="fw-bold">不強派</td><td>純市場房價感嘆、無具體指摘或違規。</td></tr>
+            <tr data-unit="免派案（趨勢參考）"><td class="fw-bold">免派案</td><td>純市場房價感嘆、市政動態或無具體指摘之趨勢參考。</td></tr>
           </tbody></table>
         </div>
         <div class="modal-footer border-top-0"><button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button></div>
@@ -501,6 +501,8 @@
         .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
     }
     function escapeHtml(str) { return decodeEntitiesText(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function isNoAssignUnit(u) { const s = String(u || ''); return s.includes('免派案') || s.includes('不強派'); }
+    function formatUnitLabel(u) { return isNoAssignUnit(u) ? '免派案（趨勢參考）' : String(u || ''); }
     function escapeRegExp(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
     function getLightClass(light) { return light === '紅燈' ? 'badge-light-red' : (light === '黃燈' ? 'badge-light-yellow' : 'badge-light-green'); }
     function getLightEmoji(light) { return light === '紅燈' ? '🔴' : (light === '黃燈' ? '🟡' : '🟢'); }
@@ -601,7 +603,7 @@
       return { html: safeHtml, hitCount };
     }
     function isSentimentMarketNoise(c) {
-      if (c.light !== '綠燈' || !String(c.main_unit || '').includes('不強派')) return false;
+      if (c.light !== '綠燈' || !isNoAssignUnit(c.main_unit)) return false;
       if (String(c.whitelist_hit || '').trim()) return false;
       if ((Number(c.media_count) || 1) >= 2) return false;
       if (parseRelatedFlag(c.flags)) return false;
@@ -610,7 +612,7 @@
     }
     function buildUnitMatrix(c) {
       const expected = [];
-      if (c.main_unit && !c.main_unit.includes('不強派')) expected.push(c.main_unit);
+      if (c.main_unit && !isNoAssignUnit(c.main_unit)) expected.push(c.main_unit);
       (c.co_units || '').split(',').map(s => s.trim()).filter(u => u && u !== '待確認地所').forEach(u => { if (!expected.includes(u)) expected.push(u); });
       const rMap = c.reviews_by_unit || {};
       let replied = 0;
@@ -676,7 +678,7 @@
       const unitMap = {};
 
       chosen.forEach(c => {
-        const main = (c.main_unit && !c.main_unit.includes('不強派')) ? c.main_unit : '（未指定主辦）';
+        const main = (c.main_unit && !isNoAssignUnit(c.main_unit)) ? c.main_unit : '（未指定主辦）';
         if (!unitMap[main]) unitMap[main] = { mainList: [], coList: [] };
         unitMap[main].mainList.push(c);
 
@@ -754,7 +756,7 @@
       const rel = parseRelatedFlag(flags);
       const hasOfficeActive = OFFICE_CO_UNITS.some(u => curCoSet.has(u));
       const matrix = buildUnitMatrix(c);
-      const mainUnits = window.WARROOM_CONFIG.MAIN_UNITS || [];
+      const mainUnits = (window.WARROOM_CONFIG.MAIN_UNITS || []).map(u => formatUnitLabel(u));
       const isSpokespersonTab = c.review_status === '待發言人裁示';
       const isExecShown = flags.includes('[已呈閱長官]');
       const isClarifiedOfficial = flags.includes('[已澄清]');
@@ -811,7 +813,7 @@
           <details class="mb-3"><summary class="small text-primary" style="cursor:pointer;">展開原始內文${hitCount ? ` <span class="badge rounded-pill kw-pill ms-1">已標亮 ${hitCount} 處</span>` : ''}</summary><div class="mt-2 p-3 rounded bg-light small" style="white-space:pre-wrap;max-height:240px;overflow-y:auto;">${highlightedHtml}</div></details>
           <div class="row g-2 align-items-end border-top pt-3">
             <div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">校正燈號</label><select class="form-select form-select-sm js-light">${['紅燈','黃燈','綠燈'].map(l => `<option value="${l}" ${c.light===l?'selected':''}>${l}</option>`).join('')}</select></div>
-            <div class="col-6 col-md-3"><div class="d-flex justify-content-between mb-1"><label class="form-label small text-muted mb-0">校正主辦單位</label><button type="button" class="btn btn-link p-0 small text-decoration-none js-btn-guide" style="font-size:12px;">❓分工速查</button></div><select class="form-select form-select-sm js-main-unit">${mainUnits.map(u => `<option value="${u}" ${c.main_unit===u?'selected':''}>${u}</option>`).join('')}</select></div>
+            <div class="col-6 col-md-3"><div class="d-flex justify-content-between mb-1"><label class="form-label small text-muted mb-0">校正主辦單位</label><button type="button" class="btn btn-link p-0 small text-decoration-none js-btn-guide" style="font-size:12px;">❓分工速查</button></div><select class="form-select form-select-sm js-main-unit">${mainUnits.map(u => `<option value="${u}" ${formatUnitLabel(c.main_unit)===u?'selected':''}>${u}</option>`).join('')}</select></div>
             <div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">行政區</label><select class="form-select form-select-sm js-district">${DISTRICTS.map(d => `<option value="${d}" ${c.district===d?'selected':''}>${d}</option>`).join('')}</select></div>
             <div class="col-12 col-md-5"><label class="form-label small text-muted mb-1">校正／排除／請示說明</label><input type="text" class="form-control form-control-sm js-reason" /></div>
             <div class="col-12 mt-2"><div class="d-flex flex-wrap gap-1 align-items-center js-co-box">${CORE_CO_UNITS.map(u => `<span class="badge rounded-pill px-2 py-1 co-chip ${curCoSet.has(u)?'active':''} ${c.main_unit===u?'d-none':''}" data-unit="${u}">${u}</span>`).join('')}<span class="badge rounded-pill px-2 py-1 office-toggle-btn js-office-toggle ${hasOfficeActive?'has-selected':''}">地所 ▾</span></div><div class="d-flex flex-wrap gap-1 mt-2 p-2 rounded bg-light border d-none js-office-box">${OFFICE_CO_UNITS.map(u => `<span class="badge rounded-pill px-2 py-1 co-chip ${curCoSet.has(u)?'active':''}" data-unit="${u}">${u}</span>`).join('')}</div></div>
@@ -857,7 +859,7 @@
               </div>
               <div class="card-title-lg">${escapeHtml(c.title)}</div>
               <div class="small text-muted mt-1 d-flex flex-wrap gap-2">
-                <span>${escapeHtml(c.main_unit || '')}${c.co_units ? '（協：' + escapeHtml(c.co_units) + '）' : ''}</span>
+                <span>${escapeHtml(formatUnitLabel(c.main_unit))}${c.co_units ? '（協：' + escapeHtml(c.co_units) + '）' : ''}</span>
                 <span class="meta-mono">${cid}</span>
               </div>
             </div>
@@ -893,7 +895,7 @@
           html += `
             <div class="review-card mt-3" style="background:#FAF7F0;">
               <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                <div><strong>🍃 綠燈・市場感嘆簡易表（${marketNoise.length} 筆）</strong><span class="small text-muted ms-2 d-none d-md-inline">已自動抽離含機關/痛點/白名單/多媒體/關聯案</span></div>
+                <div><strong>🍃 綠燈・免派案／趨勢參考簡易表（${marketNoise.length} 筆）</strong><span class="small text-muted ms-2 d-none d-md-inline">已自動抽離含機關/痛點/白名單/多媒體/關聯案</span></div>
                 <button type="button" class="btn btn-outline-secondary btn-sm" id="batchResolveNoiseBtn">📦 勾選批次已解決歸檔</button>
               </div>
               <div class="list-group list-group-flush bg-white rounded border">
@@ -916,8 +918,8 @@
         const withBatch = activeTab === '已初審核可';
         // 清理已不在清單內的勾選 ID
         if (withBatch) {
-          const mainList = list.filter(c => !String(c.main_unit || '').includes('不強派'));
-          const noiseList = list.filter(c => String(c.main_unit || '').includes('不強派'));
+          const mainList = list.filter(c => !isNoAssignUnit(c.main_unit));
+          const noiseList = list.filter(c => isNoAssignUnit(c.main_unit));
           const validIds = new Set(mainList.map(c => c.case_id));
           selectedBatchIds.forEach(id => { if (!validIds.has(id)) selectedBatchIds.delete(id); });
           updateBatchBarUI();
@@ -927,9 +929,9 @@
               <div class="review-card mt-3" style="background:#FAF7F0;">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                   <button class="btn btn-link p-0 text-decoration-none text-dark fw-bold small" type="button" data-bs-toggle="collapse" data-bs-target="#trackingNoiseCollapse">
-                    🍃 市場感嘆／趨勢參考（${noiseList.length} 筆・已排除批次派案） ▾
+                    🍃 免派案／趨勢參考（${noiseList.length} 筆・已排除批次派案） ▾
                   </button>
-                  <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="batchResolveTrackingNoiseBtn">📦 一鍵歸檔全部市場感嘆</button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="batchResolveTrackingNoiseBtn">📦 一鍵歸檔全部免派案</button>
                 </div>
                 <div class="collapse mt-2" id="trackingNoiseCollapse">
                   ${noiseList.map(c => renderCompactItem(c, false, false)).join('')}
@@ -940,7 +942,7 @@
           const trkNoiseBtn = document.getElementById('batchResolveTrackingNoiseBtn');
           if (trkNoiseBtn) trkNoiseBtn.addEventListener('click', () => {
             pendingNoiseIds = noiseList.map(c => c.case_id);
-            document.getElementById('confirmNoiseModalBody').textContent = `確定要將追蹤中全部 ${pendingNoiseIds.length} 筆「不強派（市場感嘆）」批次已解決歸檔嗎？`;
+            document.getElementById('confirmNoiseModalBody').textContent = `確定要將追蹤中全部 ${pendingNoiseIds.length} 筆「免派案（趨勢參考）」批次已解決歸檔嗎？`;
             confirmNoiseModal.show();
           });
         } else {
@@ -1271,9 +1273,9 @@
 
     function batchResolveMarketNoise() {
       const checked = Array.from(document.querySelectorAll('.js-noise-chk:checked')).map(el => el.value);
-      if (!checked.length) { showToast('請先勾選要歸檔的市場感嘆案件。', 'warning'); return; }
+      if (!checked.length) { showToast('請先勾選要歸檔的免派案案件。', 'warning'); return; }
       pendingNoiseIds = checked;
-      document.getElementById('confirmNoiseModalBody').textContent = `確定要將勾選的 ${checked.length} 筆「市場感嘆」批次已解決歸檔嗎？`;
+      document.getElementById('confirmNoiseModalBody').textContent = `確定要將勾選的 ${checked.length} 筆「免派案（趨勢參考）」批次已解決歸檔嗎？`;
       confirmNoiseModal.show();
     }
 
@@ -1287,12 +1289,12 @@
         for (const cid of ids) {
           await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
             method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'reviewCase', staff_key: getAuthKey(), case_id: cid, decision: 'resolve', reason: '市場感嘆批次歸檔' })
+            body: JSON.stringify({ action: 'reviewCase', staff_key: getAuthKey(), case_id: cid, decision: 'resolve', reason: '免派案批次歸檔' })
           });
         }
         confirmNoiseModal.hide();
         pendingNoiseIds = [];
-        showToast(`✅ 已批次歸檔 ${ids.length} 筆市場感嘆案件`, 'success');
+        showToast(`✅ 已批次歸檔 ${ids.length} 筆免派案案件`, 'success');
         await fetchCases(false);
       } finally {
         btn.disabled = false; btn.textContent = orig;
@@ -1359,7 +1361,7 @@
         document.getElementById('pendingCountBadge').textContent = `待審 ${pendingCnt}`;
         const pTabB = document.getElementById('pendingTabBadge');
         if (pTabB) { pTabB.textContent = pendingCnt; pTabB.classList.toggle('d-none', pendingCnt === 0); }
-        const trackingCnt = allCases.filter(c => c.review_status === '已初審核可' && !String(c.main_unit || '').includes('不強派')).length;
+        const trackingCnt = allCases.filter(c => c.review_status === '已初審核可' && !isNoAssignUnit(c.main_unit)).length;
         const tTabB = document.getElementById('trackingTabBadge');
         if (tTabB) { tTabB.textContent = trackingCnt; tTabB.classList.toggle('d-none', trackingCnt === 0); }
         const spokeCnt = allCases.filter(c => c.review_status === '待發言人裁示').length;
@@ -1423,7 +1425,7 @@
 
     // 批次通知快選事件
     document.getElementById('batchSelectAllBtn').addEventListener('click', () => {
-      allCases.filter(c => c.review_status === '已初審核可' && !String(c.main_unit || '').includes('不強派')).forEach(c => selectedBatchIds.add(c.case_id));
+      allCases.filter(c => c.review_status === '已初審核可' && !isNoAssignUnit(c.main_unit)).forEach(c => selectedBatchIds.add(c.case_id));
       renderCards();
     });
     document.getElementById('batchSelectClearBtn').addEventListener('click', () => {

@@ -1,7 +1,7 @@
 {
   "id": "./review.html",
   "name": "權責單位初審與回覆台｜北市地政輿情",
-  "short_name": "輿情單位回覆台",
+  "short_name": "輿情回覆",
   "description": "臺北市政府地政局所屬科室與地政事務所輿情回覆台",
   "start_url": "./review.html",
   "scope": "./",

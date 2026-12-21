@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="地政輿情戰情室" />
+  <meta name="apple-mobile-web-app-title" content="地政輿情" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/index-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/index-180.png" />
@@ -189,7 +189,7 @@
           <div class="col-12 col-md-3 d-flex align-items-center justify-content-between gap-2 pt-1 pt-md-0">
             <div class="form-check mb-0">
               <input class="form-check-input" type="checkbox" id="filterHideNoise" checked />
-              <label class="form-check-label small text-muted" for="filterHideNoise">🍃 隱藏市場感嘆</label>
+              <label class="form-check-label small text-muted" for="filterHideNoise">🍃 隱藏免派案（趨勢參考）</label>
             </div>
             <button id="clearFilterBtn" class="btn btn-light border btn-sm text-nowrap">清除條件</button>
           </div>
@@ -199,7 +199,7 @@
 
         <!-- 市場感嘆隱藏狀態透明提示列（一鍵切換） -->
     <div id="noiseStatusHint" class="noise-hint-bar d-flex justify-content-between align-items-center gap-2 mb-2 mb-md-3 d-none">
-      <span id="noiseStatusText">🍃 已隱藏 0 筆「市場感嘆」案件</span>
+      <span id="noiseStatusText">🍃 已隱藏 0 筆「免派案（趨勢參考）」案件</span>
       <button type="button" id="toggleNoiseQuickBtn" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:0.78rem;">顯示全部</button>
     </div>
 
@@ -288,6 +288,8 @@
       return localStorage.getItem(STORAGE_KEY) || '';
     }
     function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function isNoAssignUnit(u) { const s = String(u || ''); return s.includes('免派案') || s.includes('不強派'); }
+    function formatUnitLabel(u) { return isNoAssignUnit(u) ? '免派案（趨勢參考）' : String(u || ''); }
     function getLightBadgeClass(l) { return l === '紅燈' ? 'badge-light-red' : (l === '黃燈' ? 'badge-light-yellow' : 'badge-light-green'); }
 
     function setupPasswordToggle(inputId, btnId) {
@@ -342,7 +344,7 @@
       const srcSel = document.getElementById('filterSource');
       (cfg.SOURCE_TYPES || []).forEach(s => srcSel.insertAdjacentHTML('beforeend', `<option value="${s}">${s}</option>`));
       const unitSel = document.getElementById('filterUnit');
-      [...(cfg.MAIN_UNITS || []), ...(cfg.LAND_OFFICES || [])].forEach(u => unitSel.insertAdjacentHTML('beforeend', `<option value="${u}">${u}</option>`));
+      [...(cfg.MAIN_UNITS || []), ...(cfg.LAND_OFFICES || [])].forEach(u => { const label = formatUnitLabel(u); unitSel.insertAdjacentHTML('beforeend', `<option value="${label}">${label}</option>`); });
     }
 
     function updateRoleNotice() {
@@ -516,10 +518,10 @@
       const fKw = (document.getElementById('filterKeyword').value || document.getElementById('mobileKeywordInput').value || '').trim().toLowerCase();
       const hideNoise = document.getElementById('filterHideNoise').checked;
 
-      const isMarketNoiseCase = (c) => c.light === '綠燈' && String(c.main_unit || '').includes('不強派');
+      const isMarketNoiseCase = (c) => c.light === '綠燈' && isNoAssignUnit(c.main_unit);
       const matchedBeforeNoise = allCases.filter(c => {
         if (fSource && c.source_type !== fSource) return false;
-        if (fUnit && !(`${c.main_unit || ''},${c.co_units || ''}`).includes(fUnit)) return false;
+        if (fUnit && !(isNoAssignUnit(fUnit) ? isNoAssignUnit(c.main_unit) : (`${c.main_unit || ''},${c.co_units || ''}`).includes(fUnit))) return false;
         if (fKw && !(`${c.case_id} ${c.title} ${c.summary_30} ${c.district} ${c.main_unit}`).toLowerCase().includes(fKw)) return false;
         return true;
       });
@@ -530,10 +532,10 @@
       if (noiseHint && totalNoiseMatched > 0) {
         noiseHint.classList.remove('d-none');
         if (hideNoise) {
-          noiseText.textContent = `🍃 已隱藏 ${totalNoiseMatched} 筆「市場感嘆」案件`;
+          noiseText.textContent = `🍃 已隱藏 ${totalNoiseMatched} 筆「免派案（趨勢參考）」案件`;
           noiseBtn.textContent = '顯示全部';
         } else {
-          noiseText.textContent = `🍃 目前一併顯示 ${totalNoiseMatched} 筆「市場感嘆」案件`;
+          noiseText.textContent = `🍃 目前一併顯示 ${totalNoiseMatched} 筆「免派案（趨勢參考）」案件`;
           noiseBtn.textContent = '收合隱藏';
         }
       } else if (noiseHint) {
@@ -589,7 +591,7 @@
           <td><span class="badge rounded-pill px-2 py-1 ${getLightBadgeClass(c.light)}">${escapeHtml(c.light)}</span></td>
           <td><div class="small fw-semibold">${escapeHtml(c.source_type)}</div><div class="text-muted" style="font-size:12px;">${escapeHtml(c.source_detail || '')}</div></td>
           <td><div class="card-title-lg" style="font-size:1rem;">${escapeHtml(c.title)}</div>${tagsHtml ? `<div class="d-flex flex-wrap gap-1 mt-1">${tagsHtml}</div>` : ''}<div class="small text-muted mt-1">${escapeHtml(c.summary_30 || '')}</div></td>
-          <td><div class="small fw-semibold">${escapeHtml(c.main_unit || '')}</div>${c.co_units ? `<div class="text-muted" style="font-size:12px;">協：${escapeHtml(c.co_units)}</div>` : ''}</td>
+          <td><div class="small fw-semibold">${escapeHtml(formatUnitLabel(c.main_unit))}</div>${c.co_units ? `<div class="text-muted" style="font-size:12px;">協：${escapeHtml(c.co_units)}</div>` : ''}</td>
           <td class="small">${escapeHtml(c.district || '未指定')}</td>
           <td class="small text-muted">${escapeHtml((c.collected_at || '').slice(5, 16))}</td>
         </tr>`;
@@ -617,7 +619,7 @@
           <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
             <div class="d-flex align-items-center gap-1 flex-wrap">
               <span class="badge rounded-pill px-2 py-1 ${getLightBadgeClass(c.light)}">${escapeHtml(c.light)}</span>
-              <span class="small fw-bold text-dark">${escapeHtml(c.main_unit || '')}</span>
+              <span class="small fw-bold text-dark">${escapeHtml(formatUnitLabel(c.main_unit))}</span>
             </div>
             <span class="meta-mono" style="white-space:nowrap;">${escapeHtml((c.collected_at || '').slice(5, 16))}</span>
           </div>
@@ -669,7 +671,7 @@
       if (cnt >= 3) { heatBadge.className = 'badge rounded-pill badge-heat-hot'; heatBadge.textContent = `🔥 擴散升溫（${cnt} 家媒體）`; } else if (cnt === 2) { heatBadge.className = 'badge rounded-pill badge-heat-warm'; heatBadge.textContent = '📰 2 家媒體報導'; } else heatBadge.className = 'badge d-none';
       document.getElementById('modalCaseId').textContent = `${c.case_id}｜${c.review_status || ''}｜${c.sop_category || ''}`;
       document.getElementById('modalTitle').textContent = c.title || '';
-      document.getElementById('modalMeta').textContent = `來源：${c.source_type}（${c.source_detail || '無'}）｜主辦：${c.main_unit}` + (c.co_units ? `｜協辦：${c.co_units}` : '') + `｜行政區：${c.district || '未指定'}`;
+      document.getElementById('modalMeta').textContent = `來源：${c.source_type}（${c.source_detail || '無'}）｜主辦：${formatUnitLabel(c.main_unit)}` + (c.co_units ? `｜協辦：${c.co_units}` : '') + `｜行政區：${c.district || '未指定'}`;
       const srcBox = document.getElementById('modalMediaSources'); if (cnt >= 2 && c.media_sources) { srcBox.textContent = `📡 累計跟進媒體：${c.media_sources}`; srcBox.classList.remove('d-none'); } else srcBox.classList.add('d-none');
       const revBox = document.getElementById('modalReviewSummary'), revs = Array.isArray(c.office_reviews) ? c.office_reviews : [];
       if (revs.length) { revBox.innerHTML = '<strong>🏢 權責單位審視紀錄：</strong>' + revs.slice(-3).map(r => `${escapeHtml(r.unit_code)}（${escapeHtml(r.action)}）：${escapeHtml(r.draft_text || r.note || '已回報')}`).join('；'); revBox.classList.remove('d-none'); } else revBox.classList.add('d-none');
@@ -760,7 +762,7 @@
     document.getElementById('copyTaipeiOnBtn').addEventListener('click', async () => {
       if (!currentModalCase) return;
       const c = currentModalCase, cnt = Number(c.media_count) || 1;
-      const msg = [`【${c.light}輿情通報｜${c.source_type}】`, `案號：${c.case_id}`, `標題：${c.title}`, `摘要：${c.summary_30}`, cnt >= 3 ? `擴散熱度：🔥 擴散升溫（累計 ${cnt} 家：${c.media_sources}）` : '', `建議主辦：${c.main_unit}` + (c.co_units ? `（協辦：${c.co_units}）` : ''), c.url ? `連結：${c.url}` : ''].filter(Boolean).join('\n');
+      const msg = [`【${c.light}輿情通報｜${c.source_type}】`, `案號：${c.case_id}`, `標題：${c.title}`, `摘要：${c.summary_30}`, cnt >= 3 ? `擴散熱度：🔥 擴散升溫（累計 ${cnt} 家：${c.media_sources}）` : '', `建議主辦：${formatUnitLabel(c.main_unit)}` + (c.co_units ? `（協辦：${c.co_units}）` : ''), c.url ? `連結：${c.url}` : ''].filter(Boolean).join('\n');
       await navigator.clipboard.writeText(msg);
       const btn = document.getElementById('copyTaipeiOnBtn'); btn.textContent = '✅ 已複製通報文字'; setTimeout(() => { btn.textContent = '📋 複製 TaipeiON 通報文字'; }, 1800);
     });

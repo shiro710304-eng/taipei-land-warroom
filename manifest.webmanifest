@@ -1,7 +1,7 @@
 {
   "id": "./index.html",
   "name": "臺北市政府地政局｜智慧輿情戰情室",
-  "short_name": "地政輿情戰情室",
+  "short_name": "地政輿情",
   "description": "臺北市政府地政局智慧輿情總覽與即時戰情看板",
   "start_url": "./index.html",
   "scope": "./",
