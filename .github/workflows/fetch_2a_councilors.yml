@@ -1,0 +1,74 @@
+name: 2A Councilor Monitor (Canary)
+
+on:
+  workflow_dispatch:
+    inputs:
+      batch_group:
+        description: "巡檢分組（ALL=全61位 / A=1-3選區 / B=4-8選區）"
+        required: true
+        default: "ALL"
+        type: choice
+        options:
+          - "ALL"
+          - "A"
+          - "B"
+      dry_run:
+        description: "灰度體檢模式（true=僅產報表不寫入 Raw_Inbox；false=正式寫入中繼表）"
+        required: true
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+      max_age_hours:
+        description: "發布時間窗（小時，預設 72）"
+        required: true
+        default: "72"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  crawl-2a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Run 2A Councilor Canary Crawler
+        env:
+          GAS_API_URL: ${{ secrets.GAS_API_URL }}
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          BATCH_GROUP: ${{ inputs.batch_group || 'ALL' }}
+          DRY_RUN: ${{ inputs.dry_run || 'true' }}
+          MAX_AGE_HOURS: ${{ inputs.max_age_hours || '72' }}
+        run: python scripts/fetch_2a_councilors.py
+
+      - name: Upload Canary Report Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 2a-canary-report
+          path: reports/2a_canary_report.md
+          retention-days: 14
+
+      - name: Commit 2A crawler state (only when not dry_run)
+        if: inputs.dry_run == 'false'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add scripts/state/councilor_2a_state.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(2a): update councilor_2a_state.json"
+            git push
+          fi
