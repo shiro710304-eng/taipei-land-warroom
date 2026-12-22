@@ -1,0 +1,33 @@
+name: 2A Playwright Smoke Test (3 Councilors)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Playwright & Chromium
+        run: |
+          pip install playwright
+          playwright install chromium --with-deps
+
+      - name: Run 3-Councilor Playwright Smoke Test
+        run: python scripts/test_2a_playwright.py
+
+      - name: Upload Smoke Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 2a-playwright-smoke-report
+          path: reports/2a_playwright_smoke.md
+          retention-days: 7
