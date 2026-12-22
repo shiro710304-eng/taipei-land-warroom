@@ -397,6 +397,34 @@
     </div>
   </div>
 
+  <!-- 手動併案 Modal -->
+  <div class="modal fade" id="mergeCaseModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius:16px;">
+        <div class="modal-header border-bottom-0 pb-1">
+          <h6 class="modal-title fw-bold">🔗 併入其他案件</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body pt-2 small">
+          <div class="mb-2 text-muted">將本案：<strong id="mergeSubCaseLabel" class="text-dark"></strong></div>
+          <div class="mb-2">
+            <label class="form-label text-muted mb-1">選擇近 3 天既有母案</label>
+            <select id="mergeTargetSelect" class="form-select form-select-sm"></select>
+          </div>
+          <div class="mb-1">
+            <label class="form-label text-muted mb-1">或手動輸入目標母案案號（優先採用）</label>
+            <input type="text" id="mergeTargetInput" class="form-control form-control-sm" placeholder="例如：TP20261221-h1cm" />
+          </div>
+          <div class="text-muted mt-2" style="font-size:12px;">併案後本案將轉為已解決歸檔，並顯示於母案的「累計報導媒體清單」中，隨時可解除併案。</div>
+        </div>
+        <div class="modal-footer border-top-0">
+          <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">取消</button>
+          <button type="button" class="btn btn-primary btn-sm" id="mergeCaseProceedBtn">確認併案</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal fade" id="guideModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content" style="border-radius:16px;">
@@ -477,9 +505,11 @@
     const guideModal = new bootstrap.Modal(document.getElementById('guideModal'));
     const compareModal = new bootstrap.Modal(document.getElementById('compareModal'));
     const mediaModal = new bootstrap.Modal(document.getElementById('mediaLinksModal'));
+    const mergeCaseModal = new bootstrap.Modal(document.getElementById('mergeCaseModal'));
     const imageViewerModal = new bootstrap.Modal(document.getElementById('imageViewerModal'));
     const imageDataCache = {};
     let assignImages = [];
+    let pendingMergeSubId = '';
     const assignModal = new bootstrap.Modal(document.getElementById('assignModal'));
     const pressReleaseModal = new bootstrap.Modal(document.getElementById('pressReleaseModal'));
     const batchNotifyModal = new bootstrap.Modal(document.getElementById('batchNotifyModal'));
@@ -636,8 +666,94 @@
       const c = allCases.find(x => x.case_id === caseId);
       if (!c) return;
       const links = Array.isArray(c.media_links) && c.media_links.length ? c.media_links : [{ case_id: c.case_id, name: c.source_detail || c.source_type, title: c.title, url: c.url }];
-      document.getElementById('mediaLinksModalBody').innerHTML = `<div class="small text-muted mb-2">案號：${escapeHtml(c.case_id)}</div><div class="list-group list-group-flush">${links.map(m => `<div class="list-group-item px-0 py-2"><div class="d-flex justify-content-between">${m.url ? `<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" class="fw-bold text-decoration-none">🔗 ${escapeHtml(m.name)}</a>` : `<span class="fw-bold">${escapeHtml(m.name)}</span>`}<span class="badge text-bg-light border text-muted">${escapeHtml(m.case_id)}</span></div><div class="small text-muted mt-1">${escapeHtml(m.title)}</div></div>`).join('')}</div>`;
+      const body = document.getElementById('mediaLinksModalBody');
+      body.innerHTML = `<div class="small text-muted mb-2">案號：${escapeHtml(c.case_id)}</div><div class="list-group list-group-flush">${links.map((m, idx) => {
+        const isChild = idx > 0 && m.case_id && m.case_id !== c.case_id;
+        return `<div class="list-group-item px-0 py-2"><div class="d-flex justify-content-between align-items-center gap-2">${m.url ? `<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" class="fw-bold text-decoration-none">🔗 ${escapeHtml(m.name)}</a>` : `<span class="fw-bold">${escapeHtml(m.name)}</span>`}<div class="d-flex align-items-center gap-1 flex-shrink-0"><span class="badge text-bg-light border text-muted">${escapeHtml(m.case_id)}</span>${isChild ? `<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 js-btn-unmerge" style="font-size:12px;" data-sub-id="${escapeHtml(m.case_id)}">解除併案</button>` : ''}</div></div><div class="small text-muted mt-1">${escapeHtml(m.title)}</div></div>`;
+      }).join('')}</div>`;
+      body.querySelectorAll('.js-btn-unmerge').forEach(btn => btn.addEventListener('click', () => executeUnmergeCase(btn.dataset.subId, btn)));
       mediaModal.show();
+    }
+    function openMergeCaseModal(subCaseId) {
+      const subC = allCases.find(x => x.case_id === subCaseId);
+      if (!subC) return;
+      pendingMergeSubId = subCaseId;
+      document.getElementById('mergeSubCaseLabel').textContent = `${subCaseId}｜${decodeEntitiesText(subC.title).slice(0, 24)}`;
+      document.getElementById('mergeTargetInput').value = '';
+
+      const cutoffMs = Date.now() - 3 * 86400 * 1000;
+      const candidates = allCases.filter(x => {
+        if (x.case_id === subCaseId) return false;
+        if (parseMergedMotherId(x.flags)) return false;
+        if (x.review_status === '已刪除' || x.review_status === '誤抓排除') return false;
+        const t = new Date(String(x.collected_at || '').replace(/-/g, '/')).getTime();
+        return isNaN(t) || t >= cutoffMs;
+      }).slice(0, 40);
+
+      const sel = document.getElementById('mergeTargetSelect');
+      sel.innerHTML = `<option value="">-- 請選擇母案（近 3 天） --</option>` + candidates.map(x =>
+        `<option value="${escapeHtml(x.case_id)}">${escapeHtml(x.case_id)}｜${escapeHtml(decodeEntitiesText(x.title).slice(0, 26))}</option>`
+      ).join('');
+      mergeCaseModal.show();
+    }
+    async function executeManualMerge() {
+      const targetId = document.getElementById('mergeTargetInput').value.trim() || document.getElementById('mergeTargetSelect').value.trim();
+      if (!pendingMergeSubId || !targetId) {
+        showToast('請選擇或輸入目標母案案號', 'warning');
+        return;
+      }
+      const btn = document.getElementById('mergeCaseProceedBtn');
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = '併案中...';
+      try {
+        const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'mergeCase',
+            staff_key: getAuthKey(),
+            sub_case_id: pendingMergeSubId,
+            mother_case_id: targetId
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) { showToast(`併案失敗：${json.message}`, 'danger'); return; }
+        mergeCaseModal.hide();
+        showToast(`✅ 已將 ${pendingMergeSubId} 併入 ${json.mother_case_id}（累計 ${json.media_count} 家媒體）`, 'success');
+        await fetchCases(false);
+      } catch (err) {
+        showToast(`連線異常：${err.message}`, 'danger');
+      } finally {
+        btn.disabled = false; btn.textContent = orig;
+      }
+    }
+    async function executeUnmergeCase(subCaseId, btnEl) {
+      if (!subCaseId) return;
+      if (!window.confirm(`確定要將 ${subCaseId} 解除併案，拆回獨立案件嗎？`)) return;
+      const orig = btnEl ? btnEl.textContent : '';
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '處理中...'; }
+      try {
+        const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'unmergeCase',
+            staff_key: getAuthKey(),
+            sub_case_id: subCaseId,
+            restore_status: '待幕僚初審'
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          showToast(`解除併案失敗：${json.message}`, 'danger');
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = orig; }
+          return;
+        }
+        mediaModal.hide();
+        showToast(`✅ ${json.message || '已解除併案並恢復為獨立案件'}`, 'success');
+        await fetchCases(false);
+      } catch (err) {
+        showToast(`連線異常：${err.message}`, 'danger');
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = orig; }
+      }
     }
     function openGuideModal(highlightUnit) {
       document.querySelectorAll('#guideMainUnitBody tr').forEach(tr => tr.classList.toggle('guide-row-active', Boolean(highlightUnit && tr.dataset.unit === highlightUnit)));
@@ -819,6 +935,8 @@
             <div class="col-12 mt-2"><div class="d-flex flex-wrap gap-1 align-items-center js-co-box">${CORE_CO_UNITS.map(u => `<span class="badge rounded-pill px-2 py-1 co-chip ${curCoSet.has(u)?'active':''} ${c.main_unit===u?'d-none':''}" data-unit="${u}">${u}</span>`).join('')}<span class="badge rounded-pill px-2 py-1 office-toggle-btn js-office-toggle ${hasOfficeActive?'has-selected':''}">地所 ▾</span></div><div class="d-flex flex-wrap gap-1 mt-2 p-2 rounded bg-light border d-none js-office-box">${OFFICE_CO_UNITS.map(u => `<span class="badge rounded-pill px-2 py-1 co-chip ${curCoSet.has(u)?'active':''}" data-unit="${u}">${u}</span>`).join('')}</div></div>
             <div class="col-12 d-flex flex-wrap justify-content-end gap-2 mt-3 mobile-action-grid">
               <div class="btn-group"><button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">狀態／移除</button><ul class="dropdown-menu dropdown-menu-end small">
+                <li><button class="dropdown-item js-btn-open-merge" data-id="${cid}">🔗 併入其他案件</button></li>
+                <li><hr class="dropdown-divider"></li>
                 <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="set_observing">👁️ 列入觀察中（保留比對，不進長官精簡視角）</button></li>
                 <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="confirm_clarified">✅ 確認正式列入 [已澄清]</button></li>
                 <li><button class="dropdown-item js-btn-open-pr" data-id="${cid}" data-unit="${escapeHtml(c.main_unit || '')}" data-title="${escapeHtml(c.title || '')}">📢 登記澄清新聞稿追蹤</button></li>
@@ -1004,6 +1122,7 @@
       document.querySelectorAll('.js-btn-guide').forEach(btn => btn.addEventListener('click', () => openGuideModal(btn.closest('.review-card')?.querySelector('.js-main-unit')?.value || '')));
       document.querySelectorAll('.js-btn-compare').forEach(btn => btn.addEventListener('click', () => openCompareModal(btn.dataset.new, btn.dataset.old)));
       document.querySelectorAll('.js-btn-merge').forEach(btn => btn.addEventListener('click', () => submitReview(btn.dataset.id, 'resolve', btn, btn.dataset.target)));
+      document.querySelectorAll('.js-btn-open-merge').forEach(btn => btn.addEventListener('click', () => openMergeCaseModal(btn.dataset.id)));
       document.querySelectorAll('.js-btn-action').forEach(btn => btn.addEventListener('click', () => submitReview(btn.dataset.id, btn.dataset.decision, btn)));
       document.querySelectorAll('.js-btn-open-pr').forEach(btn => btn.addEventListener('click', () => openPressReleaseModal(btn.dataset.id, btn.dataset.unit, btn.dataset.title)));
       document.querySelectorAll('.js-btn-view-imgs').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); openImageViewer(btn.dataset.ids); }));
@@ -1413,6 +1532,7 @@
     document.getElementById('asSubmitBtn').addEventListener('click', () => submitAssignment(false));
     document.getElementById('asForceBtn').addEventListener('click', () => submitAssignment(true));
     document.getElementById('confirmNoiseProceedBtn').addEventListener('click', executeBatchResolveMarketNoise);
+    document.getElementById('mergeCaseProceedBtn').addEventListener('click', executeManualMerge);
     document.querySelectorAll('.js-ingest-trigger').forEach(btn => btn.addEventListener('click', () => triggerIngestNow(btn.dataset.target)));
     document.getElementById('openGuideTopBtn').addEventListener('click', () => openGuideModal(''));
     document.getElementById('openGuideTopBtnMobile').addEventListener('click', () => openGuideModal(''));
