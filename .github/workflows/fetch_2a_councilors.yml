@@ -32,7 +32,7 @@ permissions:
 jobs:
   crawl-2a:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -42,16 +42,20 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install dependencies
-        run: pip install -r scripts/requirements.txt
+      - name: Install dependencies & Playwright Chromium
+        run: |
+          pip install -r scripts/requirements.txt
+          pip install playwright
+          playwright install chromium --with-deps
 
-      - name: Run 2A Councilor Canary Crawler
+      - name: Run 2A Councilor Canary Crawler (Playwright)
         env:
           GAS_API_URL: ${{ secrets.GAS_API_URL }}
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           BATCH_GROUP: ${{ inputs.batch_group || 'ALL' }}
           DRY_RUN: ${{ inputs.dry_run || 'true' }}
           MAX_AGE_HOURS: ${{ inputs.max_age_hours || '72' }}
+          PAGE_WAIT_MS: "3000"
         run: python scripts/fetch_2a_councilors.py
 
       - name: Upload Canary Report Artifact

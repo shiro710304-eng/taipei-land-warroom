@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-臺北市政府地政局「智慧輿情戰情室 V1.0」— PR-2：2A 議員盯哨免登入灰度爬蟲
+臺北市政府地政局「智慧輿情戰情室 V1.0」— PR-2：2A 議員盯哨免登入灰度爬蟲（Playwright 正式版）
 功能：
   1. 透過 GAS get_2a_targets 讀取隔離中繼表 Target_Accounts 與主庫 SSOT 關鍵字（免額外 GCP Service Account）
-  2. 免登入輕量巡檢 Threads（52 位）與 FB（61 位），遇登入牆立即標記跳過、不重試洗版
-  3. 嚴格執行 72 小時發布時間窗與「無時間戳不放行」防呆，杜絕置頂舊文洗版
-  4. 寫入前以 SSOT 地政關鍵字＋媒體索授權詞做前置快篩，僅將命中貼文送進隔離中繼表 Raw_Inbox
-  5. 產出灰度體檢報表（reports/2a_canary_report.md 與 GitHub Actions Job Summary）
+  2. 使用 Playwright 無頭 Chromium（攔截圖片／影音／字型加速），免登入巡檢 Threads（52 位）與 FB（61 位）
+  3. 遇登入牆立即標記 LOGIN_WALL 跳過、不重試洗版
+  4. 嚴格執行 72 小時發布時間窗與「無時間戳不放行」防呆，杜絕置頂舊文洗版
+  5. 寫入前以 SSOT 地政關鍵字＋媒體索授權詞做前置快篩，僅將命中貼文送進隔離中繼表 Raw_Inbox
+  6. 產出灰度體檢報表（reports/2a_canary_report.md 與 GitHub Actions Job Summary）
 """
 
 import argparse
@@ -17,12 +18,12 @@ import os
 import random
 import re
 import time
-import urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Tuple
 
 import requests
+from playwright.sync_api import sync_playwright
 
 TAIPEI_TZ = timezone(timedelta(hours=8))
 BASE_DIR = Path(__file__).resolve().parent
@@ -37,16 +38,11 @@ BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 MEDIA_INQUIRY_RE = re.compile(r"(索授權|請問可否授權|可否授權|新聞引用|記者.{0,6}採訪|採訪聯繫)")
 DOUBLE_BLIND_NAMES = {"許原榮", "吳志剛", "李傅鈺婷"}
 
-DEFAULT_HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/131.0.0.0 Safari/537.36"
-    ),
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "Accept-Language": "zh-TW,zh;q=0.9,en-US;q=0.8,en;q=0.7",
-    "Cache-Control": "no-cache",
-}
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/131.0.0.0 Safari/537.36"
+)
 
 
 def now_taipei() -> datetime:
@@ -141,7 +137,29 @@ def _walk_threads_items(obj, out: List[Dict]) -> None:
             _walk_threads_items(item, out)
 
 
-def crawl_threads_account(session: requests.Session, acc: Dict, cutoff_dt: datetime, timeout: int = 15) -> Tuple[str, List[Dict], str]:
+def _walk_fb_items(obj, out: List[Dict]) -> None:
+    """遞迴掃描 Facebook 內嵌 JSON 中的貼文物件（creation_time + message.text / permalink）"""
+    if isinstance(obj, dict):
+        ts = obj.get("creation_time")
+        if isinstance(ts, (int, float)) and ts > 1_600_000_000:
+            # 嘗試從同層或相鄰結構找正文
+            text = ""
+            msg = obj.get("message")
+            if isinstance(msg, dict) and msg.get("text"):
+                text = str(msg.get("text")).strip()
+            elif isinstance(obj.get("text"), str) and len(obj.get("text").strip()) >= 10:
+                text = obj.get("text").strip()
+            permalink = str(obj.get("permalink_url") or obj.get("wwwURL") or "").strip()
+            if text:
+                out.append({"text": text, "ts": int(ts), "url": permalink})
+        for v in obj.values():
+            _walk_fb_items(v, out)
+    elif isinstance(obj, list):
+        for item in obj:
+            _walk_fb_items(item, out)
+
+
+def crawl_threads_page(page, acc: Dict, cutoff_dt: datetime, wait_ms: int = 3000) -> Tuple[str, List[Dict], str]:
     """
     回傳: (status_code, posts_list, note)
     status_code: OK_POSTS | OK_NO_RECENT | LOGIN_WALL | NO_TIMESTAMP | HTTP_ERROR
@@ -149,20 +167,22 @@ def crawl_threads_account(session: requests.Session, acc: Dict, cutoff_dt: datet
     handle = acc.get("threads_handle", "").strip().lstrip("@")
     url = acc.get("threads_url") or f"https://www.threads.com/@{handle}"
     try:
-        resp = session.get(url, headers=DEFAULT_HEADERS, timeout=timeout, allow_redirects=True)
+        resp = page.goto(url, wait_until="domcontentloaded", timeout=25000)
+        http_code = resp.status if resp else 0
+        page.wait_for_timeout(wait_ms)
     except Exception as exc:
-        return "HTTP_ERROR", [], f"連線失敗: {exc}"
+        return "HTTP_ERROR", [], f"連線失敗: {str(exc)[:80]}"
 
-    if resp.status_code in (401, 403, 429):
-        return "LOGIN_WALL", [], f"HTTP {resp.status_code}"
-    if resp.status_code != 200:
-        return "HTTP_ERROR", [], f"HTTP {resp.status_code}"
+    if http_code in (401, 403, 429):
+        return "LOGIN_WALL", [], f"HTTP {http_code}"
+    if http_code and http_code >= 400:
+        return "HTTP_ERROR", [], f"HTTP {http_code}"
 
-    html = resp.text or ""
-    if "/login" in resp.url.lower() and "threads" in resp.url.lower():
+    final_url = page.url or ""
+    if "/login" in final_url.lower():
         return "LOGIN_WALL", [], "重導向至登入頁"
 
-    # 解析 <script type="application/json" ...> 內嵌資料
+    html = page.content() or ""
     raw_items: List[Dict] = []
     for m in re.finditer(r'<script[^>]+type=["\']application/json["\'][^>]*>(.*?)</script>', html, re.S):
         blob = m.group(1).strip()
@@ -175,12 +195,10 @@ def crawl_threads_account(session: requests.Session, acc: Dict, cutoff_dt: datet
             continue
 
     if not raw_items:
-        # 檢查是否為登入牆或空頁
         if re.search(r"(log in to threads|登入 threads|must log in)", html, re.I):
             return "LOGIN_WALL", [], "頁面要求登入"
         return "NO_TIMESTAMP", [], "未解析到含時間戳之貼文 JSON"
 
-    # 去重並套用 72 小時窗
     seen_codes = set()
     recent_posts: List[Dict] = []
     for it in raw_items:
@@ -214,9 +232,9 @@ def crawl_threads_account(session: requests.Session, acc: Dict, cutoff_dt: datet
     return "OK_NO_RECENT", [], f"頁面可讀（共 {len(seen_codes)} 則，皆逾 72h）"
 
 
-def crawl_fb_account(session: requests.Session, acc: Dict, cutoff_dt: datetime, timeout: int = 15) -> Tuple[str, List[Dict], str]:
+def crawl_fb_page(page, acc: Dict, cutoff_dt: datetime, wait_ms: int = 3000) -> Tuple[str, List[Dict], str]:
     """
-    FB 輕量免登入探測：單次請求、遇登入牆即跳過、絕不重試洗版
+    FB Playwright 免登入抓取：單次請求、攔截圖片加速、遇登入牆即跳過
     """
     url = acc.get("fb_url", "").strip()
     handle = acc.get("fb_handle", "").strip()
@@ -224,52 +242,77 @@ def crawl_fb_account(session: requests.Session, acc: Dict, cutoff_dt: datetime, 
         return "HTTP_ERROR", [], "缺少 fb_url"
 
     try:
-        resp = session.get(url, headers=DEFAULT_HEADERS, timeout=timeout, allow_redirects=True)
+        resp = page.goto(url, wait_until="domcontentloaded", timeout=25000)
+        http_code = resp.status if resp else 0
+        page.wait_for_timeout(wait_ms)
     except Exception as exc:
-        return "HTTP_ERROR", [], f"連線失敗: {exc}"
+        return "HTTP_ERROR", [], f"連線失敗: {str(exc)[:80]}"
 
-    if resp.status_code in (401, 403, 429):
-        return "LOGIN_WALL", [], f"HTTP {resp.status_code}"
-    if resp.status_code != 200:
-        return "HTTP_ERROR", [], f"HTTP {resp.status_code}"
+    if http_code in (401, 403, 429):
+        return "LOGIN_WALL", [], f"HTTP {http_code}"
+    if http_code and http_code >= 400:
+        return "HTTP_ERROR", [], f"HTTP {http_code}"
 
-    html = resp.text or ""
-    if "/login" in resp.url.lower() or re.search(r'(id="login_form"|必須先登入|Log into Facebook)', html, re.I):
-        return "LOGIN_WALL", [], "觸發 FB 登入牆"
+    final_url = page.url or ""
+    if "/login" in final_url.lower():
+        return "LOGIN_WALL", [], "重導向至 FB 登入頁"
 
-    # 嘗試從頁面內嵌 JSON 抽取 creation_time + message.text
-    recent_posts: List[Dict] = []
-    seen_texts = set()
-    pattern = re.compile(
-        r'"creation_time"\s*:\s*(\d{10}).{0,800}?"text"\s*:\s*"((?:[^"\\]|\\.)*)"',
-        re.S,
-    )
-    found_any_ts = False
-    for m in pattern.finditer(html):
-        found_any_ts = True
-        ts = int(m.group(1))
-        if ts < 1_600_000_000:
-            continue
-        pub_dt = datetime.fromtimestamp(ts, tz=TAIPEI_TZ)
-        if pub_dt < cutoff_dt:
+    html = page.content() or ""
+
+    # 1. 優先解析 <script type="application/json"> 結構化資料
+    raw_items: List[Dict] = []
+    for m in re.finditer(r'<script[^>]+type=["\']application/json["\'][^>]*>(.*?)</script>', html, re.S):
+        blob = m.group(1).strip()
+        if "creation_time" not in blob:
             continue
         try:
-            text = json.loads(f'"{m.group(2)}"').strip()
+            parsed = json.loads(blob)
+            _walk_fb_items(parsed, raw_items)
         except Exception:
             continue
-        if len(text) < 10:
+
+    # 2. 備援：正則掃描 creation_time + text（涵蓋非標準巢狀結構）
+    found_any_ts = bool(raw_items) or bool(re.search(r'"creation_time"\s*:\s*(\d{10})', html))
+    if not raw_items and found_any_ts:
+        pattern = re.compile(
+            r'"creation_time"\s*:\s*(\d{10}).{0,1200}?"text"\s*:\s*"((?:[^"\\]|\\.)*)"',
+            re.S,
+        )
+        for m in pattern.finditer(html):
+            ts = int(m.group(1))
+            if ts < 1_600_000_000:
+                continue
+            try:
+                text = json.loads(f'"{m.group(2)}"').strip()
+            except Exception:
+                continue
+            if len(text) >= 10:
+                raw_items.append({"text": text, "ts": ts, "url": ""})
+
+    if not found_any_ts:
+        if re.search(r'(id="login_form"|必須先登入|Log into Facebook)', html, re.I):
+            return "LOGIN_WALL", [], "觸發 FB 登入牆"
+        return "NO_TIMESTAMP", [], "未解析到公開貼文時間戳"
+
+    seen_sigs = set()
+    recent_posts: List[Dict] = []
+    for it in raw_items:
+        pub_dt = datetime.fromtimestamp(it["ts"], tz=TAIPEI_TZ)
+        if pub_dt < cutoff_dt:
             continue
+        text = it["text"]
         sig = hashlib.md5(text[:80].encode("utf-8")).hexdigest()
-        if sig in seen_texts:
+        if sig in seen_sigs:
             continue
-        seen_texts.add(sig)
+        seen_sigs.add(sig)
+        post_url = it.get("url") or url
         first_line = text.splitlines()[0].strip()[:60]
         recent_posts.append({
             "platform": "2a_fb",
             "source_detail": f"{acc['name']}｜{handle}",
             "title": f"[{acc['name']} FB] {first_line}",
             "content": text[:3000],
-            "url": url,
+            "url": post_url,
             "author": acc["name"],
             "published_at": fmt_taipei(pub_dt),
             "media_inquiry": bool(MEDIA_INQUIRY_RE.search(text)),
@@ -278,9 +321,7 @@ def crawl_fb_account(session: requests.Session, acc: Dict, cutoff_dt: datetime, 
 
     if recent_posts:
         return "OK_POSTS", recent_posts, f"抓到 {len(recent_posts)} 則近 72h 貼文"
-    if found_any_ts:
-        return "OK_NO_RECENT", [], "頁面可讀，但無近 72h 貼文"
-    return "NO_TIMESTAMP", [], "未解析到公開貼文時間戳（可能受限於動態載入或半登入牆）"
+    return "OK_NO_RECENT", [], "頁面可讀，但無近 72h 貼文"
 
 
 def pass_2a_prefilter(post: Dict, include_kws: List[str]) -> Tuple[bool, str]:
@@ -319,11 +360,12 @@ def write_canary_report(
     blind_spot_rows: List[Dict],
     matched_posts: List[Dict],
     total_recent_before_filter: int,
+    elapsed_sec: float,
 ) -> str:
     lines = [
-        f"# 2A 議員盯哨免登入灰度體檢報表",
+        "# 2A 議員盯哨免登入灰度體檢報表（Playwright 版）",
         "",
-        f"- **執行時間：** {run_time}",
+        f"- **執行時間：** {run_time}（耗時 {elapsed_sec:.1f} 秒）",
         f"- **巡檢分組：** `{batch_group}`｜**模式：** `{'DRY_RUN（僅產報表不寫表）' if dry_run else '寫入隔離中繼表 Raw_Inbox'}`｜**時間窗：** 近 {max_age_hours} 小時",
         f"- **抓到近 {max_age_hours}h 貼文總數：** {total_recent_before_filter} 則 → **通過地政關鍵字快篩：** {len(matched_posts)} 則",
         "",
@@ -350,13 +392,15 @@ def write_canary_report(
         lines.append("本輪無命中地政關鍵字或媒體索授權之近 72 小時議員貼文。")
     else:
         for idx, p in enumerate(matched_posts[:30], 1):
-            lines.append(f"{idx}. **[{p['platform']}] {p['author']}**（{p['published_at']}｜命中：`{p.get('_hit_kw', '')}`）— {p['title']} [連結]({p['url']})")
+            lines.append(
+                f"{idx}. **[{p['platform']}] {p['author']}**（{p['published_at']}｜命中：`{p.get('_hit_kw', '')}`）— "
+                f"{p['title']} [連結]({p['url']})"
+            )
 
     report_md = "\n".join(lines) + "\n"
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     REPORT_PATH.write_text(report_md, encoding="utf-8")
 
-    # 同步輸出至 GitHub Actions Job Summary
     gh_summary = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
     if gh_summary:
         try:
@@ -368,18 +412,23 @@ def write_canary_report(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="2A 議員盯哨免登入灰度爬蟲")
+    parser = argparse.ArgumentParser(description="2A 議員盯哨免登入灰度爬蟲（Playwright 正式版）")
     parser.add_argument("--batch-group", default=os.environ.get("BATCH_GROUP", "ALL"), choices=["ALL", "A", "B"])
     parser.add_argument("--dry-run", default=os.environ.get("DRY_RUN", "true"), help="true=僅產報表不寫入 Raw_Inbox")
     parser.add_argument("--max-age-hours", type=int, default=int(os.environ.get("MAX_AGE_HOURS", "72")))
+    parser.add_argument("--wait-ms", type=int, default=int(os.environ.get("PAGE_WAIT_MS", "3000")))
     parser.add_argument("--local-csv", default="", help="本機測試用：直接讀取 Target_Accounts_v2.csv")
     args = parser.parse_args()
 
+    t0 = time.time()
     dry_run = str(args.dry_run).strip().lower() == "true"
     cutoff_dt = now_taipei() - timedelta(hours=args.max_age_hours)
     run_time_str = fmt_taipei(now_taipei())
 
-    print(f"=== 2A 議員盯哨灰度爬蟲啟動（{run_time_str}｜batch={args.batch_group}｜dry_run={dry_run}） ===", flush=True)
+    print(
+        f"=== 2A 議員盯哨 Playwright 爬蟲啟動（{run_time_str}｜batch={args.batch_group}｜dry_run={dry_run}｜wait={args.wait_ms}ms） ===",
+        flush=True,
+    )
 
     cfg = load_local_csv_targets(args.local_csv) if args.local_csv else fetch_2a_config_from_gas()
     accounts = cfg.get("accounts", [])
@@ -397,75 +446,92 @@ def main() -> None:
     matched_posts: List[Dict] = []
     total_recent_before_filter = 0
 
-    session = requests.Session()
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        context = browser.new_context(
+            user_agent=USER_AGENT,
+            locale="zh-TW",
+            timezone_id="Asia/Taipei",
+            viewport={"width": 1280, "height": 900},
+        )
+        # 攔截圖片、影音、字型以大幅加速頁面載入
+        context.route(
+            "**/*",
+            lambda route: route.abort()
+            if route.request.resource_type in ("image", "media", "font")
+            else route.continue_(),
+        )
+        page = context.new_page()
 
-    for acc in accounts:
-        if not acc.get("enabled", True):
-            th_stats["SKIPPED"] += 1
-            fb_stats["SKIPPED"] += 1
-            continue
-        if args.batch_group != "ALL" and acc.get("batch_group", "A") != args.batch_group:
-            continue
+        for acc in accounts:
+            if not acc.get("enabled", True):
+                th_stats["SKIPPED"] += 1
+                fb_stats["SKIPPED"] += 1
+                continue
+            if args.batch_group != "ALL" and acc.get("batch_group", "A") != args.batch_group:
+                continue
 
-        # 1. Threads
-        if acc.get("threads_enabled") and acc.get("threads_handle"):
-            th_status, th_posts, th_note = crawl_threads_account(session, acc, cutoff_dt)
-            th_stats[th_status] += 1
-            total_recent_before_filter += len(th_posts)
-            for p in th_posts:
-                ok_kw, hit_kw = pass_2a_prefilter(p, include_kws)
-                if not ok_kw:
-                    continue
-                dedup_k = f"2a_threads:{url_hash(p['url'] + '|' + p['title'])}"
-                if dedup_k in seen_posts:
-                    continue
-                seen_posts[dedup_k] = now_ts
-                p["_hit_kw"] = hit_kw
-                matched_posts.append(p)
-            time.sleep(random.uniform(0.6, 1.3))
-        else:
-            th_status, th_note = "SKIPPED", "無公開 Threads"
-            th_stats["SKIPPED"] += 1
+            # 1. Threads
+            if acc.get("threads_enabled") and acc.get("threads_handle"):
+                th_status, th_posts, th_note = crawl_threads_page(page, acc, cutoff_dt, wait_ms=args.wait_ms)
+                th_stats[th_status] += 1
+                total_recent_before_filter += len(th_posts)
+                for post in th_posts:
+                    ok_kw, hit_kw = pass_2a_prefilter(post, include_kws)
+                    if not ok_kw:
+                        continue
+                    dedup_k = f"2a_threads:{url_hash(post['url'] + '|' + post['title'])}"
+                    if dedup_k in seen_posts:
+                        continue
+                    seen_posts[dedup_k] = now_ts
+                    post["_hit_kw"] = hit_kw
+                    matched_posts.append(post)
+                time.sleep(random.uniform(0.3, 0.7))
+            else:
+                th_status, th_note = "SKIPPED", "無公開 Threads"
+                th_stats["SKIPPED"] += 1
 
-        # 2. Facebook
-        if acc.get("fb_enabled", True) and acc.get("fb_url"):
-            fb_status, fb_posts, fb_note = crawl_fb_account(session, acc, cutoff_dt)
-            fb_stats[fb_status] += 1
-            total_recent_before_filter += len(fb_posts)
-            for p in fb_posts:
-                ok_kw, hit_kw = pass_2a_prefilter(p, include_kws)
-                if not ok_kw:
-                    continue
-                dedup_k = f"2a_fb:{url_hash(p['url'] + '|' + p['title'])}"
-                if dedup_k in seen_posts:
-                    continue
-                seen_posts[dedup_k] = now_ts
-                p["_hit_kw"] = hit_kw
-                matched_posts.append(p)
-            time.sleep(random.uniform(0.6, 1.3))
-        else:
-            fb_status, fb_note = "SKIPPED", "FB 未啟用"
-            fb_stats["SKIPPED"] += 1
+            # 2. Facebook
+            if acc.get("fb_enabled", True) and acc.get("fb_url"):
+                fb_status, fb_posts, fb_note = crawl_fb_page(page, acc, cutoff_dt, wait_ms=args.wait_ms)
+                fb_stats[fb_status] += 1
+                total_recent_before_filter += len(fb_posts)
+                for post in fb_posts:
+                    ok_kw, hit_kw = pass_2a_prefilter(post, include_kws)
+                    if not ok_kw:
+                        continue
+                    dedup_k = f"2a_fb:{url_hash(post['url'] + '|' + post['title'])}"
+                    if dedup_k in seen_posts:
+                        continue
+                    seen_posts[dedup_k] = now_ts
+                    post["_hit_kw"] = hit_kw
+                    matched_posts.append(post)
+                time.sleep(random.uniform(0.3, 0.7))
+            else:
+                fb_status, fb_note = "SKIPPED", "FB 未啟用"
+                fb_stats["SKIPPED"] += 1
 
-        print(f"[{acc['councilor_id']} {acc['name']}] TH={th_status} | FB={fb_status}", flush=True)
+            print(f"[{acc['councilor_id']} {acc['name']}] TH={th_status} | FB={fb_status}", flush=True)
 
-        if acc.get("fb_is_numeric_id") or acc.get("name") in DOUBLE_BLIND_NAMES:
-            blind_spot_rows.append({
-                "id": acc["councilor_id"],
-                "name": acc["name"],
-                "is_double": acc["name"] in DOUBLE_BLIND_NAMES,
-                "th_status": th_status,
-                "fb_status": fb_status,
-                "note": f"TH:{th_note} / FB:{fb_note}",
-            })
+            if acc.get("fb_is_numeric_id") or acc.get("name") in DOUBLE_BLIND_NAMES:
+                blind_spot_rows.append({
+                    "id": acc["councilor_id"],
+                    "name": acc["name"],
+                    "is_double": acc["name"] in DOUBLE_BLIND_NAMES,
+                    "th_status": th_status,
+                    "fb_status": fb_status,
+                    "note": f"TH:{th_note} / FB:{fb_note}",
+                })
 
+        browser.close()
+
+    elapsed_sec = time.time() - t0
     report_md = write_canary_report(
         run_time_str, args.batch_group, dry_run, args.max_age_hours,
-        th_stats, fb_stats, blind_spot_rows, matched_posts, total_recent_before_filter,
+        th_stats, fb_stats, blind_spot_rows, matched_posts, total_recent_before_filter, elapsed_sec,
     )
     print("\n" + report_md, flush=True)
 
-    # 寫入隔離中繼表 Raw_Inbox ＋ Heartbeat_Log（僅非 DRY_RUN 且非本機 CSV 模式）
     if not dry_run and not args.local_csv:
         clean_items = [{k: v for k, v in p.items() if not k.startswith("_")} for p in matched_posts]
         hb = {
@@ -473,7 +539,7 @@ def main() -> None:
             "task_name": f"2A_councilor_monitor_{args.batch_group}",
             "items_found": len(clean_items),
             "status": "OK",
-            "note": f"TH_OK={th_stats['OK_POSTS']+th_stats['OK_NO_RECENT']}/FB_OK={fb_stats['OK_POSTS']+fb_stats['OK_NO_RECENT']}",
+            "note": f"PW_TH_OK={th_stats['OK_POSTS']+th_stats['OK_NO_RECENT']}/PW_FB_OK={fb_stats['OK_POSTS']+fb_stats['OK_NO_RECENT']} ({elapsed_sec:.0f}s)",
         }
         res = push_to_staging_via_gas(clean_items, hb)
         print(f"=== 已寫入隔離中繼表 Raw_Inbox：{res} ===", flush=True)
