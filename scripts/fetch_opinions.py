@@ -35,6 +35,7 @@ TAIPEI_GEO_RE = re.compile(
     r"松山地政|古亭地政|建成地政|士林地政|中山地政|大安地政|社子島|北士科|地政局|開發總隊)"
 )
 OTHER_COUNTY_RE = re.compile(r"(新北|板橋|三重|新莊|中永和|桃園|青埔|竹北|新竹|台中|臺中|台南|臺南|高雄|基隆|宜蘭|彰化)")
+SHORT_WL_CONTEXT_RE = re.compile(r"(議員|議會|市府|北市|台北|臺北|地政|國民黨|民進黨|民眾黨|新黨|社民黨|委員會)")
 
 # PTT 房板 4 道漏斗規則
 PTT_ALLOW_TAGS = ("[請益]", "[心得]", "[閒聊]", "[抱怨]", "[情報]", "[爆卦]")
@@ -316,9 +317,27 @@ def fetch_ptt_home_sale(board: str, pages: int, headers: Dict, timeout: int) -> 
     return matched_items
 
 
-def pass_local_hard_filter(item: Dict, include_kws: List[str], exclude_kws: List[str], whitelist_names: List[str]) -> bool:
+def parse_safe_weight(val) -> float:
+    try:
+        w = float(val)
+        return w if w > 0 else 1.0
+    except (TypeError, ValueError):
+        return 1.0
+
+
+def split_whitelist_handles(raw_handle: str) -> List[str]:
+    return [h.strip().lower() for h in re.split(r"[,，\s]+", str(raw_handle or "")) if len(h.strip()) >= 4]
+
+
+def pass_local_hard_filter(item: Dict, include_kws: List[str], exclude_kws: List[str], high_priority_names: List[str]) -> bool:
     text = f"{item.get('title', '')}\n{item.get('content', '')}"
-    if any(w and w in text for w in whitelist_names):
+    has_short_ctx = bool(SHORT_WL_CONTEXT_RE.search(text))
+    for w in high_priority_names:
+        name = (w or "").strip()
+        if not name or name not in text:
+            continue
+        if len(name) <= 2 and not has_short_ctx:
+            continue
         return True
     if any(ex and ex in text for ex in exclude_kws) and not TAIPEI_GEO_RE.search(text):
         return False
@@ -370,8 +389,17 @@ def main() -> None:
     engine_cfg = fetch_gas_config()
     include_kws = engine_cfg.get("include_keywords", [])
     exclude_kws = engine_cfg.get("exclude_keywords", [])
-    whitelist_names = [w.get("name", "") for w in engine_cfg.get("whitelist", []) if isinstance(w, dict)]
-    print(f"   取得 include={len(include_kws)}、exclude={len(exclude_kws)}、whitelist={len(whitelist_names)}", flush=True)
+    raw_whitelist = [w for w in engine_cfg.get("whitelist", []) if isinstance(w, dict)]
+    high_priority_names = [
+        str(w.get("name", "")).strip()
+        for w in raw_whitelist
+        if str(w.get("name", "")).strip() and parse_safe_weight(w.get("weight", 1)) >= 2
+    ]
+    print(
+        f"   取得 include={len(include_kws)}、exclude={len(exclude_kws)}、"
+        f"whitelist={len(raw_whitelist)}（高權重>=2：{len(high_priority_names)}）",
+        flush=True,
+    )
 
     state = load_state()
     seen_urls = state.setdefault("seen_urls", {})
@@ -440,7 +468,7 @@ def main() -> None:
         if pub_dt and pub_dt < cutoff_dt:
             continue
 
-        if not pass_local_hard_filter(item, include_kws, exclude_kws, whitelist_names):
+        if not pass_local_hard_filter(item, include_kws, exclude_kws, high_priority_names):
             continue
 
         seen_urls[u_key] = now_ts
