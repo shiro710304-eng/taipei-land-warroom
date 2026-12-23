@@ -18,7 +18,7 @@ GAS_API_URL = os.environ.get("GAS_API_URL", "").strip()
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 
 EXTRA_KEYWORDS = os.environ.get("EXTRA_KEYWORDS", "").strip()
-MAX_POSTS_PER_KW = int(os.environ.get("MAX_POSTS_PER_KW", "10"))
+MAX_POSTS_PER_KW = max(10, int(os.environ.get("MAX_POSTS_PER_KW", "10")))
 MAX_AGE_HOURS = int(os.environ.get("MAX_AGE_HOURS", "24"))
 SEARCH_FILTER = os.environ.get("SEARCH_FILTER", "top").strip() or "top"
 ENABLE_REPLY_DEEPDIVE = os.environ.get("ENABLE_REPLY_DEEPDIVE", "true").lower() == "true"
@@ -125,7 +125,8 @@ def run_apify_actor(actor_id: str, run_input: Dict, timeout_sec: int = 300) -> L
         json=run_input,
         timeout=30,
     )
-    resp.raise_for_status()
+    if not resp.ok:
+        raise RuntimeError(f"Apify {actor_id} HTTP {resp.status_code}：{resp.text[:500]}")
     run_data = resp.json().get("data", {})
     run_id = run_data.get("id")
     dataset_id = run_data.get("defaultDatasetId")
