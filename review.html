@@ -85,6 +85,8 @@
     .card-title-lg { font-size: 1.05rem; font-weight: 700; line-height: 1.45; color: #262523; }
     .meta-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; color: #8A837A; }
     .ai-summary-quote { background: #FAF7F0; border-left: 3px solid #D5C8B3; border-radius: 0 10px 10px 0; padding: 0.55rem 0.85rem; }
+    .add-co-chip { cursor:pointer; user-select:none; font-size:12.5px; border:1px solid var(--border-soft); background:#FAF7F0; color:#5C5852; }
+    .add-co-chip.active { background:#4A6B82; color:#FFFFFF; border-color:#4A6B82; }
 
   </style>
 </head>
@@ -381,9 +383,17 @@
         const obsBadge = c.review_status === '觀察中' ? `<span class="badge rounded-pill text-bg-secondary">👁️ 觀察中</span>` : '';
         const selfBadge = flags.includes('[科內交辦/待幕僚核]') ? `<span class="badge rounded-pill text-bg-info text-dark">單位補建/待幕僚核</span>` : '';
         const myReview = (c.reviews_by_unit && c.reviews_by_unit[currentOffice]) || null;
-        const replyStatusBadge = myReview ? `<span class="badge rounded-pill ${getActionMeta(myReview.action).cls}">✅ 本單位：${escapeHtml(getActionMeta(myReview.action).label)}</span>` : `<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">⏳ 待本單位回覆</span>`;
+        const returnMatch = flags.match(/\[幕僚退回:([^\]]+)\]/);
+        const isReturned = Boolean(returnMatch);
+        const replyStatusBadge = isReturned
+          ? `<span class="badge rounded-pill text-bg-danger">⚠️ 幕僚退回／需修正</span>`
+          : (myReview ? `<span class="badge rounded-pill ${getActionMeta(myReview.action).cls}">✅ 本單位：${escapeHtml(getActionMeta(myReview.action).label)}</span>` : `<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">⏳ 待本單位回覆</span>`);
+        const returnedBanner = isReturned
+          ? `<div class="alert alert-danger py-2 px-3 small mb-2"><strong>⚠️ 幕僚退回補件原因：</strong>${escapeHtml(returnMatch[1])}（請修正下方內容後重新送出）</div>`
+          : '';
         const myLogBanner = myReview ? `<div class="alert alert-light border py-2 px-3 small mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2"><div><span class="badge ${getActionMeta(myReview.action).cls} me-1">${escapeHtml(getActionMeta(myReview.action).label)}</span><span>${escapeHtml(myReview.draft_text || myReview.note || '已填報完成')}</span><span class="text-muted ms-2">${escapeHtml((myReview.updated_at || '').slice(5, 16))}</span></div><button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" data-bs-toggle="collapse" data-bs-target="#form_${cid}">✏️ 修改／補充回報</button></div>` : '';
         const hasPendingOffice = (c.co_units || '').includes('待確認地所');
+        const addCoCandidates = ALL_UNITS.filter(u => u !== '待確認地所' && u !== currentOffice && u !== c.main_unit);
 
         return `
           <div class="office-card ${c.light === '紅燈' ? 'light-stripe-red' : (c.light === '黃燈' ? 'light-stripe-yellow' : 'light-stripe-green')}" id="card_${cid}">
@@ -401,13 +411,17 @@
             <div class="small text-muted mb-2">主辦：<strong>${escapeHtml(c.main_unit)}</strong>${c.co_units ? `｜協辦：${escapeHtml(c.co_units)}` : ''}｜行政區：${escapeHtml(c.district || '未指定')}${c.url ? `｜<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener">🔗 原文</a>` : ''}</div>
             <div class="ai-summary-quote mb-2 small"><strong>摘要：</strong>${escapeHtml(c.summary_30 || '')}</div>
             <details class="mb-2"><summary class="small text-primary" style="cursor:pointer;">展開原始內文</summary><div class="mt-2 p-3 rounded bg-light small" style="white-space:pre-wrap;max-height:220px;overflow-y:auto;">${escapeHtml(c.content || '（無內文）')}</div></details>
-            ${myLogBanner}
-            <div class="collapse ${myReview ? '' : 'show'}" id="form_${cid}">
+            ${returnedBanner}${myLogBanner}
+            <div class="collapse ${(myReview && !isReturned) ? '' : 'show'}" id="form_${cid}">
               <div class="row g-2 border-top pt-3 mt-1">
                 <div class="col-6 col-md-3"><label class="form-label small text-muted mb-1">澄清／發布狀態</label><select class="form-select form-select-sm js-action"><option value="ACK_DRAFT">認領／草擬中</option><option value="SUBMITTED_FOR_APPROVAL">已陳核</option><option value="CLARIFIED">擬澄清（待發言人核）</option><option value="OBSERVING">建議列入觀察</option><option value="TRANSFER_SUGGESTION">建議改派主辦</option><option value="MERGE_SUGGESTION">建議併案</option></select></div>
                 <div class="col-6 col-md-3"><label class="form-label small text-muted mb-1">建議燈號</label><select class="form-select form-select-sm js-light"><option value="">維持現狀</option><option value="紅燈">紅燈</option><option value="黃燈">黃燈</option><option value="綠燈">綠燈</option></select></div>
                 <div class="col-6 col-md-3"><label class="form-label small text-muted mb-1">建議改派主辦</label><select class="form-select form-select-sm js-transfer">${unitOptions.map(u => `<option value="${u}">${u || '不改派'}</option>`).join('')}</select></div>
                 <div class="col-6 col-md-3"><label class="form-label small text-muted mb-1">建議併同案號</label><input type="text" class="form-control form-control-sm js-merge-id" placeholder="例：TP20261219-uwt9" /></div>
+                <div class="col-12">
+                  <label class="form-label small text-muted mb-1">建議加掛協辦（可複選，不改主辦）</label>
+                  <div class="d-flex flex-wrap gap-1 js-add-co-box">${addCoCandidates.map(u => `<span class="badge rounded-pill px-2 py-1 add-co-chip" data-unit="${u}">${u}</span>`).join('')}</div>
+                </div>
                 <div class="col-12"><label class="form-label small text-muted mb-1">回覆草稿／澄清要點</label><textarea class="form-control form-control-sm js-draft" rows="2"></textarea></div>
                 <div class="col-12 col-md-8"><label class="form-label small text-muted mb-1">權責補充／備註</label><input type="text" class="form-control form-control-sm js-note" /></div>
                 <div class="col-12 col-md-4 d-flex align-items-end justify-content-end gap-2">${hasPendingOffice ? `<button type="button" class="btn btn-outline-warning text-dark btn-sm js-clear-pending-office" data-id="${cid}">移除待確認地所</button>` : ''}<button type="button" class="btn btn-primary btn-sm js-submit-review" data-id="${cid}">📤 送出回報</button></div>
@@ -424,6 +438,7 @@
         card.querySelector('.js-action').value = 'TRANSFER_SUGGESTION';
         showToast('已帶入「建議移除待確認地所」，請按送出回報。', 'info');
       }));
+      document.querySelectorAll('.add-co-chip').forEach(ch => ch.addEventListener('click', () => ch.classList.toggle('active')));
       document.querySelectorAll('.js-submit-review').forEach(btn => btn.addEventListener('click', () => submitOfficeReview(btn.dataset.id, btn)));
       document.querySelectorAll('.js-btn-view-imgs').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); openImageViewer(btn.dataset.ids); }));
     }
@@ -578,7 +593,7 @@
           body: JSON.stringify({
             action: 'submitOfficeReview', office_key: getOfficeKey(), case_id: caseId, review_action: action,
             suggested_light: card.querySelector('.js-light').value, suggested_transfer_unit: card.querySelector('.js-transfer').value,
-            suggested_add_units: '', draft_text: card.querySelector('.js-draft').value.trim(), note
+            suggested_add_units: Array.from(card.querySelectorAll('.add-co-chip.active')).map(el => el.dataset.unit).join(','), draft_text: card.querySelector('.js-draft').value.trim(), note
           })
         });
         const json = await res.json();

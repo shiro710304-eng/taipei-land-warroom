@@ -439,6 +439,12 @@
             <tr data-unit="開發科"><td class="fw-bold">開發科</td><td>市地重劃與區段徵收政策規劃與督導。</td></tr>
             <tr data-unit="開發總隊"><td class="fw-bold">開發總隊</td><td>社子島、北士科等開發實務與工程。</td></tr>
             <tr data-unit="免派案（趨勢參考）"><td class="fw-bold">免派案</td><td>純市場房價感嘆、市政動態或無具體指摘之趨勢參考。</td></tr>
+            <tr data-unit="松山地政"><td class="fw-bold">松山地政</td><td>轄區：松山區、信義區、南港區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
+            <tr data-unit="古亭地政"><td class="fw-bold">古亭地政</td><td>轄區：中正區（部分）、文山區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
+            <tr data-unit="建成地政"><td class="fw-bold">建成地政</td><td>轄區：中正區（部分）、大同區、萬華區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
+            <tr data-unit="士林地政"><td class="fw-bold">士林地政</td><td>轄區：士林區、北投區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
+            <tr data-unit="中山地政"><td class="fw-bold">中山地政</td><td>轄區：中山區、內湖區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
+            <tr data-unit="大安地政"><td class="fw-bold">大安地政</td><td>轄區：大安區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
           </tbody></table>
         </div>
         <div class="modal-footer border-top-0"><button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button></div>
@@ -603,9 +609,17 @@
       document.getElementById('toastArea').insertAdjacentHTML('afterbegin', `<div id="${id}" class="alert alert-${type} py-2 px-3 small shadow-sm mb-2">${escapeHtml(msg)}</div>`);
       setTimeout(() => { const el = document.getElementById(id); if (el) el.remove(); }, 5500);
     }
+    function buildMainUnitOptionsHtml(selectedUnit = '') {
+      const sel = formatUnitLabel(selectedUnit);
+      const core = (window.WARROOM_CONFIG && window.WARROOM_CONFIG.CORE_UNITS) || CORE_CO_UNITS;
+      const offices = OFFICE_CO_UNITS.filter(u => u !== '待確認地所');
+      const opt = (u) => `<option value="${u}" ${sel === u ? 'selected' : ''}>${u}</option>`;
+      return `<optgroup label="局本部與開發總隊">${core.map(opt).join('')}</optgroup>`
+        + `<optgroup label="各地政事務所（轄區主辦）">${offices.map(opt).join('')}</optgroup>`
+        + `<optgroup label="其他">${opt('免派案（趨勢參考）')}</optgroup>`;
+    }
     function initAssignOptions() {
-      const units = (window.WARROOM_CONFIG && window.WARROOM_CONFIG.MAIN_UNITS) || CORE_CO_UNITS;
-      document.getElementById('asMainUnit').innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join('');
+      document.getElementById('asMainUnit').innerHTML = buildMainUnitOptionsHtml('開發總隊');
       document.getElementById('asDistrict').innerHTML = DISTRICTS.map(d => `<option value="${d}">${d}</option>`).join('');
     }
     function parseAiReason(reasonStr) {
@@ -886,6 +900,14 @@
 
       const obsAlert = flags.includes('[觀察中升溫]') ? `<div class="alert alert-warning py-1 px-2 small mb-2">⚠️ 觀察中升溫：媒體累計達標或命中高風險條件，建議轉回追蹤或呈報長官。</div>` : '';
       const motherClarifyAlert = flags.includes('[母案待確認澄清]') ? `<div class="alert alert-info py-1 px-2 small mb-2">ℹ️ 子案已帶入擬澄清摘要，請確認母案是否正式列入 [已澄清]。</div>` : '';
+      const hasSubmittedApproval = Object.values(c.reviews_by_unit || {}).some(r => r && r.action === 'SUBMITTED_FOR_APPROVAL') || flags.includes('[已陳核待結案]');
+      const hasAnyUnitReply = matrix.replied > 0;
+      const returnMatch = flags.match(/\[幕僚退回:([^\]]+)\]/);
+      const nextStepBanner = returnMatch
+        ? `<div class="alert alert-warning py-1 px-2 small mb-2">↩️ <strong>已退回單位補件：</strong>${escapeHtml(returnMatch[1])}（待單位修正重送）</div>`
+        : (hasSubmittedApproval && c.review_status !== '已解決'
+          ? `<div class="alert alert-info py-1 px-2 small mb-2">💡 <strong>下一步建議（已陳核待結案）：</strong>單位已陳核，確認無誤請點「✅ 核定結案」或於選單列 [已澄清]；若有誤請點「↩️ 退回補件」或「✏️ 直接覆蓋核定（不退科）」。</div>`
+          : '');
 
       const cleanFlagsText = flags.replace(/\[關聯:[^\]]+\]/g, '').trim();
       const headerHtml = isEmbedded
@@ -916,7 +938,7 @@
 
       return `
         <div class="review-card ${isEmbedded ? 'review-card-embedded' : getLightStripeClass(c.light)}" id="card_${cid}">
-          ${obsAlert}${motherClarifyAlert}${relatedHtml}
+          ${obsAlert}${motherClarifyAlert}${nextStepBanner}${relatedHtml}
           ${headerHtml}
           <div class="ai-summary-quote my-2 small">
             <div class="d-flex justify-content-between align-items-start gap-2">
@@ -929,10 +951,10 @@
           <details class="mb-3"><summary class="small text-primary" style="cursor:pointer;">展開原始內文${hitCount ? ` <span class="badge rounded-pill kw-pill ms-1">已標亮 ${hitCount} 處</span>` : ''}</summary><div class="mt-2 p-3 rounded bg-light small" style="white-space:pre-wrap;max-height:240px;overflow-y:auto;">${highlightedHtml}</div></details>
           <div class="row g-2 align-items-end border-top pt-3">
             <div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">校正燈號</label><select class="form-select form-select-sm js-light">${['紅燈','黃燈','綠燈'].map(l => `<option value="${l}" ${c.light===l?'selected':''}>${l}</option>`).join('')}</select></div>
-            <div class="col-6 col-md-3"><div class="d-flex justify-content-between mb-1"><label class="form-label small text-muted mb-0">校正主辦單位</label><button type="button" class="btn btn-link p-0 small text-decoration-none js-btn-guide" style="font-size:12px;">❓分工速查</button></div><select class="form-select form-select-sm js-main-unit">${mainUnits.map(u => `<option value="${u}" ${formatUnitLabel(c.main_unit)===u?'selected':''}>${u}</option>`).join('')}</select></div>
+            <div class="col-6 col-md-3"><div class="d-flex justify-content-between mb-1"><label class="form-label small text-muted mb-0">校正主辦單位</label><button type="button" class="btn btn-link p-0 small text-decoration-none js-btn-guide" style="font-size:12px;">❓分工速查</button></div><select class="form-select form-select-sm js-main-unit">${buildMainUnitOptionsHtml(c.main_unit)}</select></div>
             <div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">行政區</label><select class="form-select form-select-sm js-district">${DISTRICTS.map(d => `<option value="${d}" ${c.district===d?'selected':''}>${d}</option>`).join('')}</select></div>
             <div class="col-12 col-md-5"><label class="form-label small text-muted mb-1">校正／排除／請示說明</label><input type="text" class="form-control form-control-sm js-reason" /></div>
-            <div class="col-12 mt-2"><div class="d-flex flex-wrap gap-1 align-items-center js-co-box">${CORE_CO_UNITS.map(u => `<span class="badge rounded-pill px-2 py-1 co-chip ${curCoSet.has(u)?'active':''} ${c.main_unit===u?'d-none':''}" data-unit="${u}">${u}</span>`).join('')}<span class="badge rounded-pill px-2 py-1 office-toggle-btn js-office-toggle ${hasOfficeActive?'has-selected':''}">地所 ▾</span></div><div class="d-flex flex-wrap gap-1 mt-2 p-2 rounded bg-light border d-none js-office-box">${OFFICE_CO_UNITS.map(u => `<span class="badge rounded-pill px-2 py-1 co-chip ${curCoSet.has(u)?'active':''}" data-unit="${u}">${u}</span>`).join('')}</div></div>
+            <div class="col-12 mt-2"><div class="d-flex flex-wrap gap-1 align-items-center js-co-box">${CORE_CO_UNITS.map(u => `<span class="badge rounded-pill px-2 py-1 co-chip ${curCoSet.has(u)?'active':''} ${c.main_unit===u?'d-none':''}" data-unit="${u}">${u}</span>`).join('')}<span class="badge rounded-pill px-2 py-1 office-toggle-btn js-office-toggle ${hasOfficeActive?'has-selected':''}">地所 ▾</span></div><div class="d-flex flex-wrap gap-1 mt-2 p-2 rounded bg-light border d-none js-office-box">${OFFICE_CO_UNITS.map(u => `<span class="badge rounded-pill px-2 py-1 co-chip ${curCoSet.has(u)?'active':''} ${c.main_unit===u?'d-none':''}" data-unit="${u}">${u}</span>`).join('')}</div></div>
             <div class="col-12 d-flex flex-wrap justify-content-end gap-2 mt-3 mobile-action-grid">
               <div class="btn-group"><button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">狀態／移除</button><ul class="dropdown-menu dropdown-menu-end small">
                 <li><button class="dropdown-item js-btn-open-merge" data-id="${cid}">🔗 併入其他案件</button></li>
@@ -946,7 +968,11 @@
                 <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="delete_direct">🧹 直接刪除</button></li>
                 <li><button class="dropdown-item text-danger js-btn-action" data-id="${cid}" data-decision="delete_fp">🗑️ 誤抓排除</button></li>
               </ul></div>
-              ${isLocked ? '' : (isSpokespersonTab ? `<button class="btn btn-primary btn-sm js-btn-action" data-id="${cid}" data-decision="spokesperson_return">↩️ ${currentRoleMode === 'approver' ? '發言人裁示續辦' : '轉錄發言人裁示續辦'}</button>` : `<button class="btn btn-outline-warning text-dark btn-sm js-btn-escalate" data-id="${cid}" data-title="${escapeHtml(c.title)}">⚖️ 請發言人裁示</button><button class="btn btn-success btn-sm js-btn-action" data-id="${cid}" data-decision="approve">✅ 核可入庫</button>`)}
+              ${isLocked ? '' : (isSpokespersonTab
+                ? `<button class="btn btn-primary btn-sm js-btn-action" data-id="${cid}" data-decision="spokesperson_return">↩️ ${currentRoleMode === 'approver' ? '發言人裁示續辦' : '轉錄發言人裁示續辦'}</button>`
+                : (hasAnyUnitReply && c.review_status === '已初審核可'
+                  ? `<button class="btn btn-outline-danger btn-sm js-btn-action" data-id="${cid}" data-decision="return_for_revision">↩️ 退回補件</button><button class="btn btn-outline-primary btn-sm js-btn-action" data-id="${cid}" data-decision="override_approve">✏️ 直接覆蓋核定（不退科）</button><button class="btn btn-success btn-sm js-btn-action" data-id="${cid}" data-decision="resolve">✅ 核定結案</button>`
+                  : `<button class="btn btn-outline-warning text-dark btn-sm js-btn-escalate" data-id="${cid}" data-title="${escapeHtml(c.title)}">⚖️ 請發言人裁示</button><button class="btn btn-success btn-sm js-btn-action" data-id="${cid}" data-decision="approve">✅ 核可入庫</button>`))}
             </div>
           </div>
         </div>`;
@@ -959,6 +985,8 @@
       const warnTag = (c.light === '綠燈' && (c.whitelist_hit || (Number(c.media_count) || 1) >= 2)) ? `<span class="badge rounded-pill text-bg-warning">⚠️ 留意</span>` : '';
       const obsTag = flags.includes('[觀察中升溫]') ? `<span class="badge rounded-pill text-bg-danger">🔥 觀察中升溫</span>` : '';
       const intakeTag = flags.includes('[科內交辦/待幕僚核]') ? `<span class="badge rounded-pill text-bg-info text-dark">單位補建</span>` : '';
+      const pendingCloseTag = (flags.includes('[已陳核待結案]') && c.review_status !== '已解決') ? `<span class="badge rounded-pill text-bg-primary">📌 已陳核待結案</span>` : '';
+      const returnedTag = flags.includes('[幕僚退回:') ? `<span class="badge rounded-pill text-bg-danger">↩️ 已退回補件</span>` : '';
       const checkedAttr = selectedBatchIds.has(c.case_id) ? 'checked' : '';
       const chkHtml = withBatchCheckbox ? `<label class="batch-chk-wrap flex-shrink-0 js-batch-chk-wrap"><input type="checkbox" class="form-check-input js-batch-chk" value="${cid}" ${checkedAttr} /></label>` : '';
 
@@ -970,7 +998,7 @@
               <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
                 <div class="d-flex align-items-center gap-1 flex-wrap">
                   <span class="badge rounded-pill px-2 py-1 ${getLightClass(c.light)}">${escapeHtml(c.light)}</span>
-                  ${obsTag}${intakeTag}${warnTag}${renderHeatBadge(c)}${matrix.summary}
+                  ${obsTag}${intakeTag}${pendingCloseTag}${returnedTag}${warnTag}${renderHeatBadge(c)}${matrix.summary}
                 </div>
                 <span class="small text-muted flex-shrink-0 d-md-none">${escapeHtml(formatShortTime(c.collected_at))} <span class="compact-chevron">▾</span></span>
                 <span class="small text-muted flex-shrink-0 d-none d-md-inline">${formatDatePair(c.published_at, c.collected_at)} <span class="compact-chevron">▾</span></span>
@@ -1173,7 +1201,7 @@
       const rank = { '⚠️ 歪樓/反噬告警': 3, '追蹤中': 2, '已降溫結案': 1 };
       const sorted = allPressReleases.slice().sort((a, b) => (rank[b.status] || 0) - (rank[a.status] || 0));
 
-      document.getElementById('cardList').innerHTML = sorted.map(p => {
+      const buildPrCard = (p) => {
         const isAlert = p.status === '⚠️ 歪樓/反噬告警';
         const isClosed = p.status === '已降溫結案';
         const typeBadge = p.pr_type === '澄清新聞稿'
@@ -1211,7 +1239,24 @@
                 : `<button class="btn btn-outline-secondary btn-sm js-pr-status" data-id="${escapeHtml(p.pr_id)}" data-status="已降溫結案">📦 標記降溫結案</button>`}
             </div>
           </div>`;
-      }).join('');
+      };
+      const activePrs = sorted.filter(p => p.status !== '已降溫結案');
+      const closedPrs = sorted.filter(p => p.status === '已降溫結案');
+      let prHtml = activePrs.length
+        ? activePrs.map(buildPrCard).join('')
+        : '<div class="text-center py-4 text-muted small">目前沒有追蹤中或告警中的新聞稿。</div>';
+      if (closedPrs.length) {
+        prHtml += `
+          <div class="review-card mt-3" style="background:#FAF7F0;">
+            <button class="btn btn-link p-0 text-decoration-none text-dark fw-bold small w-100 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#closedPressCollapse">
+              📦 已降溫結案（共 ${closedPrs.length} 篇，點擊展開檢視／重新追蹤） ▾
+            </button>
+            <div class="collapse mt-3" id="closedPressCollapse">
+              ${closedPrs.map(buildPrCard).join('')}
+            </div>
+          </div>`;
+      }
+      document.getElementById('cardList').innerHTML = prHtml;
 
       document.querySelectorAll('.js-pr-status').forEach(btn => btn.addEventListener('click', async () => {
         const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {

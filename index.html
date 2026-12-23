@@ -344,7 +344,8 @@
       const srcSel = document.getElementById('filterSource');
       (cfg.SOURCE_TYPES || []).forEach(s => srcSel.insertAdjacentHTML('beforeend', `<option value="${s}">${s}</option>`));
       const unitSel = document.getElementById('filterUnit');
-      [...(cfg.MAIN_UNITS || []), ...(cfg.LAND_OFFICES || [])].forEach(u => { const label = formatUnitLabel(u); unitSel.insertAdjacentHTML('beforeend', `<option value="${label}">${label}</option>`); });
+      const seenUnits = new Set();
+      [...(cfg.MAIN_UNITS || []), ...(cfg.LAND_OFFICES || [])].forEach(u => { const label = formatUnitLabel(u); if (!seenUnits.has(label)) { seenUnits.add(label); unitSel.insertAdjacentHTML('beforeend', `<option value="${label}">${label}</option>`); } });
     }
 
     function updateRoleNotice() {
