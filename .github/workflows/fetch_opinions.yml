@@ -18,6 +18,11 @@ on:
         required: false
         default: ""
         type: string
+      job_id:
+        description: "急爬任務編號（由系統自動帶入，用於回報紀錄與 LINE 通知）"
+        required: false
+        default: ""
+        type: string
 
 jobs:
   crawl:
@@ -48,4 +53,5 @@ jobs:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           PTT_OBSERVE_ONLY: "true" # 首週觀察期維持 true，確認精準後改為 false
           EXTRA_KEYWORDS: ${{ inputs.extra_keywords || '' }}
+          JOB_ID: ${{ inputs.job_id || '' }}
         run: python scripts/fetch_opinions.py

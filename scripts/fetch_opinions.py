@@ -25,6 +25,7 @@ GAS_API_URL = os.environ.get("GAS_API_URL", "").strip()
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 PTT_OBSERVE_ONLY = os.environ.get("PTT_OBSERVE_ONLY", "true").lower() == "true"
 EXTRA_KEYWORDS = os.environ.get("EXTRA_KEYWORDS", "").strip()
+JOB_ID = os.environ.get("JOB_ID", "").strip()
 
 SITEMAP_NS = {
     "sm": "http://www.sitemaps.org/schemas/sitemap/0.9",
@@ -349,6 +350,39 @@ def pass_local_hard_filter(item: Dict, include_kws: List[str], exclude_kws: List
     return True
 
 
+
+def report_urgent_crawl_result(
+    status: str,
+    raw_count: int = 0,
+    inserted_count: int = 0,
+    filtered_count: int = 0,
+    summary: str = "",
+    error_msg: str = "",
+) -> None:
+    if not JOB_ID or not GAS_API_URL or not BOT_TOKEN:
+        return
+    try:
+        resp = requests.post(
+            GAS_API_URL,
+            json={
+                "action": "report_urgent_crawl_result",
+                "bot_token": BOT_TOKEN,
+                "job_id": JOB_ID,
+                "crawler_type": "news",
+                "status": status,
+                "raw_count": raw_count,
+                "inserted_count": inserted_count,
+                "filtered_count": filtered_count,
+                "summary": summary,
+                "error_msg": error_msg,
+            },
+            timeout=60,
+        )
+        print(f"[REPORT] 回報急爬結果 ({JOB_ID})：HTTP {resp.status_code} {resp.text[:200]}", flush=True)
+    except Exception as exc:
+        print(f"[WARN] 回報急爬結果失敗：{exc}", flush=True)
+
+
 def post_ingest_batch(items: List[Dict], batch_size: int = 5) -> Tuple[int, int, int]:
     total_inserted = 0
     total_filtered = 0
@@ -414,47 +448,56 @@ def main() -> None:
     # 1.5 幕僚端「臨時關鍵字急爬」模式（有傳入 EXTRA_KEYWORDS 時，僅火速針對指定詞跑 Google News 急抓）
     if EXTRA_KEYWORDS:
         temp_kws = [k.strip() for k in re.split(r"[,，、\n]+", EXTRA_KEYWORDS) if k.strip()][:5]
-        print(f"⚡ 啟動【臨時關鍵字急爬模式】：{temp_kws}", flush=True)
+        print(f"⚡ 啟動【臨時關鍵字急爬模式】：{temp_kws} (job_id={JOB_ID or 'manual'})", flush=True)
         urgent_to_send: List[Dict] = []
+        total_raw_fetched = 0
         MAX_ITEMS_PER_TEMP_KW = 15
-        for kw in temp_kws:
-            q_str = kw if ("台北" in kw or "臺北" in kw or "北市" in kw) else f"{kw} (台北 OR 北市)"
-            g_url = build_gnews_rss_url(q_str)
-            fetched = parse_rss_feed(g_url, f"臨時急爬:{kw}", headers, timeout)
-            print(f"[TEMP_CRAWL] 關鍵字「{kw}」原始抓取 {len(fetched)} 則（單詞上限 {MAX_ITEMS_PER_TEMP_KW} 則）", flush=True)
-            kept_for_kw = 0
-            for item in fetched:
-                if kept_for_kw >= MAX_ITEMS_PER_TEMP_KW:
-                    break
-                u_key = url_hash(item["url"])
-                if u_key in seen_urls:
-                    continue
-                pub_dt = item.get("published_dt")
-                if pub_dt and pub_dt < cutoff_dt:
-                    continue
-                text = f"{item.get('title', '')}\n{item.get('content', '')}"
-                if OTHER_COUNTY_RE.search(text) and not TAIPEI_GEO_RE.search(text):
-                    continue
-                seen_urls[u_key] = now_ts
-                kept_for_kw += 1
-                urgent_to_send.append({
-                    "source_type": "網路新聞",
-                    "source_detail": f"臨時急爬({kw})",
-                    "title": item["title"],
-                    "content": item["content"],
-                    "url": item["url"],
-                    "author": item["source_detail"],
-                    "published_at": fmt_taipei(pub_dt) if pub_dt else "",
-                    "flags": f"[臨時急爬:{kw}]" + (" [無原始發文日]" if pub_dt is None else ""),
-                    "skip_keyword_gate": True,
-                })
-        print(f"=== 臨時急爬篩選完成：準備送出 {len(urgent_to_send)} 則至 GAS ===", flush=True)
-        if urgent_to_send:
-            ins, flt, failed = post_ingest_batch(urgent_to_send, batch_size=batch_size)
-            print(f"=== 臨時急爬入庫完成：入庫 {ins} 則／AI 濾除 {flt} 則／異常批次 {failed} ===", flush=True)
-        save_state(state)
-        print("=== crawler_state.json 已儲存完成（臨時急爬結束） ===", flush=True)
-        return
+        try:
+            for kw in temp_kws:
+                q_str = kw if ("台北" in kw or "臺北" in kw or "北市" in kw) else f"{kw} (台北 OR 北市)"
+                g_url = build_gnews_rss_url(q_str)
+                fetched = parse_rss_feed(g_url, f"臨時急爬:{kw}", headers, timeout)
+                total_raw_fetched += len(fetched)
+                print(f"[TEMP_CRAWL] 關鍵字「{kw}」原始抓取 {len(fetched)} 則（單詞上限 {MAX_ITEMS_PER_TEMP_KW} 則）", flush=True)
+                kept_for_kw = 0
+                for item in fetched:
+                    if kept_for_kw >= MAX_ITEMS_PER_TEMP_KW:
+                        break
+                    u_key = url_hash(item["url"])
+                    if u_key in seen_urls:
+                        continue
+                    pub_dt = item.get("published_dt")
+                    if pub_dt and pub_dt < cutoff_dt:
+                        continue
+                    text = f"{item.get('title', '')}\n{item.get('content', '')}"
+                    if OTHER_COUNTY_RE.search(text) and not TAIPEI_GEO_RE.search(text):
+                        continue
+                    seen_urls[u_key] = now_ts
+                    kept_for_kw += 1
+                    urgent_to_send.append({
+                        "source_type": "網路新聞",
+                        "source_detail": f"臨時急爬({kw})",
+                        "title": item["title"],
+                        "content": item["content"],
+                        "url": item["url"],
+                        "author": item["source_detail"],
+                        "published_at": fmt_taipei(pub_dt) if pub_dt else "",
+                        "flags": f"[臨時急爬:{kw}]" + (" [無原始發文日]" if pub_dt is None else ""),
+                        "skip_keyword_gate": True,
+                    })
+            print(f"=== 臨時急爬篩選完成：準備送出 {len(urgent_to_send)} 則至 GAS ===", flush=True)
+            ins, flt, failed = (0, 0, 0)
+            if urgent_to_send:
+                ins, flt, failed = post_ingest_batch(urgent_to_send, batch_size=batch_size)
+                print(f"=== 臨時急爬入庫完成：入庫 {ins} 則／AI 濾除 {flt} 則／異常批次 {failed} ===", flush=True)
+            save_state(state)
+            summary_str = f"原始 {total_raw_fetched} 筆 -> 入庫 {ins} 筆（濾除 {flt} 筆）"
+            report_urgent_crawl_result("OK", total_raw_fetched, ins, flt, summary_str)
+            print("=== crawler_state.json 已儲存完成（臨時急爬結束） ===", flush=True)
+            return
+        except Exception as exc:
+            report_urgent_crawl_result("ERROR", total_raw_fetched, 0, 0, "", str(exc))
+            raise
 
     # 2. Google News 主題分包查詢
     for gq in cfg_yaml.get("gnews_topic_queries", []):

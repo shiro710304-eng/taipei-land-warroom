@@ -18,11 +18,12 @@ GAS_API_URL = os.environ.get("GAS_API_URL", "").strip()
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 
 EXTRA_KEYWORDS = os.environ.get("EXTRA_KEYWORDS", "").strip()
-MAX_POSTS_PER_KW = max(10, int(os.environ.get("MAX_POSTS_PER_KW", "10")))
+MAX_POSTS_PER_KW = max(10, int(os.environ.get("MAX_POSTS_PER_KW", "20")))
 MAX_AGE_HOURS = int(os.environ.get("MAX_AGE_HOURS", "24"))
-SEARCH_FILTER = os.environ.get("SEARCH_FILTER", "top").strip() or "top"
+SEARCH_FILTER = os.environ.get("SEARCH_FILTER", "recent").strip() or "recent"
 ENABLE_REPLY_DEEPDIVE = os.environ.get("ENABLE_REPLY_DEEPDIVE", "true").lower() == "true"
 DRY_RUN = os.environ.get("DRY_RUN", "false").lower() == "true"
+JOB_ID = os.environ.get("JOB_ID", "").strip()
 
 SEARCH_ACTOR_ID = "futurizerush~meta-threads-scraper"
 REPLIES_ACTOR_ID = "futurizerush~threads-replies-scraper-zh-tw"
@@ -173,6 +174,41 @@ def strict_keyword_match(text: str, kw: str) -> bool:
     return all(term in t_low for term in terms)
 
 
+
+def report_urgent_crawl_result(
+    status: str,
+    raw_count: int = 0,
+    inserted_count: int = 0,
+    deepdive_count: int = 0,
+    media_inquiry_count: int = 0,
+    summary: str = "",
+    error_msg: str = "",
+) -> None:
+    if DRY_RUN or not JOB_ID or not GAS_API_URL or not BOT_TOKEN:
+        return
+    try:
+        resp = requests.post(
+            GAS_API_URL,
+            json={
+                "action": "report_urgent_crawl_result",
+                "bot_token": BOT_TOKEN,
+                "job_id": JOB_ID,
+                "crawler_type": "threads",
+                "status": status,
+                "raw_count": raw_count,
+                "inserted_count": inserted_count,
+                "deepdive_count": deepdive_count,
+                "media_inquiry_count": media_inquiry_count,
+                "summary": summary,
+                "error_msg": error_msg,
+            },
+            timeout=90,
+        )
+        print(f"[REPORT] 回報脆急爬結果 ({JOB_ID})：HTTP {resp.status_code} {resp.text[:200]}", flush=True)
+    except Exception as exc:
+        print(f"[WARN] 回報脆急爬結果失敗：{exc}", flush=True)
+
+
 def push_to_gas_staging(rows: List[Dict], status_code: str, summary: str) -> None:
     if DRY_RUN:
         print(f"[DRY_RUN] 略過寫入 GAS，預計寫入 {len(rows)} 筆｜{summary}", flush=True)
@@ -261,6 +297,7 @@ def main() -> None:
     except Exception as exc:
         print(f"[ERROR] Apify 主搜尋失敗：{exc}", flush=True)
         push_to_gas_staging([], "ERROR", f"{mode_label} Apify 執行失敗：{exc}")
+        report_urgent_crawl_result("ERROR", 0, 0, 0, 0, "", str(exc))
         raise
 
     print(f"[APIFY] 原始抓回 {len(raw_posts)} 筆貼文，開始本機嚴格濾噪...", flush=True)
@@ -355,9 +392,18 @@ def main() -> None:
         })
         seen_urls[u] = now_ts
 
+    media_inq_cnt = sum(1 for r in staging_rows if r.get("media_inquiry") == "YES")
     summary = f"{mode_label} 原始 {len(raw_posts)} 筆 -> 濾後 {len(staging_rows)} 筆（深挖留言 {len(deepdive_urls)} 篇）"
     print(f"=== {summary} ===", flush=True)
     push_to_gas_staging(staging_rows, "OK", summary)
+    report_urgent_crawl_result(
+        "OK",
+        raw_count=len(raw_posts),
+        inserted_count=len(staging_rows),
+        deepdive_count=len(deepdive_urls),
+        media_inquiry_count=media_inq_cnt,
+        summary=summary,
+    )
     if not DRY_RUN:
         save_state(state)
 

@@ -4,17 +4,21 @@ on:
   workflow_dispatch:
     inputs:
       extra_keywords:
-        description: "臨時指定關鍵字（逗號分隔，留空則跑預設 14 組高敏詞）"
+        description: "臨時指定關鍵字（逗號分隔，留空則跑預設 15 組高敏詞）"
         required: false
         default: ""
       max_posts_per_kw:
-        description: "單一關鍵字最多抓幾則（建議 10）"
+        description: "單一關鍵字最多抓幾則（急爬預設 20）"
         required: false
-        default: "10"
+        default: "20"
       max_age_hours:
         description: "時間窗（小時，預設 24）"
         required: false
         default: "24"
+      search_filter:
+        description: "排序模式（recent=最新搶時效 / top=熱門相關）"
+        required: false
+        default: "recent"
       enable_reply_deepdive:
         description: "是否啟用第二段條件深挖留言（抓記者＋補地所）"
         required: false
@@ -25,6 +29,10 @@ on:
         required: false
         type: boolean
         default: false
+      job_id:
+        description: "急爬任務編號（由系統自動帶入，用於回報紀錄與 LINE 通知）"
+        required: false
+        default: ""
 
 jobs:
   crawl-threads:
@@ -56,8 +64,10 @@ jobs:
           GAS_API_URL: ${{ secrets.GAS_API_URL }}
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           EXTRA_KEYWORDS: ${{ inputs.extra_keywords }}
-          MAX_POSTS_PER_KW: ${{ inputs.max_posts_per_kw || '10' }}
+          MAX_POSTS_PER_KW: ${{ inputs.max_posts_per_kw || '20' }}
           MAX_AGE_HOURS: ${{ inputs.max_age_hours || '24' }}
+          SEARCH_FILTER: ${{ inputs.search_filter || 'recent' }}
           ENABLE_REPLY_DEEPDIVE: ${{ inputs.enable_reply_deepdive }}
           DRY_RUN: ${{ inputs.dry_run }}
+          JOB_ID: ${{ inputs.job_id || '' }}
         run: python scripts/fetch_threads_apify.py
