@@ -1,7 +1,7 @@
-# TECH_MAP.yaml — 臺北市政府地政局「智慧輿情戰情室 V1.0」技術索引（v4.9 實碼對齊版）
+# TECH_MAP.yaml — 臺北市政府地政局「智慧輿情戰情室 V1.0」技術索引（v4.12 實碼對齊版）
 meta:
   project: "taipei-land-warroom"
-  version: "V1.0 (Stage D-3 / Land-Office Lead, Review Loop & 2A Playwright v4.10)"
+  version: "V1.0 (Stage D-3 / 2A Auto-Schedule, 2B MUSE Temp-Crawl, Flat-Merge & Global Search v4.12)"
   updated_at: "2026-12-23"
   ssot_companion: "PROJECT_BRAIN.md"
   deployment:
@@ -32,6 +32,8 @@ frontend_files:
       - "手動併案與拆案（v4.9）：卡片『狀態／移除』選單支援『🔗 併入其他案件』（近 3 天下拉＋手動輸入案號）；『累計報導媒體清單』彈窗第 2 筆起子案支援一鍵『解除併案』拆回待幕僚初審"
       - "發言人（approver）進場有待裁示案件時自動切至『待發言人裁示』分頁"
       - "v4.10：主辦選單含 6 地所 <optgroup>、新聞稿『已降溫結案』預設摺疊、已回報案件顯示『已陳核待結案』提示與動態三鍵（退回補件／直接覆蓋核定／核定結案）"
+      - "v4.11：立即收案與手機更多選單新增『🔍 臨時關鍵字急爬（新聞＋脆）』彈窗（trigger_temp_keyword_crawl）"
+      - "v4.12：頂部新增跨狀態全域搜尋列（多詞 AND、單位/時間/紅燈/已澄清/交辦/升溫）；已解決分頁改為三層結構（正式結案展開、已併案依主案分組摺疊＋直接解除併案鈕、免派案摺疊）"
     vendor_local: "vendor/bootstrap/ (bootstrap.min.css, bootstrap.bundle.min.js)"
 
   review.html:
@@ -107,20 +109,22 @@ gas_backend_files:
     p1_aligned: true # 已補齊 23-24 欄、納入觀察中比對池、移除重複 decodeHtmlEntities_、串接 sanitizeGNewsItem_、groupBatchCandidates_ 與自動併案
 
   04b_CaseMerge.gs:
-    role: "案件自動併案（48 小時窗＋AI 語意複判）、手動併案、前端解除併案（拆案）與母案媒體數重算（v4.9 新增）"
+    role: "案件自動併案（48 小時窗＋AI 語意複判）、扁平化併案與收養、前端解除併案、母案媒體數重算與連鎖併案修復（v4.9 / v4.12）"
     exported_functions:
       - "runAutoMergeForNewItems_(ss, newlyInsertedItems) # 掃描近 48 小時候選案，命中同事件自動併入母案並標 [自動併案]"
-      - "mergeCaseIntoMother_(subCaseId, motherCaseId, opts) # 寫入 [併同:母案案號] 並呼叫重算（防呆：目標為子案時自動併入最上層母案）"
+      - "resolveRootMotherId_(data, startId) # 向上遞迴追溯最上層母案（防多層套娃／循環參照）"
+      - "mergeCaseIntoMother_(subCaseId, motherCaseId, opts) # 扁平化併入最上層母案並收養原有子案，重算母案媒體數"
       - "unmergeCaseFromMother_(subCaseId, restoreStatus) # 移除併案標籤、恢復待幕僚初審並重算母案媒體數"
       - "recalcMotherMediaStats_(sheet, motherId) # 精準重算 media_count、media_sources 與 [🔥擴散升溫]/[觀察中升溫]"
+      - "repairCascadingMerges() # 一鍵修復既有連鎖套娃併案並重算受影響主案媒體數"
       - "handleMergeCaseApi_(payload) / handleUnmergeCaseApi_(payload) # 供 05 路由呼叫（限 STAFF_KEY/APPROVER_KEY）"
 
   04c_CrawlerTriggers.gs:
-    role: "外部爬蟲遠端觸發器集中管理（v4.9 新增，繞過 GitHub Actions 免費 cron 延遲／丟包）"
+    role: "外部爬蟲遠端觸發器集中管理（v4.9 / PR-2，繞過 GitHub Actions 免費 cron 延遲／丟包）"
     exported_functions:
-      - "dispatchGitHubWorkflow_(workflowFileName, refBranch) # 使用 GITHUB_PAT 呼叫 GitHub workflow_dispatch API"
+      - "dispatchGitHubWorkflow_(workflowFileName, refBranch, inputs) # 使用 GITHUB_PAT 呼叫 GitHub workflow_dispatch API（支援 inputs 參數）"
       - "triggerGitHubNewsCrawler(e) # 掛 GAS 每小時觸發器（平日 02、08–20；假日 02、08、11、14、17、20）觸發 fetch_opinions.yml"
-      - "triggerCouncilorMonitorCrawler(e) # 預留 2A 議員盯哨（及未來 2B 海巡）觸發入口"
+      - "triggerCouncilorMonitorCrawler(e) # 2A 議員盯哨 A/B 組錯開自動輪巡（平日 A:09/14、B:10/15；假日 A:10、B:15；dry_run=false、72h）"
 
   04d_StagingBridge.gs:
     role: "2A 議員盯哨隔離中繼表橋接（PR-2 新增）"
@@ -145,6 +149,7 @@ gas_backend_files:
         - "mergeCase (staff_key, sub_case_id, mother_case_id -> handleMergeCaseApi_)"
         - "unmergeCase (staff_key, sub_case_id, restore_status -> handleUnmergeCaseApi_)"
         - "run_ingest_now (staff_key, target: all|word|txt|muse|press)"
+        - "trigger_temp_keyword_crawl (staff_key, keywords, run_news_crawl, sync_muse_temp, ttl_hours -> 觸發新聞急爬並寫入 Temp_Keywords)"
         - "submitOfficeReview (office_key, case_id, review_action, ...)"
         - "createAssignmentCase (staff_key or office_key)"
         - "createPressRelease / updatePressReleaseStatus / parseAssignmentImage"
@@ -152,7 +157,7 @@ gas_backend_files:
       - "recordAuthFailure_(actionName): sleep 1500ms + CacheService AUTH_FAIL_COUNT_10M (TTL 600s, >=15 寫入 System_Meta LAST_AUTH_ALERT)"
       - "LockService.getScriptLock().tryLock(10000)"
     triggers:
-      - "installStage1ATriggers(): 每 10 分鐘執行 ingestDailyWordDocs / ingestTvBackupTxt / pullMuseStagingAndCheckHeartbeat；每 30 分鐘執行 ingestOfficialPressReleases；每小時執行 triggerGitHubNewsCrawler；上班日 09:00 / 13:45 / 17:30 推播 LINE 戰報"
+      - "installStage1ATriggers(): 共 9 支觸發器（每 10 分鐘收案/拉取、每 30 分鐘官網新聞稿、每小時 triggerGitHubNewsCrawler 與 triggerCouncilorMonitorCrawler、上班日 09:00 / 13:45 / 17:30 LINE 戰報）"
     p1_aligned: true # 已套用選項 B 核定軌跡、移除重複 generateCaseId_、對齊 Trash 10 欄寫入
 
 python_crawler:
@@ -195,6 +200,8 @@ backlog_roadmap:
   - "P4.8: [已完成 v4.8] 每日輿情 Word 跨表/跨段解析修正、正規化標題指紋＋Trash 去重黑名單、PWA 方案 A 短名稱（地政輿情/輿情初審/輿情回覆）、免派案（趨勢參考）文案升級"
   - "P4.9: [已完成 v4.9] 自動併案（48h＋AI 複判）、staff.html 手動併案／解除併案、GAS 輕量拆檔（04b_CaseMerge.gs / 04c_CrawlerTriggers.gs）、GAS 每小時遠端觸發 GitHub 新聞爬蟲、MUSE 隔離中繼表端到端測試完成"
   - "P4.10: [已完成 v4.10] 6 地所改主辦與 12 區正確轄區對齊、AI 偽地政雜訊黑名單與免派案統一、review.html 建議加掛協辦、staff.html 已陳核待結案引導＋雙鈕（退回補件／直接覆蓋核定）＋新聞稿已降溫結案預設摺疊"
-  - "P5_2A: [進行中] PR-2 2A 議員盯哨 Playwright 爬蟲已完成 61 位灰度體檢（Threads 100% 可讀），待切 dry_run=false 寫表並接通 A/B 組排程"
+  - "P4.11: [已完成 v4.11] 幕僚端臨時關鍵字急爬（新聞 Google News 速抓＋MUSE 動態詞表 Temp_Keywords 24h）與 2B MUSE 脆海巡正式指令定案（14 詞＋逾時保護＋記者索授權特徵＋threads.com 正規化）"
+  - "P4.12: [已完成 v4.12] 併案扁平化與收養機制（resolveRootMotherId_ / repairCascadingMerges）、staff.html 頂部全域跨分頁搜尋列與『已解決』三層結構（正式結案展開／已併案按母案分組摺疊＋解除併案鈕／免派案摺疊）"
+  - "P5_2A: [已完成] PR-2 2A 議員盯哨正式寫入驗收過關，已接通 GAS A/B 組錯開自動輪巡（9 支觸發器全數就緒）"
   - "P5_Refactor: [排程重構] 待併案與 2A 穩定運作 2–3 天後，將 04_IngestPipeline.gs 徹底拆分為 Core / DailyWord / LineAndTv / PressReleases"
   - "P5_PTT: PTT home-sale Atom Feed／備援收網（待實跑觀察後啟動）"
