@@ -506,12 +506,12 @@
     </div>
   </div>
 
-  <!-- 臨時關鍵字急爬 Modal（新聞急爬＋MUSE 動態詞表 Temp_Keywords） -->
+  <!-- 臨時關鍵字急爬 Modal（新聞急爬＋Apify 脆急爬＋MUSE 動態詞表 Temp_Keywords） -->
   <div class="modal fade" id="tempCrawlModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content" style="border-radius:16px;">
         <div class="modal-header border-bottom-0 pb-1">
-          <h6 class="modal-title fw-bold">🔍 臨時關鍵字急爬（新聞＋MUSE 脆海巡）</h6>
+          <h6 class="modal-title fw-bold">🔍 臨時關鍵字急爬（新聞＋Apify 脆急爬）</h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body pt-2 small">
@@ -523,11 +523,15 @@
             <input class="form-check-input" type="checkbox" id="tempCrawlRunNews" checked />
             <label class="form-check-label" for="tempCrawlRunNews">📰 立即觸發新聞爬蟲急抓（約 1～2 分鐘進待審）</label>
           </div>
+          <div class="form-check mb-1">
+            <input class="form-check-input" type="checkbox" id="tempCrawlRunThreads" checked />
+            <label class="form-check-label" for="tempCrawlRunThreads">🧵 立即觸發 Apify 脆急爬（含留言深挖抓記者，約 1 分鐘進中繼表）</label>
+          </div>
           <div class="form-check mb-2">
             <input class="form-check-input" type="checkbox" id="tempCrawlSyncMuse" checked />
             <label class="form-check-label" for="tempCrawlSyncMuse">📡 同步寫入 MUSE 動態詞表 <code>Temp_Keywords</code>（有效 24 小時）</label>
           </div>
-          <div class="text-muted" style="font-size:12px;">新聞急爬僅針對指定詞執行 Google News 速抓；MUSE 動態詞表將於 24 小時後自動失效，不影響常態詞庫。</div>
+          <div class="text-muted" style="font-size:12px;">新聞與 Apify 脆急爬僅針對指定詞速抓（脆單詞上限 10 則以節省額度）；MUSE 動態詞表將於 24 小時後自動失效。</div>
         </div>
         <div class="modal-footer border-top-0">
           <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">取消</button>
@@ -1742,9 +1746,10 @@
     async function submitTempKeywordCrawl() {
       const kws = document.getElementById('tempCrawlKeywords').value.trim();
       const runNews = document.getElementById('tempCrawlRunNews').checked;
+      const runThreads = document.getElementById('tempCrawlRunThreads').checked;
       const syncMuse = document.getElementById('tempCrawlSyncMuse').checked;
       if (!kws) { showToast('請輸入至少 1 組關鍵字', 'warning'); return; }
-      if (!runNews && !syncMuse) { showToast('請至少勾選一項執行項目', 'warning'); return; }
+      if (!runNews && !runThreads && !syncMuse) { showToast('請至少勾選一項執行項目', 'warning'); return; }
       const btn = document.getElementById('tempCrawlSubmitBtn');
       const orig = btn.textContent;
       btn.disabled = true; btn.textContent = '觸發中...';
@@ -1756,6 +1761,7 @@
             staff_key: getAuthKey(),
             keywords: kws,
             run_news_crawl: runNews,
+            run_threads_apify: runThreads,
             sync_muse_temp: syncMuse,
             ttl_hours: 24
           })
