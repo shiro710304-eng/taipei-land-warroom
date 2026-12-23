@@ -64,6 +64,9 @@
 
     /* 批次快選列與底部浮動 TaipeiON 動作列 */
     .batch-bar { background:#FFFFFF; border:1px solid var(--border-soft); border-radius:14px; padding:0.55rem 0.85rem; }
+    .global-search-bar { background:#FFFFFF; border:1px solid var(--border-soft); border-radius:14px; padding:0.65rem 0.85rem; box-shadow:0 2px 6px rgba(0,0,0,0.02); }
+    .gsearch-chip { cursor:pointer; user-select:none; font-size:0.8rem; border:1px solid var(--border-soft); background:#FAF7F0; color:#5A544C; border-radius:999px; padding:0.2rem 0.6rem; }
+    .gsearch-chip.active { background:#E3EEF6; color:#1F4158; border-color:#B2CDE0; font-weight:700; }
     .floating-batch-bar { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(0.9rem + env(safe-area-inset-bottom, 0px)); z-index:1040; width:calc(100% - 1.5rem); max-width:680px; background:rgba(255,253,249,0.97); backdrop-filter:blur(8px); border:1px solid #C6DAE8; border-radius:16px; padding:0.65rem 0.9rem; box-shadow:0 8px 24px rgba(31,65,88,0.14); }
 
     /* === v4.6 暖系柔和莫蘭迪視覺系統 === */
@@ -165,6 +168,8 @@
             <li><button class="dropdown-item js-ingest-trigger" data-target="txt">💬 LINE 對話 .txt（近 3 天）</button></li>
             <li><button class="dropdown-item js-ingest-trigger" data-target="muse">📡 Meta Muse 中繼表</button></li>
             <li><button class="dropdown-item js-ingest-trigger" data-target="press">📰 官網新聞稿（略過採訪通知）</button></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><button class="dropdown-item fw-semibold text-primary" id="openTempCrawlBtn">🔍 臨時關鍵字急爬（新聞＋脆）</button></li>
           </ul>
         </div>
         <button id="openGuideTopBtn" class="btn btn-outline-info btn-sm">❓ 分工速查</button>
@@ -189,6 +194,7 @@
             <li><button class="dropdown-item js-ingest-trigger" data-target="txt">💬 LINE 對話 .txt</button></li>
             <li><button class="dropdown-item js-ingest-trigger" data-target="muse">📡 Meta Muse 中繼表</button></li>
             <li><button class="dropdown-item js-ingest-trigger" data-target="press">📰 官網新聞稿（略過採訪通知）</button></li>
+            <li><button class="dropdown-item fw-semibold text-primary" id="openTempCrawlBtnMobile">🔍 臨時關鍵字急爬（新聞＋脆）</button></li>
             <li><hr class="dropdown-divider"></li>
             <li><button class="dropdown-item text-danger" id="logoutBtnMobile">登出</button></li>
           </ul>
@@ -198,6 +204,36 @@
   </nav>
 
   <main class="container py-3 py-md-4" style="max-width:1040px;">
+    <!-- 全域跨分頁搜尋列（v4.12） -->
+    <div class="global-search-bar mb-3">
+      <div class="row g-2 align-items-center">
+        <div class="col-12 col-md-5">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-white border-end-0 text-muted">🔍</span>
+            <input type="text" id="globalSearchInput" class="form-control border-start-0" placeholder="跨狀態搜尋：標題、案號、單位、內文、回覆（空白=多詞AND）" />
+            <button type="button" id="globalSearchClearBtn" class="btn btn-outline-secondary d-none" title="清除搜尋">✕</button>
+          </div>
+        </div>
+        <div class="col-6 col-md-2">
+          <select id="globalUnitFilter" class="form-select form-select-sm"><option value="">全部單位</option></select>
+        </div>
+        <div class="col-6 col-md-2">
+          <select id="globalDaysFilter" class="form-select form-select-sm">
+            <option value="">全部時間</option>
+            <option value="7">近 7 天</option>
+            <option value="30">近 30 天</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-3 d-flex flex-wrap gap-1 align-items-center">
+          <span class="gsearch-chip" data-tag="RED">🔴 紅燈</span>
+          <span class="gsearch-chip" data-tag="CLARIFIED">🛡️ 已澄清</span>
+          <span class="gsearch-chip" data-tag="ASSIGNED">📌 交辦</span>
+          <span class="gsearch-chip" data-tag="HOT">🔥 升溫</span>
+        </div>
+      </div>
+      <div id="globalSearchStatus" class="small text-primary mt-2 d-none"></div>
+    </div>
+
     <div class="tabs-scroll-wrap mb-3">
       <ul class="nav nav-pills status-tabs-scroll" id="statusTabs">
         <li class="nav-item"><button class="nav-link active btn-sm" data-status="待幕僚初審">⏳ <span class="d-none d-md-inline">待幕僚初審</span><span class="d-md-none">待初審</span><span id="pendingTabBadge" class="tab-cnt-pill d-none">0</span></button></li>
@@ -470,6 +506,37 @@
     </div>
   </div>
 
+  <!-- 臨時關鍵字急爬 Modal（新聞急爬＋MUSE 動態詞表 Temp_Keywords） -->
+  <div class="modal fade" id="tempCrawlModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius:16px;">
+        <div class="modal-header border-bottom-0 pb-1">
+          <h6 class="modal-title fw-bold">🔍 臨時關鍵字急爬（新聞＋MUSE 脆海巡）</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body pt-2 small">
+          <div class="mb-2">
+            <label class="form-label text-muted mb-1">指定關鍵字（逗號分隔，建議 1～3 組，上限 5 組）</label>
+            <input type="text" id="tempCrawlKeywords" class="form-control form-control-sm" placeholder="例如：平均地權基金, 社子島" />
+          </div>
+          <div class="form-check mb-1">
+            <input class="form-check-input" type="checkbox" id="tempCrawlRunNews" checked />
+            <label class="form-check-label" for="tempCrawlRunNews">📰 立即觸發新聞爬蟲急抓（約 1～2 分鐘進待審）</label>
+          </div>
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="tempCrawlSyncMuse" checked />
+            <label class="form-check-label" for="tempCrawlSyncMuse">📡 同步寫入 MUSE 動態詞表 <code>Temp_Keywords</code>（有效 24 小時）</label>
+          </div>
+          <div class="text-muted" style="font-size:12px;">新聞急爬僅針對指定詞執行 Google News 速抓；MUSE 動態詞表將於 24 小時後自動失效，不影響常態詞庫。</div>
+        </div>
+        <div class="modal-footer border-top-0">
+          <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">取消</button>
+          <button type="button" class="btn btn-primary btn-sm" id="tempCrawlSubmitBtn">⚡ 立即執行</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal fade" id="compareModal" tabindex="-1">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
       <div class="modal-content" style="border-radius:16px;">
@@ -520,6 +587,7 @@
     const pressReleaseModal = new bootstrap.Modal(document.getElementById('pressReleaseModal'));
     const batchNotifyModal = new bootstrap.Modal(document.getElementById('batchNotifyModal'));
     const confirmNoiseModal = new bootstrap.Modal(document.getElementById('confirmNoiseModal'));
+    const tempCrawlModal = new bootstrap.Modal(document.getElementById('tempCrawlModal'));
     let pendingNoiseIds = [];
 
     function getAuthKey() { return localStorage.getItem(STAFF_KEY_STORE) || localStorage.getItem(VIEW_KEY_STORE) || ''; }
@@ -986,6 +1054,11 @@
       const obsTag = flags.includes('[觀察中升溫]') ? `<span class="badge rounded-pill text-bg-danger">🔥 觀察中升溫</span>` : '';
       const intakeTag = flags.includes('[科內交辦/待幕僚核]') ? `<span class="badge rounded-pill text-bg-info text-dark">單位補建</span>` : '';
       const pendingCloseTag = (flags.includes('[已陳核待結案]') && c.review_status !== '已解決') ? `<span class="badge rounded-pill text-bg-primary">📌 已陳核待結案</span>` : '';
+<<<<<<< Updated upstream
+=======
+      const resolvedDoneTag = (c.review_status === '已解決' && !isNoAssignUnit(c.main_unit)) ? (flags.includes('[已澄清]') ? `<span class="badge rounded-pill text-bg-success">🛡️ 已澄清結案</span>` : `<span class="badge rounded-pill text-bg-success">✅ 核定結案</span>`) : '';
+      const matrixSummaryHtml = (c.review_status === '已解決') ? '' : matrix.summary;
+>>>>>>> Stashed changes
       const returnedTag = flags.includes('[幕僚退回:') ? `<span class="badge rounded-pill text-bg-danger">↩️ 已退回補件</span>` : '';
       const checkedAttr = selectedBatchIds.has(c.case_id) ? 'checked' : '';
       const chkHtml = withBatchCheckbox ? `<label class="batch-chk-wrap flex-shrink-0 js-batch-chk-wrap"><input type="checkbox" class="form-check-input js-batch-chk" value="${cid}" ${checkedAttr} /></label>` : '';
@@ -998,7 +1071,11 @@
               <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
                 <div class="d-flex align-items-center gap-1 flex-wrap">
                   <span class="badge rounded-pill px-2 py-1 ${getLightClass(c.light)}">${escapeHtml(c.light)}</span>
+<<<<<<< Updated upstream
                   ${obsTag}${intakeTag}${pendingCloseTag}${returnedTag}${warnTag}${renderHeatBadge(c)}${matrix.summary}
+=======
+                  ${resolvedDoneTag}${obsTag}${intakeTag}${pendingCloseTag}${returnedTag}${warnTag}${renderHeatBadge(c)}${matrixSummaryHtml}
+>>>>>>> Stashed changes
                 </div>
                 <span class="small text-muted flex-shrink-0 d-md-none">${escapeHtml(formatShortTime(c.collected_at))} <span class="compact-chevron">▾</span></span>
                 <span class="small text-muted flex-shrink-0 d-none d-md-inline">${formatDatePair(c.published_at, c.collected_at)} <span class="compact-chevron">▾</span></span>
@@ -1014,8 +1091,130 @@
         </div>`;
     }
 
+    let globalTagFilters = new Set();
+
+    function initGlobalUnitFilter() {
+      const sel = document.getElementById('globalUnitFilter');
+      if (!sel || sel.options.length > 1) return;
+      const seen = new Set();
+      const units = [...((window.WARROOM_CONFIG && window.WARROOM_CONFIG.MAIN_UNITS) || CORE_CO_UNITS), ...OFFICE_CO_UNITS];
+      units.forEach(u => {
+        const label = formatUnitLabel(u);
+        if (label && label !== '待確認地所' && !seen.has(label)) {
+          seen.add(label);
+          sel.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(label)}">${escapeHtml(label)}</option>`);
+        }
+      });
+    }
+
+    function resolveRootMotherLocal(caseId) {
+      const parentMap = {};
+      allCases.forEach(x => {
+        const mid = parseMergedMotherId(x.flags);
+        if (mid) parentMap[x.case_id] = mid;
+      });
+      let cur = caseId;
+      const seen = new Set();
+      let depth = 0;
+      while (cur && parentMap[cur] && !seen.has(cur) && depth < 12) {
+        seen.add(cur);
+        cur = parentMap[cur];
+        depth++;
+      }
+      return cur;
+    }
+
+    function isGlobalSearchActive() {
+      const kw = (document.getElementById('globalSearchInput')?.value || '').trim();
+      const unit = document.getElementById('globalUnitFilter')?.value || '';
+      const days = document.getElementById('globalDaysFilter')?.value || '';
+      return Boolean(kw || unit || days || globalTagFilters.size > 0);
+    }
+
+    function renderGlobalSearchResults() {
+      const kwRaw = (document.getElementById('globalSearchInput')?.value || '').trim();
+      const terms = kwRaw.toLowerCase().split(/\s+/).filter(Boolean);
+      const unit = document.getElementById('globalUnitFilter')?.value || '';
+      const days = Number(document.getElementById('globalDaysFilter')?.value || 0);
+      const cutoffMs = days > 0 ? (Date.now() - days * 86400 * 1000) : 0;
+
+      const matched = allCases.filter(c => {
+        const flags = String(c.flags || '');
+        if (unit) {
+          const matchUnit = isNoAssignUnit(unit)
+            ? isNoAssignUnit(c.main_unit)
+            : (`${c.main_unit || ''},${c.co_units || ''}`).includes(unit);
+          if (!matchUnit) return false;
+        }
+        if (cutoffMs > 0) {
+          const t = new Date(String(c.collected_at || '').replace(/-/g, '/')).getTime();
+          if (!isNaN(t) && t < cutoffMs) return false;
+        }
+        if (globalTagFilters.has('RED') && c.light !== '紅燈') return false;
+        if (globalTagFilters.has('CLARIFIED') && !flags.includes('[已澄清]')) return false;
+        if (globalTagFilters.has('ASSIGNED') && !flags.includes('交辦')) return false;
+        if (globalTagFilters.has('HOT') && (Number(c.media_count) || 1) < 3 && !flags.includes('升溫')) return false;
+        if (terms.length > 0) {
+          const revText = (c.office_reviews || []).map(r => `${r.unit_code} ${r.draft_text} ${r.note}`).join(' ');
+          const hay = `${c.case_id} ${c.title} ${c.summary_30} ${c.content} ${c.main_unit} ${c.co_units} ${c.source_detail} ${c.author} ${c.whitelist_hit} ${revText}`.toLowerCase();
+          if (!terms.every(t => hay.includes(t))) return false;
+        }
+        return true;
+      });
+
+      const statusEl = document.getElementById('globalSearchStatus');
+      const clearBtn = document.getElementById('globalSearchClearBtn');
+      if (clearBtn) clearBtn.classList.remove('d-none');
+      if (statusEl) {
+        statusEl.innerHTML = `🔎 跨狀態全域搜尋結果：共找到 <strong>${matched.length}</strong> 筆案件（涵蓋待初審、追蹤中、觀察中、已解決與已併案）`;
+        statusEl.classList.remove('d-none');
+      }
+
+      document.getElementById('allFilterBar').classList.add('d-none');
+      document.getElementById('batchNotifyBar').classList.add('d-none');
+      document.getElementById('pressToolBar').classList.add('d-none');
+      const fb = document.getElementById('floatingBatchBar'); if (fb) fb.classList.add('d-none');
+
+      if (!matched.length) {
+        document.getElementById('emptyBox').classList.remove('d-none');
+        document.getElementById('cardList').innerHTML = '';
+        return;
+      }
+      document.getElementById('emptyBox').classList.add('d-none');
+
+      document.getElementById('cardList').innerHTML = matched.map(c => {
+        const mergedMid = parseMergedMotherId(c.flags);
+        const rootMid = mergedMid ? resolveRootMotherLocal(mergedMid) : '';
+        const statusPill = mergedMid
+          ? `<span class="badge rounded-pill text-bg-secondary">📦 已併入 ${escapeHtml(rootMid)}</span>`
+          : `<span class="badge rounded-pill text-bg-light border text-dark">${escapeHtml(c.review_status)}</span>`;
+        if (mergedMid) {
+          return `<div class="compact-row d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+            <div class="min-w-0 flex-grow-1">
+              ${statusPill}
+              <strong class="ms-1">${escapeHtml(c.title)}</strong>
+              <span class="meta-mono ms-2">${escapeHtml(c.case_id)}</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+              ${c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" class="text-decoration-none">🔗</a>` : ''}
+              <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 js-btn-unmerge-direct" data-sub-id="${escapeHtml(c.case_id)}">解除併案</button>
+            </div>
+          </div>`;
+        }
+        return `<div class="mb-1"><div class="mb-1 ps-1">${statusPill}</div>${renderCompactItem(c, c.review_status === '已解決', false)}</div>`;
+      }).join('');
+      bindDynamicEvents();
+    }
+
     function renderCards() {
       document.getElementById('loadingBox').classList.add('d-none');
+      initGlobalUnitFilter();
+      if (isGlobalSearchActive()) {
+        renderGlobalSearchResults();
+        return;
+      }
+      const statusEl = document.getElementById('globalSearchStatus'); if (statusEl) statusEl.classList.add('d-none');
+      const clearBtn = document.getElementById('globalSearchClearBtn'); if (clearBtn) clearBtn.classList.add('d-none');
       document.getElementById('allFilterBar').classList.toggle('d-none', activeTab !== 'ALL');
       document.getElementById('batchNotifyBar').classList.toggle('d-none', activeTab !== '已初審核可');
       if (activeTab !== '已初審核可') { const fb = document.getElementById('floatingBatchBar'); if (fb) fb.classList.add('d-none'); }
@@ -1099,10 +1298,70 @@
         if (!resolved.length) { document.getElementById('emptyBox').classList.remove('d-none'); document.getElementById('cardList').innerHTML = ''; return; }
         document.getElementById('emptyBox').classList.add('d-none');
         const merged = resolved.filter(c => Boolean(parseMergedMotherId(c.flags)));
-        const normal = resolved.filter(c => !parseMergedMotherId(c.flags));
+        const normalAll = resolved.filter(c => !parseMergedMotherId(c.flags));
+        const formalClosed = normalAll.filter(c => !isNoAssignUnit(c.main_unit));
+        const noiseClosed = normalAll.filter(c => isNoAssignUnit(c.main_unit));
+
         let html = '';
-        if (merged.length) html += `<div class="section-title">📦 已併案歸檔（${merged.length}）</div>` + merged.map(c => `<div class="compact-row d-flex justify-content-between align-items-center small"><div><span class="badge text-bg-secondary me-2">併入 ${escapeHtml(parseMergedMotherId(c.flags))}</span><strong>${escapeHtml(c.title)}</strong></div><span class="text-muted">${escapeHtml(c.case_id)}</span></div>`).join('');
-        if (normal.length) html += `<div class="section-title">✅ 一般結案／免追（${normal.length}）</div>` + normal.map(c => renderCompactItem(c, true)).join('');
+        html += `<div class="section-title">✅ 正式核定結案／已澄清（${formalClosed.length}）</div>`;
+        html += formalClosed.length
+          ? formalClosed.map(c => renderCompactItem(c, true)).join('')
+          : '<div class="text-muted small mb-3 ps-1">目前沒有正式指派單位之已結案案件。</div>';
+
+        if (merged.length) {
+          const groupMap = {};
+          merged.forEach(c => {
+            const rootId = resolveRootMotherLocal(parseMergedMotherId(c.flags));
+            if (!groupMap[rootId]) groupMap[rootId] = [];
+            groupMap[rootId].push(c);
+          });
+          const groupBlocks = Object.keys(groupMap).map(rootId => {
+            const kids = groupMap[rootId];
+            const motherObj = allCases.find(x => x.case_id === rootId);
+            const motherTitle = motherObj ? decodeEntitiesText(motherObj.title).slice(0, 36) : '既有母案';
+            const grpDomId = 'mgrp_' + rootId.replace(/[^a-zA-Z0-9_-]/g, '');
+            return `
+              <div class="border rounded-3 bg-white mb-2 overflow-hidden">
+                <button class="btn btn-link w-100 text-start text-decoration-none text-dark px-3 py-2 small fw-semibold d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#${grpDomId}">
+                  <span>📌 主案【${escapeHtml(rootId)}】${escapeHtml(motherTitle)}</span>
+                  <span class="badge rounded-pill text-bg-secondary flex-shrink-0 ms-2">${kids.length} 篇子案 ▾</span>
+                </button>
+                <div class="collapse border-top bg-light px-2 py-2" id="${grpDomId}">
+                  ${kids.map(k => `
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-1 px-2 border-bottom small bg-white rounded mb-1">
+                      <div class="min-w-0 flex-grow-1">
+                        <span class="badge text-bg-light border text-muted me-1">${escapeHtml(k.source_detail || k.source_type)}</span>
+                        <span>${escapeHtml(k.title)}</span>
+                        <span class="meta-mono ms-1">${escapeHtml(k.case_id)}</span>
+                      </div>
+                      <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                        ${k.url ? `<a href="${escapeHtml(k.url)}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:12px;">🔗 原文</a>` : ''}
+                        <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 js-btn-unmerge-direct" style="font-size:12px;" data-sub-id="${escapeHtml(k.case_id)}">解除併案</button>
+                      </div>
+                    </div>`).join('')}
+                </div>
+              </div>`;
+          }).join('');
+          html += `
+            <div class="review-card mt-3" style="background:#FAF7F0;">
+              <button class="btn btn-link p-0 text-decoration-none text-dark fw-bold small w-100 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#resolvedMergedCollapse">
+                📦 已併案歸檔（共 ${merged.length} 筆，依 ${Object.keys(groupMap).length} 個主案分組・點擊展開／解除併案） ▾
+              </button>
+              <div class="collapse mt-2" id="resolvedMergedCollapse">${groupBlocks}</div>
+            </div>`;
+        }
+
+        if (noiseClosed.length) {
+          html += `
+            <div class="review-card mt-3" style="background:#FAF7F0;">
+              <button class="btn btn-link p-0 text-decoration-none text-dark fw-bold small w-100 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#resolvedNoiseCollapse">
+                🍃 免派案／趨勢參考歸檔（共 ${noiseClosed.length} 筆・點擊展開） ▾
+              </button>
+              <div class="collapse mt-2" id="resolvedNoiseCollapse">
+                ${noiseClosed.map(c => renderCompactItem(c, true)).join('')}
+              </div>
+            </div>`;
+        }
         document.getElementById('cardList').innerHTML = html;
       } else {
         const kw = document.getElementById('allSearchInput').value.trim().toLowerCase();
@@ -1151,6 +1410,7 @@
       document.querySelectorAll('.js-btn-compare').forEach(btn => btn.addEventListener('click', () => openCompareModal(btn.dataset.new, btn.dataset.old)));
       document.querySelectorAll('.js-btn-merge').forEach(btn => btn.addEventListener('click', () => submitReview(btn.dataset.id, 'resolve', btn, btn.dataset.target)));
       document.querySelectorAll('.js-btn-open-merge').forEach(btn => btn.addEventListener('click', () => openMergeCaseModal(btn.dataset.id)));
+      document.querySelectorAll('.js-btn-unmerge-direct').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); executeUnmergeCase(btn.dataset.subId, btn); }));
       document.querySelectorAll('.js-btn-action').forEach(btn => btn.addEventListener('click', () => submitReview(btn.dataset.id, btn.dataset.decision, btn)));
       document.querySelectorAll('.js-btn-open-pr').forEach(btn => btn.addEventListener('click', () => openPressReleaseModal(btn.dataset.id, btn.dataset.unit, btn.dataset.title)));
       document.querySelectorAll('.js-btn-view-imgs').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); openImageViewer(btn.dataset.ids); }));
@@ -1486,6 +1746,39 @@
       } catch (err) { showToast(`連線異常：${err.message}`, 'danger'); btnEl.disabled = false; btnEl.textContent = orig; }
     }
 
+    async function submitTempKeywordCrawl() {
+      const kws = document.getElementById('tempCrawlKeywords').value.trim();
+      const runNews = document.getElementById('tempCrawlRunNews').checked;
+      const syncMuse = document.getElementById('tempCrawlSyncMuse').checked;
+      if (!kws) { showToast('請輸入至少 1 組關鍵字', 'warning'); return; }
+      if (!runNews && !syncMuse) { showToast('請至少勾選一項執行項目', 'warning'); return; }
+      const btn = document.getElementById('tempCrawlSubmitBtn');
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = '觸發中...';
+      try {
+        const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'trigger_temp_keyword_crawl',
+            staff_key: getAuthKey(),
+            keywords: kws,
+            run_news_crawl: runNews,
+            sync_muse_temp: syncMuse,
+            ttl_hours: 24
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) { showToast(`觸發失敗：${json.message}`, 'danger'); return; }
+        tempCrawlModal.hide();
+        document.getElementById('tempCrawlKeywords').value = '';
+        showToast(`🔍 ${json.summary}`, 'success');
+      } catch (err) {
+        showToast(`連線異常：${err.message}`, 'danger');
+      } finally {
+        btn.disabled = false; btn.textContent = orig;
+      }
+    }
+
     async function triggerIngestNow(target) {
       const btn = document.getElementById('ingestNowBtn');
       const orig = btn ? btn.innerHTML : '';
@@ -1578,6 +1871,9 @@
     document.getElementById('asForceBtn').addEventListener('click', () => submitAssignment(true));
     document.getElementById('confirmNoiseProceedBtn').addEventListener('click', executeBatchResolveMarketNoise);
     document.getElementById('mergeCaseProceedBtn').addEventListener('click', executeManualMerge);
+    document.getElementById('openTempCrawlBtn').addEventListener('click', () => tempCrawlModal.show());
+    document.getElementById('openTempCrawlBtnMobile').addEventListener('click', () => tempCrawlModal.show());
+    document.getElementById('tempCrawlSubmitBtn').addEventListener('click', submitTempKeywordCrawl);
     document.querySelectorAll('.js-ingest-trigger').forEach(btn => btn.addEventListener('click', () => triggerIngestNow(btn.dataset.target)));
     document.getElementById('openGuideTopBtn').addEventListener('click', () => openGuideModal(''));
     document.getElementById('openGuideTopBtnMobile').addEventListener('click', () => openGuideModal(''));
@@ -1631,6 +1927,23 @@
 
     document.querySelectorAll('#statusTabs .nav-link').forEach(tab => tab.addEventListener('click', () => { document.querySelectorAll('#statusTabs .nav-link').forEach(t => t.classList.remove('active')); tab.classList.add('active'); activeTab = tab.dataset.status; renderCards(); }));
     document.querySelectorAll('#allSubFilterGroup button').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#allSubFilterGroup button').forEach(b => { b.classList.remove('active', 'btn-dark'); b.classList.add('btn-outline-dark'); }); btn.classList.add('active', 'btn-dark'); btn.classList.remove('btn-outline-dark'); allSubFilter = btn.dataset.sub; renderCards(); }));
+    document.getElementById('globalSearchInput').addEventListener('input', renderCards);
+    document.getElementById('globalUnitFilter').addEventListener('change', renderCards);
+    document.getElementById('globalDaysFilter').addEventListener('change', renderCards);
+    document.getElementById('globalSearchClearBtn').addEventListener('click', () => {
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('globalUnitFilter').value = '';
+      document.getElementById('globalDaysFilter').value = '';
+      globalTagFilters.clear();
+      document.querySelectorAll('.gsearch-chip').forEach(ch => ch.classList.remove('active'));
+      renderCards();
+    });
+    document.querySelectorAll('.gsearch-chip').forEach(ch => ch.addEventListener('click', () => {
+      const tag = ch.dataset.tag;
+      if (globalTagFilters.has(tag)) { globalTagFilters.delete(tag); ch.classList.remove('active'); }
+      else { globalTagFilters.add(tag); ch.classList.add('active'); }
+      renderCards();
+    }));
     document.getElementById('allSearchInput').addEventListener('input', renderCards);
     fetchCases(false);
 

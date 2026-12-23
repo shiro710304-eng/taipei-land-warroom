@@ -11,7 +11,13 @@ on:
     # cron: "17 0,3,6,9,12 * * 0,6"
     # 假日深夜（台北時間 02:17）
     # cron: "17 18 * * 0,6"
-  workflow_dispatch: # 支援手動一鍵觸發測試
+  workflow_dispatch: # 支援手動一鍵觸發測試與幕僚端臨時關鍵字急爬
+    inputs:
+      extra_keywords:
+        description: "臨時急爬關鍵字（逗號分隔，留空則跑例行全站巡檢）"
+        required: false
+        default: ""
+        type: string
 
 jobs:
   crawl:
@@ -41,4 +47,5 @@ jobs:
           GAS_API_URL: ${{ secrets.GAS_API_URL }}
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           PTT_OBSERVE_ONLY: "true" # 首週觀察期維持 true，確認精準後改為 false
+          EXTRA_KEYWORDS: ${{ inputs.extra_keywords || '' }}
         run: python scripts/fetch_opinions.py
