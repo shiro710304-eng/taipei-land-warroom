@@ -416,12 +416,16 @@ def main() -> None:
         temp_kws = [k.strip() for k in re.split(r"[,，、\n]+", EXTRA_KEYWORDS) if k.strip()][:5]
         print(f"⚡ 啟動【臨時關鍵字急爬模式】：{temp_kws}", flush=True)
         urgent_to_send: List[Dict] = []
+        MAX_ITEMS_PER_TEMP_KW = 15
         for kw in temp_kws:
             q_str = kw if ("台北" in kw or "臺北" in kw or "北市" in kw) else f"{kw} (台北 OR 北市)"
             g_url = build_gnews_rss_url(q_str)
             fetched = parse_rss_feed(g_url, f"臨時急爬:{kw}", headers, timeout)
-            print(f"[TEMP_CRAWL] 關鍵字「{kw}」原始抓取 {len(fetched)} 則", flush=True)
+            print(f"[TEMP_CRAWL] 關鍵字「{kw}」原始抓取 {len(fetched)} 則（單詞上限 {MAX_ITEMS_PER_TEMP_KW} 則）", flush=True)
+            kept_for_kw = 0
             for item in fetched:
+                if kept_for_kw >= MAX_ITEMS_PER_TEMP_KW:
+                    break
                 u_key = url_hash(item["url"])
                 if u_key in seen_urls:
                     continue
@@ -432,6 +436,7 @@ def main() -> None:
                 if OTHER_COUNTY_RE.search(text) and not TAIPEI_GEO_RE.search(text):
                     continue
                 seen_urls[u_key] = now_ts
+                kept_for_kw += 1
                 urgent_to_send.append({
                     "source_type": "網路新聞",
                     "source_detail": f"臨時急爬({kw})",
