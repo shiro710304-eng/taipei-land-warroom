@@ -1054,11 +1054,8 @@
       const obsTag = flags.includes('[觀察中升溫]') ? `<span class="badge rounded-pill text-bg-danger">🔥 觀察中升溫</span>` : '';
       const intakeTag = flags.includes('[科內交辦/待幕僚核]') ? `<span class="badge rounded-pill text-bg-info text-dark">單位補建</span>` : '';
       const pendingCloseTag = (flags.includes('[已陳核待結案]') && c.review_status !== '已解決') ? `<span class="badge rounded-pill text-bg-primary">📌 已陳核待結案</span>` : '';
-<<<<<<< Updated upstream
-=======
       const resolvedDoneTag = (c.review_status === '已解決' && !isNoAssignUnit(c.main_unit)) ? (flags.includes('[已澄清]') ? `<span class="badge rounded-pill text-bg-success">🛡️ 已澄清結案</span>` : `<span class="badge rounded-pill text-bg-success">✅ 核定結案</span>`) : '';
       const matrixSummaryHtml = (c.review_status === '已解決') ? '' : matrix.summary;
->>>>>>> Stashed changes
       const returnedTag = flags.includes('[幕僚退回:') ? `<span class="badge rounded-pill text-bg-danger">↩️ 已退回補件</span>` : '';
       const checkedAttr = selectedBatchIds.has(c.case_id) ? 'checked' : '';
       const chkHtml = withBatchCheckbox ? `<label class="batch-chk-wrap flex-shrink-0 js-batch-chk-wrap"><input type="checkbox" class="form-check-input js-batch-chk" value="${cid}" ${checkedAttr} /></label>` : '';
@@ -1071,11 +1068,7 @@
               <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
                 <div class="d-flex align-items-center gap-1 flex-wrap">
                   <span class="badge rounded-pill px-2 py-1 ${getLightClass(c.light)}">${escapeHtml(c.light)}</span>
-<<<<<<< Updated upstream
-                  ${obsTag}${intakeTag}${pendingCloseTag}${returnedTag}${warnTag}${renderHeatBadge(c)}${matrix.summary}
-=======
                   ${resolvedDoneTag}${obsTag}${intakeTag}${pendingCloseTag}${returnedTag}${warnTag}${renderHeatBadge(c)}${matrixSummaryHtml}
->>>>>>> Stashed changes
                 </div>
                 <span class="small text-muted flex-shrink-0 d-md-none">${escapeHtml(formatShortTime(c.collected_at))} <span class="compact-chevron">▾</span></span>
                 <span class="small text-muted flex-shrink-0 d-none d-md-inline">${formatDatePair(c.published_at, c.collected_at)} <span class="compact-chevron">▾</span></span>
