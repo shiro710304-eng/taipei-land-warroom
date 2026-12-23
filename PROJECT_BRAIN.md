@@ -1,7 +1,7 @@
 # PROJECT_BRAIN：臺北市政府地政局「智慧輿情戰情室 V1.0」
-## 核心記憶與專案技術整合基準（Single Source of Truth｜v4.9 自動併案／前端拆案、GAS 輕量拆檔與排程穩定化版）
+## 核心記憶與專案技術整合基準（Single Source of Truth｜v4.10 地所改主辦、幕僚審查閉環與 2A Playwright 灰度版）
 
-> **文件更新日：** 2026-12-22
+> **文件更新日：** 2026-12-23
 > **文件定位：** 本文件與 `TECH_MAP.yaml` 為本專案唯一真實來源（SSOT）。凡開啟新對話或進行各階段開發，AI 必須嚴格遵守本文件內所有原則、資安鐵律、權限矩陣與實碼規格；**手頭沒有最新實碼前，必須主動向使用者索取，絕不憑記憶臆測欄位或函式**。
 
 ---
@@ -52,10 +52,10 @@
 
 ## 三、 治理規則、SOP 脫鉤與排序準則
 
-### 1. 13 單位與複合分派鐵律
-* **局本部 6 科＋開發總隊（主辦）：** `測繪科`、`登記科`、`交易科`、`地價科`、`地用科`、`開發科`、`開發總隊`（另有 `免派案（趨勢參考）`，向下相容舊 `不強派（市場感嘆）`）。
-* **6 大地政事務所（原則協辦）：** `松山地政`、`古亭地政`、`建成地政`、`士林地政`、`中山地政`、`大安地政`（中正區模糊案標 `待確認地所`）。
-* **強制複合規則：** 開發實務案由 `開發總隊` 主辦＋`開發科` 協辦；實價登錄哄抬＋蓋牌由 `地價科` 主辦＋`交易科` 協辦；地所窗口個案由局科主辦＋轄區地所協辦；純市場房價感嘆判綠燈＋`免派案（趨勢參考）`。
+### 1. 13 單位與複合分派鐵律（v4.10 轄區地所改主辦）
+* **合法主辦單位（14 項）：** 局本部 6 科（`測繪科`、`登記科`、`交易科`、`地價科`、`地用科`、`開發科`）、`開發總隊`、6 大地政事務所（`松山地政`、`古亭地政`、`建成地政`、`士林地政`、`中山地政`、`大安地政`），以及 `免派案（趨勢參考）`（向下相容舊 `不強派（市場感嘆）`）。
+* **6 大地政事務所轄區對照：** `松山地政`（松山、信義、南港）、`古亭地政`（中正部分、文山）、`建成地政`（中正部分、大同、萬華）、`士林地政`（士林、北投）、`中山地政`（中山、內湖）、`大安地政`（大安）。
+* **強制複合規則：** 開發實務案由 `開發總隊` 主辦＋`開發科` 協辦；實價登錄哄抬＋蓋牌由 `地價科` 主辦＋`交易科` 協辦；**點名特定地所或單一行政區第一線臨櫃／現場個案由轄區地所主辦＋對應業務科協辦**；中正區無法辨識古亭／建成時由對應業務科主辦＋`待確認地所` 協辦；純市場房價感嘆判綠燈＋`免派案（趨勢參考）`；地名誤中治安／車禍／停車糾紛與純商業公關調查列為偽地政雜訊黑名單（`is_relevant=false`）。
 
 ### 2. 燈號排序與紅燈 4 層危急權重
 * 全站列表一律依 **紅燈 ＞ 黃燈 ＞ 綠燈** 排序。
@@ -83,8 +83,9 @@
 * **GAS 檔案分層（v4.9 輕量拆檔）：**
   * `04_IngestPipeline.gs`：核心入庫管線、每日 Word、LINE 與電視 `.txt`、Muse 拉取、P3 新聞稿、LINE 區間戰報。
   * `04b_CaseMerge.gs`：48 小時自動併案（`runAutoMergeForNewItems_`）、手動併案（`mergeCaseIntoMother_`）、解除併案（`unmergeCaseFromMother_`）與母案媒體數重算（`recalcMotherMediaStats_`）。
-  * `04c_CrawlerTriggers.gs`：外部爬蟲遠端觸發器集中管理（`triggerGitHubNewsCrawler`，並預留 `triggerCouncilorMonitorCrawler` 供 2A／2B 擴充）。
-  * `05_WebAppRouter.gs`：Web App API 路由（含 `mergeCase`、`unmergeCase`）與背景觸發器安裝。
+  * `04c_CrawlerTriggers.gs`：外部爬蟲遠端觸發器集中管理（`triggerGitHubNewsCrawler`、`triggerCouncilorMonitorCrawler`）。
+  * `04d_StagingBridge.gs`：2A 議員盯哨中繼橋接（`handleGet2ATargets_`、`handlePushStagingInbox_`），銜接隔離中繼表 `Target_Accounts`、`Raw_Inbox` 與 `Heartbeat_Log`。
+  * `05_WebAppRouter.gs`：Web App API 路由（含 `mergeCase`、`unmergeCase`、`get_2a_targets`、`push_staging_inbox`，以及 `reviewCase` 之 `return_for_revision`／`override_approve`）與背景觸發器安裝。
 
 ---
 
@@ -110,6 +111,11 @@
     * **排程穩定化：** 解決 GitHub Actions 免費 `schedule:` 延遲／丟包，改由 GAS 每小時觸發 `triggerGitHubNewsCrawler`（平日 02、08–20；假日 02、08、11、14、17、20）透過 `GITHUB_PAT` 發送 `workflow_dispatch`（`.github/workflows/fetch_opinions.yml` 已註解 `schedule:`）。
     * **併案／拆案閉環：** 入庫後自動掃描近 48 小時候選案語意比對併案（標 `[自動併案]`）；`staff.html` 卡片「狀態／移除 ▾」新增 `🔗 併入其他案件` 彈窗（近 3 天下拉＋手動輸入），「累計報導媒體清單」彈窗第 2 筆起子案右側新增 `解除併案` 按鈕（拆回 `待幕僚初審` 並重算母案媒體數與升溫標籤）。
     * **MUSE 中繼地基：** 完成 `地政局輿情_Muse_Staging`（`Raw_Inbox`、`Heartbeat_Log`）建置與假資料端到端拉取測試（K2 自動變 `YES`），確立新聞／2A 議員盯哨／2B 海巡三軌拆分架構。
-11. **【進行中｜2A 議員盯哨與 2B 海巡接通】** 待匯入臺北市議會議員名單後，串接 2A 議員爬蟲（Threads／FB）與 `04c_CrawlerTriggers.gs`（先採免登入抓取，遇登入牆再評估註冊 Threads 空殼帳）；MUSE 臨時哨兵（雲端代理與空殼帳號）採按需啟用。
+11. **【已完成｜v4.10 地所改主辦、幕僚審查閉環與新聞稿摺疊】**
+    * **權責與選單：** `02_ConfigAndAuth.gs`、`config.js`、`index.html`、`staff.html`、`review.html` 全面支援 6 地所主辦（`staff.html` 採 `<optgroup>` 分組與分工速查表補齊），統一 `免派案（趨勢參考）`。
+    * **AI 配案原則：** `03_GeminiAndCalibration.gs` 補上偽地政雜訊黑名單（地名誤中治安／停車／車禍、純商業公關調查）、轄區地所主辦分流邊界，並對齊正確 12 區轄區。
+    * **單位回覆與幕僚審查閉環：** `review.html` 新增「建議加掛協辦」多選膠囊（寫入 `suggested_add_units` 與 `[科建議加協辦:...]`）與幕僚退回提醒；`staff.html` 與 `05_WebAppRouter.gs` 新增「已陳核待結案」引導提示與動態三鍵（`↩️ 退回補件` `return_for_revision`、`✏️ 直接覆蓋核定（不退科）` `override_approve`、`✅ 核定結案`），並保留 `Reviews_Log` 完整歷程。
+    * **新聞稿分頁：** `staff.html` 新聞稿追蹤分頁將 `已降溫結案` 預設收合摺疊，僅展開追蹤中與告警案件。
+12. **【進行中｜PR-2 2A 議員盯哨 Playwright 灰度爬蟲】** 已完成 61 位議員 `Target_Accounts` 匯入、`04d_StagingBridge.gs` 橋接與 Playwright 無頭瀏覽器全體灰度體檢（Threads 52/52 100% 可讀、FB 13/61 可讀含 5 位純數字 ID，耗時 8.2 分鐘）；待切 `dry_run=false` 寫表驗證並接上 A/B 組排程；MUSE 臨時哨兵採按需啟用。
 12. **【排程重構｜GAS 舊檔徹底瘦身】** 待 v4.9 併案與 2A 議員爬蟲穩定運作 2～3 天後，將 `04_IngestPipeline.gs` 進一步拆分為 `04_IngestCore`、`04a_DailyWordIngest`、`04b_LineAndTvIngest`、`04c_PressReleases`。
 13. **【爬蟲補完】** PTT `home-sale` 改接 Atom Feed 或備援方案（Dcard 不納入）；待現有版本實跑觀察後再行排程。
