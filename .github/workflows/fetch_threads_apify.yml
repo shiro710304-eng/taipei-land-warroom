@@ -1,0 +1,63 @@
+name: 2B Apify 脆海巡爬蟲
+
+on:
+  workflow_dispatch:
+    inputs:
+      extra_keywords:
+        description: "臨時指定關鍵字（逗號分隔，留空則跑預設 14 組高敏詞）"
+        required: false
+        default: ""
+      max_posts_per_kw:
+        description: "單一關鍵字最多抓幾則（建議 10）"
+        required: false
+        default: "10"
+      max_age_hours:
+        description: "時間窗（小時，預設 24）"
+        required: false
+        default: "24"
+      enable_reply_deepdive:
+        description: "是否啟用第二段條件深挖留言（抓記者＋補地所）"
+        required: false
+        type: boolean
+        default: true
+      dry_run:
+        description: "灰度試跑（勾選時不寫入中繼表）"
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  crawl-threads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Restore threads state cache
+        uses: actions/cache@v4
+        with:
+          path: scripts/state/threads_apify_state.json
+          key: threads-apify-state-${{ github.run_id }}
+          restore-keys: |
+            threads-apify-state-
+
+      - name: Run Apify Threads crawler
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          GAS_API_URL: ${{ secrets.GAS_API_URL }}
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          EXTRA_KEYWORDS: ${{ inputs.extra_keywords }}
+          MAX_POSTS_PER_KW: ${{ inputs.max_posts_per_kw || '10' }}
+          MAX_AGE_HOURS: ${{ inputs.max_age_hours || '24' }}
+          ENABLE_REPLY_DEEPDIVE: ${{ inputs.enable_reply_deepdive }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python scripts/fetch_threads_apify.py
