@@ -173,6 +173,7 @@
             <li><button class="dropdown-item fw-semibold text-primary" id="openTempCrawlBtn">🔍 臨時關鍵字急爬（新聞＋脆）</button></li>
           </ul>
         </div>
+        <a id="openHelperCanvasBtn" href="https://share.gemini.google/yo7YZkFCVzWq" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">🧩 前置研析</a>
         <button id="openGuideTopBtn" class="btn btn-outline-info btn-sm">❓ 分工速查</button>
         <button id="refreshBtn" class="btn btn-outline-secondary btn-sm">🔄 重新整理</button>
         <a href="index.html" class="btn btn-outline-dark btn-sm">🏛️ 總覽看板</a>
@@ -187,6 +188,7 @@
           <ul class="dropdown-menu dropdown-menu-end small shadow-sm">
             <li><button class="dropdown-item" id="refreshBtnMobile">🔄 重新整理</button></li>
             <li><a class="dropdown-item" href="index.html">🏛️ 總覽看板</a></li>
+            <li><a class="dropdown-item fw-semibold text-primary" id="openHelperCanvasBtnMobile" href="https://share.gemini.google/yo7YZkFCVzWq" target="_blank" rel="noopener">🧩 三合一前置研析</a></li>
             <li><button class="dropdown-item" id="openGuideTopBtnMobile">❓ 分工速查</button></li>
             <li><hr class="dropdown-divider"></li>
             <li><h6 class="dropdown-header py-1">⚡ 立即收案</h6></li>
@@ -1824,7 +1826,8 @@
       if (inp) inp.value = firstKw;
       if (daysSel) daysSel.value = '7';
       showToast(`🔎 已切換至「${firstKw}」近 7 天案件並重新載入最新資料`, 'info');
-      fetchCases(false);
+      initHelperCanvasLinks();
+    fetchCases(false);
     }
 
     async function fetchUrgentCrawlLogs() {
@@ -1989,6 +1992,7 @@
         renderCards();
         fetchPressReleases();
         fetchUrgentCrawlLogs();
+        applyUrlPrefillIfPresent();
       } catch (err) { document.getElementById('loadingBox').innerHTML = `<span class="text-danger">連線失敗：${escapeHtml(err.message)}</span>`; }
     }
 
@@ -1999,6 +2003,46 @@
       if (!v) return;
       localStorage.setItem(STAFF_KEY_STORE, v);
       fetchCases(true);
+    }
+
+    const HELPER_CANVAS_FALLBACK = 'https://share.gemini.google/yo7YZkFCVzWq';
+    let hasAppliedUrlPrefill = false;
+
+    function initHelperCanvasLinks() {
+      const url = (window.WARROOM_CONFIG && window.WARROOM_CONFIG.HELPER_CANVAS_URL) || HELPER_CANVAS_FALLBACK;
+      ['openHelperCanvasBtn', 'openHelperCanvasBtnMobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.href = url;
+      });
+    }
+
+    function applyUrlPrefillIfPresent() {
+      if (hasAppliedUrlPrefill) return;
+      const params = new URLSearchParams(window.location.search);
+      const pTitle = (params.get('prefill_title') || '').trim();
+      const pContent = (params.get('prefill_content') || '').trim();
+      const pLight = (params.get('prefill_light') || '').trim();
+      const pUnit = (params.get('prefill_unit') || '').trim();
+      const pDistrict = (params.get('prefill_district') || '').trim();
+      const pUrl = (params.get('prefill_url') || '').trim();
+      if (!pTitle && !pContent) return;
+
+      hasAppliedUrlPrefill = true;
+      openAssignModal();
+      if (pTitle) document.getElementById('asTitle').value = pTitle;
+      if (pContent) document.getElementById('asContent').value = pContent;
+      if (pUrl) document.getElementById('asUrl').value = pUrl;
+      if (['紅燈', '黃燈', '綠燈'].includes(pLight)) document.getElementById('asLight').value = pLight;
+      if (pUnit) {
+        const uSel = document.getElementById('asMainUnit');
+        if (Array.from(uSel.options).some(o => o.value === pUnit)) uSel.value = pUnit;
+      }
+      if (pDistrict && DISTRICTS.includes(pDistrict)) document.getElementById('asDistrict').value = pDistrict;
+      showToast('🧩 已帶入前置研析資料，確認無誤後即可建立交辦案件', 'info');
+      try {
+        const cleanUrl = window.location.pathname + window.location.hash;
+        window.history.replaceState({}, document.title, cleanUrl);
+      } catch (e) {}
     }
 
     function openAssignModal() {
