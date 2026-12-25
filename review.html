@@ -117,6 +117,9 @@
       </div>
       <div class="d-flex align-items-center gap-1 gap-md-2 flex-shrink-0">
         <button id="openSelfIntakeBtn" class="btn btn-primary btn-sm px-2">＋ <span class="d-none d-sm-inline">交辦補建</span><span class="d-sm-none">補建</span></button>
+        <a id="openHelperCanvasBtn" href="https://share.gemini.google/yo7YZkFCVzWq" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm px-2" title="三合一前置研析小幫手">🧩<span class="d-none d-md-inline ms-1">前置研析</span></a>
+        <button id="openOfficeS2Btn" class="btn btn-outline-warning btn-sm px-2 d-none" title="哨兵 2 號臨時盯梢">🎯<span class="d-none d-md-inline ms-1">盯梢2號</span></button>
+        <a id="openOfficeS3Btn" href="errand.html" class="btn btn-outline-info btn-sm px-2 d-none" title="哨兵 3 號跑腿原始牆">🏃<span class="d-none d-md-inline ms-1">跑腿牆</span></a>
         <button id="refreshBtn" class="btn btn-outline-secondary btn-sm px-2" title="重新整理">🔄<span class="d-none d-md-inline ms-1">重新整理</span></button>
         <button id="logoutBtn" class="btn btn-link btn-sm text-muted text-decoration-none px-1 px-md-2">登出</button>
       </div>
@@ -235,6 +238,32 @@
     </div>
   </div>
 
+
+  <!-- v4.19 業務科臨時授權：哨兵 2 號盯梢 Modal（單科上限 3 組，僅增刪本單位詞） -->
+  <div class="modal fade" id="officeS2Modal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content" style="border-radius:16px;">
+        <div class="modal-header border-bottom-0 pb-1">
+          <h6 class="modal-title fw-bold">🎯 哨兵 2 號臨時盯梢（本科授權有效至 <span id="officeS2ExpText"></span>）</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body pt-2 small">
+          <div class="alert alert-light border py-2 px-3 mb-2">本科同時生效上限 <strong>3 組</strong>（預設 24h），僅可追加或刪除本單位關鍵字；抓回資料將自動進入戰情室 AI 初審。</div>
+          <div class="row g-2 align-items-end mb-2">
+            <div class="col-12 col-md-5"><label class="form-label text-muted mb-1">新增關鍵字（至少 2 字）</label><input type="text" id="os2KwInput" class="form-control form-control-sm" /></div>
+            <div class="col-6 col-md-3"><label class="form-label text-muted mb-1">盯梢時數</label><select id="os2TtlSel" class="form-select form-select-sm"><option value="12">12 小時</option><option value="24" selected>24 小時</option><option value="48">48 小時</option><option value="72">72 小時</option></select></div>
+            <div class="col-6 col-md-4"><button type="button" class="btn btn-primary btn-sm w-100" id="os2AddBtn">＋ 新增盯梢詞</button></div>
+          </div>
+          <div id="os2WarnBox" class="alert alert-warning py-1 px-2 small d-none mb-2"></div>
+          <div id="os2ListBox"></div>
+        </div>
+        <div class="modal-footer border-top-0">
+          <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
   <script src="config.js"></script>
   <script>
@@ -349,6 +378,8 @@
         document.getElementById('officeBadge').textContent = currentOffice;
         document.getElementById('lockedOfficeName').textContent = currentOffice;
         renderCards();
+        applyUrlPrefillIfPresent();
+        checkOfficeSentinelAccess();
       } catch (err) { document.getElementById('loadingBox').innerHTML = `<span class="text-danger">連線失敗：${escapeHtml(err.message)}</span>`; }
     }
 
@@ -613,7 +644,45 @@
     }
 
     setupPasswordToggle('officeKeyInput', 'togglePwBtn');
-    document.getElementById('openSelfIntakeBtn').addEventListener('click', () => { document.getElementById('selfCollisionAlert').classList.add('d-none'); document.getElementById('siForceBtn').classList.add('d-none'); selfIntakeModal.show(); });
+    const HELPER_CANVAS_FALLBACK = 'https://share.gemini.google/yo7YZkFCVzWq';
+    let hasAppliedUrlPrefill = false;
+
+    function initHelperCanvasLinks() {
+      const url = (window.WARROOM_CONFIG && window.WARROOM_CONFIG.HELPER_CANVAS_URL) || HELPER_CANVAS_FALLBACK;
+      const el = document.getElementById('openHelperCanvasBtn');
+      if (el) el.href = url;
+    }
+
+    function openSelfIntakeModal() {
+      document.getElementById('selfCollisionAlert').classList.add('d-none');
+      document.getElementById('siForceBtn').classList.add('d-none');
+      selfIntakeImages = []; renderSelfImagePreviews();
+      selfIntakeModal.show();
+    }
+
+    function applyUrlPrefillIfPresent() {
+      if (hasAppliedUrlPrefill) return;
+      const params = new URLSearchParams(window.location.search);
+      const pTitle = (params.get('prefill_title') || '').trim();
+      const pContent = (params.get('prefill_content') || '').trim();
+      const pLight = (params.get('prefill_light') || '').trim();
+      const pUrl = (params.get('prefill_url') || '').trim();
+      if (!pTitle && !pContent) return;
+
+      hasAppliedUrlPrefill = true;
+      openSelfIntakeModal();
+      if (pTitle) document.getElementById('siTitle').value = pTitle;
+      if (pContent) document.getElementById('siContent').value = pContent;
+      if (pUrl) document.getElementById('siUrl').value = pUrl;
+      if (['紅燈', '黃燈', '綠燈'].includes(pLight)) document.getElementById('siLight').value = pLight;
+      showToast('🧩 已帶入前置研析資料，確認無誤後即可送出單位補建', 'info');
+      try {
+        const cleanUrl = window.location.pathname + window.location.hash;
+        window.history.replaceState({}, document.title, cleanUrl);
+      } catch (e) {}
+    }
+
+    document.getElementById('openSelfIntakeBtn').addEventListener('click', openSelfIntakeModal);
     document.getElementById('siSubmitBtn').addEventListener('click', () => submitSelfIntake(false));
     document.getElementById('siForceBtn').addEventListener('click', () => submitSelfIntake(true));
     document.getElementById('siImageInput').addEventListener('change', (e) => { addSelfFiles(e.target.files); e.target.value = ''; });
@@ -630,6 +699,76 @@
     document.getElementById('refreshBtn').addEventListener('click', () => fetchOfficeCases(false));
     document.querySelectorAll('#replyFilterGroup button').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#replyFilterGroup button').forEach(b => { b.classList.remove('active','btn-primary'); b.classList.add('btn-outline-primary'); }); btn.classList.add('active','btn-primary'); btn.classList.remove('btn-outline-primary'); replyFilter = btn.dataset.reply; renderCards(); }));
     document.querySelectorAll('#roleFilterGroup button').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#roleFilterGroup button').forEach(b => { b.classList.remove('active','btn-dark'); b.classList.add('btn-outline-dark'); }); btn.classList.add('active','btn-dark'); btn.classList.remove('btn-outline-dark'); roleFilter = btn.dataset.role; renderCards(); }));
+
+    // === v4.19 業務科 2/3 號臨時授權偵測 ===
+    const officeS2Modal = new bootstrap.Modal(document.getElementById('officeS2Modal'));
+    let officeS2Hub = null;
+
+    async function checkOfficeSentinelAccess() {
+      const key = localStorage.getItem(OFFICE_KEY_STORE) || '';
+      if (!key) return;
+      try {
+        const res = await fetch(`${window.WARROOM_CONFIG.GAS_API_URL}?action=getOfficeSentinelAccess&office_key=${encodeURIComponent(key)}`);
+        const json = await res.json();
+        if (!json.ok) return;
+        const b2 = document.getElementById('openOfficeS2Btn');
+        const b3 = document.getElementById('openOfficeS3Btn');
+        if (b2) b2.classList.toggle('d-none', !json.allow_s2);
+        if (b3) b3.classList.toggle('d-none', !json.allow_s3);
+        if (json.s2_expires_at) document.getElementById('officeS2ExpText').textContent = json.s2_expires_at.slice(5, 16);
+      } catch (e) {}
+    }
+
+    async function loadOfficeS2Data() {
+      const key = localStorage.getItem(OFFICE_KEY_STORE) || '';
+      const res = await fetch(`${window.WARROOM_CONFIG.GAS_API_URL}?action=getSentinelHubData&office_key=${encodeURIComponent(key)}`);
+      const json = await res.json();
+      if (!json.ok) { showToast(json.message || '無法載入', 'danger'); return; }
+      officeS2Hub = json;
+      const myUnit = json.unit;
+      const myList = (json.temp_keywords || []).filter(k => k.created_by.split(',').map(s => s.trim()).includes(myUnit));
+      const box = document.getElementById('os2ListBox');
+      box.innerHTML = myList.length
+        ? `<div class="list-group list-group-flush border rounded">${myList.map(k => `
+            <div class="list-group-item d-flex justify-content-between align-items-center py-2">
+              <div><strong>${escapeHtml(k.keyword)}</strong> <span class="badge rounded-pill text-bg-light border text-dark ms-1">剩 ${k.remain_hours}h</span></div>
+              <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 js-os2-del" data-kw="${escapeHtml(k.keyword)}">移除本科</button>
+            </div>`).join('')}</div>`
+        : '<div class="text-muted py-2">本單位目前尚無生效中之盯梢詞。</div>';
+      box.querySelectorAll('.js-os2-del').forEach(b => b.addEventListener('click', () => saveOfficeS2('delete_one', [{ keyword: b.dataset.kw }])));
+    }
+
+    async function saveOfficeS2(mode, items) {
+      const key = localStorage.getItem(OFFICE_KEY_STORE) || '';
+      const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'saveTempKeywords', office_key: key, mode, items })
+      });
+      const json = await res.json();
+      showToast(json.ok ? '✅ 已更新本科盯梢清單' : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      if (json.ok) await loadOfficeS2Data();
+    }
+
+    document.getElementById('openOfficeS2Btn').addEventListener('click', () => { officeS2Modal.show(); loadOfficeS2Data(); });
+    document.getElementById('os2KwInput').addEventListener('input', () => {
+      const kw = (document.getElementById('os2KwInput').value || '').trim().toLowerCase();
+      const box = document.getElementById('os2WarnBox');
+      if (!kw || !officeS2Hub) { box.classList.add('d-none'); return; }
+      const warns = [];
+      if ((officeS2Hub.broad_warn_keywords || []).some(w => w.toLowerCase() === kw)) warns.push('⚠️ 此詞屬過寬詞，建議改用更精準詞組。');
+      if ((officeS2Hub.target_keyword_names || []).some(w => w.toLowerCase() === kw)) warns.push('ℹ️ 此詞已由海巡 1 號例行巡邏中。');
+      box.textContent = warns.join(' ');
+      box.classList.toggle('d-none', warns.length === 0);
+    });
+    document.getElementById('os2AddBtn').addEventListener('click', () => {
+      const kw = document.getElementById('os2KwInput').value.trim();
+      if (kw.length < 2) { showToast('關鍵字至少需 2 個字', 'warning'); return; }
+      saveOfficeS2('append', [{ keyword: kw, ttl_hours: Number(document.getElementById('os2TtlSel').value) || 24 }]);
+      document.getElementById('os2KwInput').value = '';
+      document.getElementById('os2WarnBox').classList.add('d-none');
+    });
+
+    initHelperCanvasLinks();
     fetchOfficeCases(false);
 
     if ('serviceWorker' in navigator) {

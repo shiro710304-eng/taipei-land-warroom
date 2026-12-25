@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全能跑腿 3 號原始牆｜北市地政智慧輿情戰情室</title>
+  <link href="vendor/bootstrap/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    :root { --bg-cream:#FFFDF9; --card-bg:#FFFFFF; --border-soft:#EAE5DC; --text-main:#2F2E2C; --accent-soft:#4A6B82; }
+    body { background:var(--bg-cream); color:var(--text-main); font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; font-size:15.5px; }
+    .navbar-soft { background:rgba(255,255,255,0.96); border-bottom:1px solid #EAE3D5; }
+    .panel-card { background:#FFFFFF; border:1px solid var(--border-soft); border-radius:16px; padding:1rem 1.15rem; margin-bottom:1rem; box-shadow:0 2px 8px rgba(0,0,0,0.02); }
+    .btn { border-radius:10px; font-weight:500; }
+    .btn-primary { background:#E3EEF6; border-color:#BDD4E5; color:#1F4158; font-weight:600; }
+    .btn-primary:hover { background:#D2E4F1; border-color:#A6C6DD; color:#173245; }
+    .btn-outline-primary { background:#FFFFFF; border-color:#C3D8E7; color:#2B5470; }
+    .btn-outline-danger { background:#FFFDFD; border-color:#F0B8B5; color:#A6261B; }
+    .btn-outline-secondary { background:#FFFFFF; border-color:#DCD6CB; color:#4E4A44; }
+    .kw-chip { cursor:pointer; user-select:none; border:1px solid var(--border-soft); background:#FAF7F0; color:#4A4640; }
+    .kw-chip.active { background:#E3EEF6; color:#1F4158; border-color:#B2CDE0; font-weight:700; }
+    .auth-overlay { position:fixed; inset:0; background:rgba(255,253,249,0.96); z-index:2000; display:flex; align-items:center; justify-content:center; padding:1rem; }
+    .auth-box { max-width:420px; width:100%; background:#FFFFFF; border:1px solid var(--border-soft); border-radius:16px; padding:2rem; }
+  </style>
+</head>
+<body>
+  <div id="authOverlay" class="auth-overlay d-none">
+    <div class="auth-box text-center">
+      <h5 class="fw-bold mb-2">🏃 全能跑腿 3 號原始牆</h5>
+      <p class="text-muted small mb-3">請輸入幕僚通行碼或已獲授權之業務科通行碼</p>
+      <input type="password" id="keyInput" class="form-control mb-3" placeholder="輸入通行碼" />
+      <div id="authError" class="text-danger small mb-2 d-none"></div>
+      <button id="authSubmitBtn" class="btn btn-primary w-100">進入跑腿牆</button>
+    </div>
+  </div>
+
+  <nav class="navbar navbar-soft sticky-top py-2">
+    <div class="container-fluid px-3 px-md-4 flex-nowrap">
+      <div class="d-flex align-items-center gap-2 min-w-0">
+        <span class="fw-bold fs-6" style="color:var(--accent-soft);">🏃 全能跑腿 3 號原始牆</span>
+        <span id="roleBadge" class="badge rounded-pill text-bg-light border text-dark">載入中</span>
+        <span class="badge rounded-pill bg-success-subtle text-success-emphasis border border-success-subtle d-none d-sm-inline">0 AI 消耗・不入主庫</span>
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <button id="refreshBtn" class="btn btn-outline-secondary btn-sm">🔄 重新整理</button>
+        <a id="backBtn" href="staff.html" class="btn btn-outline-primary btn-sm">↩️ 返回戰情室</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-3 py-md-4" style="max-width:1040px;">
+    <div id="toastArea"></div>
+
+    <!-- 上半部：跑腿 3 號詞表下令區 -->
+    <div class="panel-card">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h6 class="fw-bold mb-0">📋 跑腿關鍵字清單（生效中，0 筆自動休眠）</h6>
+        <div class="d-flex flex-wrap gap-1">
+          <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="eSampleBtn">📥 範例 CSV</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="eExportKwBtn">📤 匯出詞表</button>
+          <label class="btn btn-outline-primary btn-sm py-0 px-2 mb-0" style="cursor:pointer;">📂 匯入 CSV<input type="file" id="eImportCsv" accept=".csv,text/csv" class="d-none" /></label>
+          <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 d-none" id="eClearAllKwBtn">🧹 清空全部</button>
+        </div>
+      </div>
+      <div class="row g-2 align-items-end mb-2 small">
+        <div class="col-12 col-md-4"><label class="form-label text-muted mb-1">新增跑腿關鍵字（至少 2 字）</label><input type="text" id="eKwInput" class="form-control form-control-sm" placeholder="例如：房仲糾紛、外縣市社宅" /></div>
+        <div class="col-6 col-md-2"><label class="form-label text-muted mb-1">跑腿時數</label><select id="eTtlSel" class="form-select form-select-sm"><option value="12">12 小時</option><option value="24" selected>24 小時</option><option value="48">48 小時</option><option value="72">72 小時</option><option value="168">7 天</option></select></div>
+        <div class="col-6 col-md-4"><label class="form-label text-muted mb-1">備註（選填）</label><input type="text" id="eNoteInput" class="form-control form-control-sm" placeholder="議題風向觀察" /></div>
+        <div class="col-12 col-md-2"><button type="button" class="btn btn-primary btn-sm w-100" id="eAddBtn">＋ 新增</button></div>
+      </div>
+      <div id="eCsvPreview" class="border rounded p-2 bg-light small mb-2 d-none"></div>
+      <div id="eKwList" class="d-flex flex-wrap gap-2 small"></div>
+    </div>
+
+    <!-- 下半部：原始資料瀏覽牆 -->
+    <div class="panel-card">
+      <div class="row g-2 align-items-center mb-3">
+        <div class="col-12 col-md-5"><input type="text" id="feedSearchInput" class="form-control form-control-sm" placeholder="🔍 搜尋標題、內文、作者..." /></div>
+        <div class="col-6 col-md-3" id="unitFilterWrap"><select id="feedUnitFilter" class="form-select form-select-sm"><option value="">全部下令單位</option></select></div>
+        <div class="col-6 col-md-4 d-flex justify-content-end gap-1">
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="exportFeedCsvBtn">📤 匯出原始牆 CSV</button>
+          <button type="button" class="btn btn-outline-danger btn-sm d-none" id="clearFeedBtn">🗑️ 清空原始牆</button>
+        </div>
+      </div>
+      <div id="feedKwChips" class="d-flex flex-wrap gap-1 mb-3"></div>
+      <div id="feedList"></div>
+    </div>
+  </main>
+
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="config.js"></script>
+  <script>
+    const STAFF_KEY_STORE = 'WARROOM_STAFF_KEY';
+    const VIEW_KEY_STORE = 'WARROOM_VIEW_KEY';
+    const OFFICE_KEY_STORE = 'WARROOM_OFFICE_KEY';
+    let errandState = { role: '', unit: '', keywords: [], feed: [] };
+    let activeKwFilter = '';
+    let pendingCsv = [];
+
+    function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function showToast(msg, type='success') {
+      const id = 't_' + Date.now();
+      document.getElementById('toastArea').insertAdjacentHTML('afterbegin', `<div id="${id}" class="alert alert-${type} py-2 px-3 small mb-2">${escapeHtml(msg)}</div>`);
+      setTimeout(() => { const el = document.getElementById(id); if (el) el.remove(); }, 4500);
+    }
+    function getAuthParams() {
+      const sk = localStorage.getItem(STAFF_KEY_STORE) || localStorage.getItem(VIEW_KEY_STORE) || '';
+      const ok = localStorage.getItem(OFFICE_KEY_STORE) || '';
+      if (sk) return { staff_key: sk };
+      if (ok) return { office_key: ok };
+      return null;
+    }
+    function downloadCsvWithBom(filename, rows) {
+      const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    }
+    function parseCsv(text) {
+      return String(text || '').replace(/^\uFEFF/,'').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => l.split(',').map(c => c.replace(/^"|"$/g,'').trim()));
+    }
+
+    async function loadErrandData(manualKey = '') {
+      let auth = getAuthParams();
+      if (manualKey) auth = { staff_key: manualKey, office_key: manualKey };
+      if (!auth) { document.getElementById('authOverlay').classList.remove('d-none'); return; }
+      const qs = new URLSearchParams(Object.assign({ action: 'listErrandData' }, auth)).toString();
+      try {
+        const res = await fetch(`${window.WARROOM_CONFIG.GAS_API_URL}?${qs}`);
+        const json = await res.json();
+        if (!json.ok) {
+          document.getElementById('authOverlay').classList.remove('d-none');
+          document.getElementById('authError').textContent = json.message || '驗證失敗';
+          document.getElementById('authError').classList.remove('d-none');
+          return;
+        }
+        if (manualKey) {
+          if (json.role === 'office') localStorage.setItem(OFFICE_KEY_STORE, manualKey);
+          else localStorage.setItem(STAFF_KEY_STORE, manualKey);
+        }
+        document.getElementById('authOverlay').classList.add('d-none');
+        errandState = json;
+        const isStaff = (json.role === 'staff' || json.role === 'approver');
+        document.getElementById('roleBadge').textContent = isStaff ? `${json.unit}（全部可見）` : `${json.unit}（僅本科分流）`;
+        document.getElementById('backBtn').href = isStaff ? 'staff.html' : 'review.html';
+        document.getElementById('eClearAllKwBtn').classList.toggle('d-none', !isStaff);
+        document.getElementById('clearFeedBtn').classList.toggle('d-none', !isStaff);
+        document.getElementById('unitFilterWrap').classList.toggle('d-none', !isStaff);
+
+        if (isStaff) {
+          const units = Array.from(new Set(json.feed.flatMap(f => f.requested_by.split(',').map(s => s.trim()).filter(Boolean))));
+          const sel = document.getElementById('feedUnitFilter');
+          const cur = sel.value;
+          sel.innerHTML = '<option value="">全部下令單位</option>' + units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+          sel.value = cur;
+        }
+        renderKeywords();
+        renderFeed();
+      } catch (e) { showToast(`載入失敗：${e.message}`, 'danger'); }
+    }
+
+    function renderKeywords() {
+      const box = document.getElementById('eKwList');
+      const list = errandState.keywords || [];
+      if (!list.length) { box.innerHTML = '<span class="text-muted">目前 0 組生效中（哨兵 3 號自動休眠中）。</span>'; return; }
+      box.innerHTML = list.map(k => `
+        <span class="badge rounded-pill text-bg-light border text-dark py-2 px-3 d-inline-flex align-items-center gap-2">
+          <strong>${escapeHtml(k.keyword)}</strong>
+          <span class="text-muted">剩 ${k.remain_hours}h｜${escapeHtml(k.created_by)}</span>
+          <span class="text-danger js-ek-del" data-kw="${escapeHtml(k.keyword)}" style="cursor:pointer;" title="刪除">×</span>
+        </span>`).join('');
+      box.querySelectorAll('.js-ek-del').forEach(sp => sp.addEventListener('click', () => saveErrandKw('delete_one', [{ keyword: sp.dataset.kw }])));
+    }
+
+    function getFilteredFeed() {
+      const q = (document.getElementById('feedSearchInput').value || '').trim().toLowerCase();
+      const unit = document.getElementById('feedUnitFilter').value || '';
+      return (errandState.feed || []).filter(f => {
+        if (activeKwFilter && f.keyword !== activeKwFilter) return false;
+        if (unit && !f.requested_by.split(',').map(s => s.trim()).includes(unit)) return false;
+        if (q && !(`${f.title} ${f.content} ${f.author} ${f.keyword}`).toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderFeed() {
+      const allKws = Array.from(new Set((errandState.feed || []).map(f => f.keyword).filter(Boolean)));
+      const chips = document.getElementById('feedKwChips');
+      chips.innerHTML = `<span class="badge rounded-pill px-2 py-1 kw-chip ${activeKwFilter===''?'active':''}" data-kw="">全部 (${(errandState.feed||[]).length})</span>` +
+        allKws.map(k => `<span class="badge rounded-pill px-2 py-1 kw-chip ${activeKwFilter===k?'active':''}" data-kw="${escapeHtml(k)}"># ${escapeHtml(k)}</span>`).join('');
+      chips.querySelectorAll('.kw-chip').forEach(ch => ch.addEventListener('click', () => { activeKwFilter = ch.dataset.kw; renderFeed(); }));
+
+      const list = getFilteredFeed();
+      const box = document.getElementById('feedList');
+      if (!list.length) { box.innerHTML = '<div class="text-center py-4 text-muted small">尚無符合條件的跑腿原始資料。</div>'; return; }
+      const isStaff = (errandState.role === 'staff' || errandState.role === 'approver');
+      const targetPage = isStaff ? 'staff.html' : 'review.html';
+
+      box.innerHTML = list.map(f => {
+        const prefillUrl = `${targetPage}?prefill_title=${encodeURIComponent(f.title || f.content.slice(0, 30))}&prefill_content=${encodeURIComponent(f.content)}&prefill_url=${encodeURIComponent(f.url)}&prefill_light=${encodeURIComponent('黃燈')}`;
+        return `
+          <div class="border rounded-3 p-3 mb-2 bg-white">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1 small">
+              <div class="d-flex flex-wrap gap-1 align-items-center">
+                <span class="badge rounded-pill text-bg-warning"># ${escapeHtml(f.keyword)}</span>
+                <span class="badge rounded-pill text-bg-light border text-dark">📌 ${escapeHtml(f.requested_by)}</span>
+                <span class="badge text-bg-light border text-muted">${escapeHtml(f.platform)}｜${escapeHtml(f.author || '匿名')}</span>
+              </div>
+              <span class="text-muted">${escapeHtml((f.published_at || f.collected_at || '').slice(0, 16))}</span>
+            </div>
+            ${f.title ? `<div class="fw-bold mb-1">${escapeHtml(f.title)}</div>` : ''}
+            <div class="small text-secondary mb-2" style="white-space:pre-wrap;">${escapeHtml(f.content)}</div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              ${f.url ? `<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener" class="small text-decoration-none">🔗 開啟原文連結</a>` : '<span></span>'}
+              <a href="${prefillUrl}" class="btn btn-outline-primary btn-sm py-0 px-2">🚀 轉送${isStaff ? '幕僚台' : '本科補建'}立案</a>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function saveErrandKw(mode, items) {
+      const auth = getAuthParams(); if (!auth) return;
+      const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ action: 'saveErrandKeywords', mode, items }, auth))
+      });
+      const json = await res.json();
+      showToast(json.ok ? `✅ 跑腿詞表已更新（生效 ${json.active_count ?? 0} 組）` : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      if (json.ok) await loadErrandData();
+    }
+
+    document.getElementById('authSubmitBtn').addEventListener('click', () => loadErrandData(document.getElementById('keyInput').value.trim()));
+    document.getElementById('refreshBtn').addEventListener('click', () => loadErrandData());
+    document.getElementById('feedSearchInput').addEventListener('input', renderFeed);
+    document.getElementById('feedUnitFilter').addEventListener('change', renderFeed);
+    document.getElementById('eAddBtn').addEventListener('click', () => {
+      const kw = document.getElementById('eKwInput').value.trim();
+      if (kw.length < 2) { showToast('關鍵字至少需 2 個字', 'warning'); return; }
+      saveErrandKw('append', [{ keyword: kw, ttl_hours: Number(document.getElementById('eTtlSel').value) || 24, note: document.getElementById('eNoteInput').value.trim() }]);
+      document.getElementById('eKwInput').value = '';
+      document.getElementById('eNoteInput').value = '';
+    });
+    document.getElementById('eClearAllKwBtn').addEventListener('click', () => saveErrandKw('clear_all', []));
+    document.getElementById('eSampleBtn').addEventListener('click', () => {
+      downloadCsvWithBom('哨兵3號跑腿清單_範例.csv', [['keyword','ttl_hours','note'],['房仲糾紛','24','風向觀察'],['預售屋交屋','48','跨縣市參考']]);
+    });
+    document.getElementById('eExportKwBtn').addEventListener('click', () => {
+      downloadCsvWithBom('哨兵3號跑腿清單.csv', [['keyword','ttl_hours','note']].concat((errandState.keywords||[]).map(k => [k.keyword, k.remain_hours, k.note])));
+    });
+    document.getElementById('eImportCsv').addEventListener('change', (e) => {
+      const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const rows = parseCsv(r.result);
+        const start = (rows[0] && rows[0][0] && rows[0][0].toLowerCase() === 'keyword') ? 1 : 0;
+        pendingCsv = rows.slice(start).filter(x => x[0] && x[0].length >= 2).map(x => ({ keyword: x[0], ttl_hours: Number(x[1]) || 24, note: x[2] || '' }));
+        const box = document.getElementById('eCsvPreview');
+        const isStaff = (errandState.role === 'staff' || errandState.role === 'approver');
+        box.innerHTML = `<div class="mb-2">已解析 <strong>${pendingCsv.length}</strong> 筆：${pendingCsv.map(x => escapeHtml(x.keyword)).join('、')}</div>
+          <div class="d-flex gap-2"><button class="btn btn-primary btn-sm py-0 px-2" id="eCsvApp">追加合併</button>${isStaff ? '<button class="btn btn-outline-danger btn-sm py-0 px-2" id="eCsvRep">覆蓋全部</button>' : ''}<button class="btn btn-light border btn-sm py-0 px-2" id="eCsvCan">取消</button></div>`;
+        box.classList.remove('d-none');
+        document.getElementById('eCsvApp').addEventListener('click', () => { box.classList.add('d-none'); saveErrandKw('append', pendingCsv); });
+        const rep = document.getElementById('eCsvRep'); if (rep) rep.addEventListener('click', () => { box.classList.add('d-none'); saveErrandKw('replace', pendingCsv); });
+        document.getElementById('eCsvCan').addEventListener('click', () => box.classList.add('d-none'));
+      };
+      r.readAsText(file, 'utf-8');
+    });
+    document.getElementById('exportFeedCsvBtn').addEventListener('click', () => {
+      const rows = [['collected_at','keyword','requested_by','platform','author','title','content','url','published_at']].concat(
+        getFilteredFeed().map(f => [f.collected_at, f.keyword, f.requested_by, f.platform, f.author, f.title, f.content, f.url, f.published_at])
+      );
+      downloadCsvWithBom('跑腿3號原始牆匯出.csv', rows);
+    });
+    document.getElementById('clearFeedBtn').addEventListener('click', async () => {
+      const auth = getAuthParams(); if (!auth) return;
+      const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ action: 'clearErrandFeed' }, auth))
+      });
+      const json = await res.json();
+      showToast(json.ok ? '✅ 已清空跑腿原始牆' : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      if (json.ok) await loadErrandData();
+    });
+
+    loadErrandData();
+  </script>
+</body>
+</html>

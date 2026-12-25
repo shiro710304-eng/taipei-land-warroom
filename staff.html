@@ -173,6 +173,8 @@
             <li><button class="dropdown-item fw-semibold text-primary" id="openTempCrawlBtn">🔍 臨時關鍵字急爬（新聞＋脆）</button></li>
           </ul>
         </div>
+        <button id="openSentinelHubBtn" class="btn btn-outline-primary btn-sm">🛡️ 哨兵指揮</button>
+        <a href="errand.html" class="btn btn-outline-secondary btn-sm">🏃 跑腿牆</a>
         <a id="openHelperCanvasBtn" href="https://share.gemini.google/yo7YZkFCVzWq" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">🧩 前置研析</a>
         <button id="openGuideTopBtn" class="btn btn-outline-info btn-sm">❓ 分工速查</button>
         <button id="refreshBtn" class="btn btn-outline-secondary btn-sm">🔄 重新整理</button>
@@ -188,6 +190,8 @@
           <ul class="dropdown-menu dropdown-menu-end small shadow-sm">
             <li><button class="dropdown-item" id="refreshBtnMobile">🔄 重新整理</button></li>
             <li><a class="dropdown-item" href="index.html">🏛️ 總覽看板</a></li>
+            <li><button class="dropdown-item fw-semibold text-primary" id="openSentinelHubBtnMobile">🛡️ 哨兵指揮中心（1/2號＋核心詞）</button></li>
+            <li><a class="dropdown-item" href="errand.html">🏃 跑腿 3 號原始牆</a></li>
             <li><a class="dropdown-item fw-semibold text-primary" id="openHelperCanvasBtnMobile" href="https://share.gemini.google/yo7YZkFCVzWq" target="_blank" rel="noopener">🧩 三合一前置研析</a></li>
             <li><button class="dropdown-item" id="openGuideTopBtnMobile">❓ 分工速查</button></li>
             <li><hr class="dropdown-divider"></li>
@@ -581,6 +585,165 @@
         <div class="modal-header border-bottom-0 pb-1"><h5 class="modal-title fw-bold">🔍 同案比對確認</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
         <div class="modal-body" id="compareModalBody"></div>
         <div class="modal-footer border-top-0"><button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- v4.19 🛡️ 哨兵指揮中心 Modal（哨兵2號＋海巡1號＋主庫核心詞＋業務科臨時授權） -->
+  <div class="modal fade" id="sentinelHubModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content" style="border-radius:16px;">
+        <div class="modal-header border-bottom-0 pb-1">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <h5 class="modal-title fw-bold mb-0">🛡️ 哨兵指揮中心</h5>
+            <span id="shRoleBadge" class="badge rounded-pill text-bg-primary">幕僚</span>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body pt-2 small">
+          <!-- 業務科臨時授權摺疊面板 -->
+          <div class="border rounded-3 p-2 mb-3" style="background:#FAF7F0;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <button class="btn btn-link p-0 text-decoration-none text-dark fw-bold small" type="button" data-bs-toggle="collapse" data-bs-target="#shOfficeAuthCollapse">
+                🏢 業務科臨時借用授權（2 號盯梢／3 號跑腿・到期自動收回） ▾
+              </button>
+              <div id="shActiveAuthSummary" class="small text-muted">載入中...</div>
+            </div>
+            <div class="collapse mt-2 pt-2 border-top" id="shOfficeAuthCollapse">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div class="form-check form-switch mb-0">
+                  <input class="form-check-input" type="checkbox" id="shDelegateStaffSwitch" />
+                  <label class="form-check-label fw-semibold" for="shDelegateStaffSwitch">🔑 授權幕僚（STAFF_KEY）可代開業務科 2／3 號臨時權限</label>
+                </div>
+                <span id="shDelegateHint" class="text-muted" style="font-size:12px;">（僅發言人可切換）</span>
+              </div>
+              <div class="row g-2 align-items-end">
+                <div class="col-6 col-md-3">
+                  <label class="form-label text-muted mb-1">開放哨兵</label>
+                  <select id="shAuthSentinelSel" class="form-select form-select-sm">
+                    <option value="3">🏃 跑腿 3 號（0 AI・最安全）</option>
+                    <option value="2">🎯 盯梢 2 號（進主庫・單科限3組）</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-3">
+                  <label class="form-label text-muted mb-1">授權時效</label>
+                  <select id="shAuthHoursSel" class="form-select form-select-sm">
+                    <option value="24" selected>24 小時（預設）</option>
+                    <option value="48">48 小時</option>
+                    <option value="72">72 小時（上限）</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-6 text-md-end">
+                  <button type="button" class="btn btn-primary btn-sm" id="shApplyOfficeAuthBtn">✅ 套用勾選單位授權</button>
+                </div>
+                <div class="col-12">
+                  <div class="d-flex flex-wrap gap-1" id="shOfficeChipsBox"></div>
+                </div>
+                <div class="col-12 mt-2" id="shCurrentAuthList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 三分頁導覽 -->
+          <ul class="nav nav-tabs mb-3" id="sentinelHubTabs" role="tablist">
+            <li class="nav-item"><button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#shTabS2" type="button">🎯 哨兵 2 號（臨時盯梢）</button></li>
+            <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#shTabS1" type="button">🛡️ 海巡 1 號（常駐核心）</button></li>
+            <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#shTabCore" type="button">📚 主庫核心詞（分層授權）</button></li>
+          </ul>
+
+          <div class="tab-content">
+            <!-- Tab 1: 哨兵 2 號 -->
+            <div class="tab-pane fade show active" id="shTabS2">
+              <div class="row g-2 align-items-end mb-2">
+                <div class="col-12 col-md-4"><label class="form-label text-muted mb-1">新增盯梢關鍵字（至少 2 字，上限 10 組）</label><input type="text" id="s2KwInput" class="form-control form-control-sm" placeholder="例如：社子島區段徵收" /></div>
+                <div class="col-6 col-md-2"><label class="form-label text-muted mb-1">盯梢時數</label><select id="s2TtlSel" class="form-select form-select-sm"><option value="12">12 小時</option><option value="24" selected>24 小時</option><option value="48">48 小時</option><option value="72">72 小時</option><option value="168">7 天</option></select></div>
+                <div class="col-6 col-md-4"><label class="form-label text-muted mb-1">下令備註（選填）</label><input type="text" id="s2NoteInput" class="form-control form-control-sm" placeholder="例如：議會質詢追蹤" /></div>
+                <div class="col-12 col-md-2"><button type="button" class="btn btn-primary btn-sm w-100" id="s2AddBtn">＋ 新增</button></div>
+              </div>
+              <div id="s2WarnBox" class="alert alert-warning py-1 px-2 small d-none mb-2"></div>
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div class="d-flex flex-wrap gap-1">
+                  <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="s2DownloadSampleBtn">📥 範例 CSV</button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="s2ExportCsvBtn">📤 匯出 CSV</button>
+                  <label class="btn btn-outline-primary btn-sm py-0 px-2 mb-0" style="cursor:pointer;">📂 匯入 CSV<input type="file" id="s2ImportCsvInput" accept=".csv,text/csv" class="d-none" /></label>
+                </div>
+                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" id="s2ClearAllBtn">🧹 一鍵清空（即休眠）</button>
+              </div>
+              <div id="s2CsvPreviewBox" class="border rounded p-2 bg-light mb-2 d-none"></div>
+              <div id="s2ListBox" class="mb-3"></div>
+
+              <!-- 過寬詞防呆膠囊管理 -->
+              <div class="border rounded-3 p-2" style="background:#FFFDF9;">
+                <button class="btn btn-link p-0 text-decoration-none text-dark fw-semibold small" type="button" data-bs-toggle="collapse" data-bs-target="#s2BroadCollapse">
+                  ⚙️ 過寬詞防呆清單（存在 System_Meta，點 × 刪除） ▾
+                </button>
+                <div class="collapse mt-2" id="s2BroadCollapse">
+                  <div id="s2BroadChips" class="d-flex flex-wrap gap-1 mb-2"></div>
+                  <div class="input-group input-group-sm" style="max-width:340px;">
+                    <input type="text" id="s2BroadNewInput" class="form-control" placeholder="新增過寬防呆詞..." />
+                    <button type="button" class="btn btn-outline-primary" id="s2BroadAddBtn">＋ 新增</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: 海巡 1 號 -->
+            <div class="tab-pane fade" id="shTabS1">
+              <div class="row g-2 align-items-end mb-2">
+                <div class="col-12 col-md-4"><label class="form-label text-muted mb-1">新增海巡 1 號常駐詞（上限 15 組）</label><input type="text" id="s1KwInput" class="form-control form-control-sm" placeholder="例如：北士科" /></div>
+                <div class="col-6 col-md-2"><label class="form-label text-muted mb-1">平台</label><input type="text" id="s1PlatInput" class="form-control form-control-sm" value="Threads/FB" /></div>
+                <div class="col-6 col-md-4"><label class="form-label text-muted mb-1">備註</label><input type="text" id="s1NoteInput" class="form-control form-control-sm" placeholder="常駐巡邏" /></div>
+                <div class="col-12 col-md-2"><button type="button" class="btn btn-primary btn-sm w-100" id="s1AddBtn">＋ 新增</button></div>
+                <div class="col-12">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="s1SyncCoreChk" checked />
+                    <label class="form-check-label" for="s1SyncCoreChk">🔗 同步補入主庫核心詞（Keywords_Config，標記「海巡1號同步」，避免進主庫時被快篩濾除）</label>
+                  </div>
+                </div>
+              </div>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="s1DownloadSampleBtn">📥 範例 CSV</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="s1ExportCsvBtn">📤 匯出 CSV</button>
+                <label class="btn btn-outline-primary btn-sm py-0 px-2 mb-0" style="cursor:pointer;">📂 匯入 CSV<input type="file" id="s1ImportCsvInput" accept=".csv,text/csv" class="d-none" /></label>
+              </div>
+              <div id="s1CsvPreviewBox" class="border rounded p-2 bg-light mb-2 d-none"></div>
+              <div id="s1ListBox"></div>
+            </div>
+
+            <!-- Tab 3: 主庫核心詞 -->
+            <div class="tab-pane fade" id="shTabCore">
+              <div class="alert alert-light border py-2 px-3 small mb-2">
+                <strong>方案 2 分層授權：</strong>🟢 收錄核心詞（INCLUDE）僅<strong>發言人（APPROVER_KEY）</strong>可新增／停用／刪除；🚫 雜訊排除詞（EXCLUDE）與「海巡1號同步」詞開放幕僚與發言人即時調整。
+              </div>
+              <div class="row g-2 align-items-end mb-3">
+                <div class="col-4 col-md-3">
+                  <label class="form-label text-muted mb-1">類型</label>
+                  <select id="coreTypeSel" class="form-select form-select-sm">
+                    <option value="EXCLUDE">🚫 雜訊排除詞 (EXCLUDE)</option>
+                    <option value="INCLUDE">🟢 收錄核心詞 (INCLUDE・限發言人)</option>
+                  </select>
+                </div>
+                <div class="col-8 col-md-4"><label class="form-label text-muted mb-1">關鍵字</label><input type="text" id="coreKwInput" class="form-control form-control-sm" placeholder="輸入關鍵字" /></div>
+                <div class="col-8 col-md-3"><label class="form-label text-muted mb-1">分類備註</label><input type="text" id="coreCatInput" class="form-control form-control-sm" placeholder="如：外縣市排除" /></div>
+                <div class="col-4 col-md-2"><button type="button" class="btn btn-primary btn-sm w-100" id="coreAddBtn">＋ 新增</button></div>
+              </div>
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <div class="fw-bold mb-1" style="color:#145937;">🟢 收錄核心詞（INCLUDE）</div>
+                  <div id="coreIncludeBox" class="border rounded p-2 bg-white" style="max-height:320px;overflow-y:auto;"></div>
+                </div>
+                <div class="col-12 col-md-6">
+                  <div class="fw-bold mb-1" style="color:#A62117;">🚫 雜訊排除詞（EXCLUDE）</div>
+                  <div id="coreExcludeBox" class="border rounded p-2 bg-white" style="max-height:320px;overflow-y:auto;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0">
+          <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2159,6 +2322,344 @@
     }));
     document.getElementById('allSearchInput').addEventListener('input', renderCards);
     fetchCases(false);
+
+
+    // === v4.19 🛡️ 哨兵指揮中心前端邏輯 ===
+    const sentinelHubModal = new bootstrap.Modal(document.getElementById('sentinelHubModal'));
+    let shData = null;
+    let s2CsvPending = [];
+    let s1CsvPending = [];
+
+    function downloadCsvWithBom(filename, rows) {
+      const csvText = '\uFEFF' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    function parseSimpleCsvText(text) {
+      const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      return lines.map(line => {
+        const cols = [];
+        let cur = '', inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+          } else if (ch === ',' && !inQ) {
+            cols.push(cur.trim()); cur = '';
+          } else { cur += ch; }
+        }
+        cols.push(cur.trim());
+        return cols;
+      });
+    }
+
+    async function openSentinelHub() {
+      sentinelHubModal.show();
+      await loadSentinelHubData();
+    }
+
+    async function loadSentinelHubData() {
+      const key = getAuthKey();
+      if (!key) return;
+      try {
+        const res = await fetch(`${window.WARROOM_CONFIG.GAS_API_URL}?action=getSentinelHubData&staff_key=${encodeURIComponent(key)}`);
+        const json = await res.json();
+        if (!json.ok) { showToast(`載入哨兵指揮中心失敗：${json.message}`, 'danger'); return; }
+        shData = json;
+        renderSentinelHubUI();
+      } catch (e) {
+        showToast(`載入異常：${e.message}`, 'danger');
+      }
+    }
+
+    function renderSentinelHubUI() {
+      if (!shData) return;
+      const isApprover = shData.role === 'approver';
+      document.getElementById('shRoleBadge').textContent = isApprover ? '發言人（完整權限）' : '幕僚（分層權限）';
+
+      // 1. 業務科臨時授權面板
+      const delSw = document.getElementById('shDelegateStaffSwitch');
+      delSw.checked = Boolean(shData.delegate_staff_office_auth);
+      delSw.disabled = !isApprover;
+      const canEditOfficeAuth = isApprover || Boolean(shData.delegate_staff_office_auth);
+      document.getElementById('shApplyOfficeAuthBtn').disabled = !canEditOfficeAuth;
+      document.getElementById('shDelegateHint').textContent = isApprover
+        ? '（您為發言人，可隨時開關幕僚代授權）'
+        : (canEditOfficeAuth ? '（發言人已開啟幕僚代授權）' : '（🔒 發言人目前鎖定中，僅發言人可變更）');
+
+      const s2Map = shData.office_auth_s2 || {};
+      const s3Map = shData.office_auth_s3 || {};
+      const s2Names = Object.keys(s2Map), s3Names = Object.keys(s3Map);
+      document.getElementById('shActiveAuthSummary').textContent =
+        `2號：${s2Names.length ? s2Names.join('、') : '無'}｜3號：${s3Names.length ? s3Names.join('、') : '無'}`;
+
+      const chipsBox = document.getElementById('shOfficeChipsBox');
+      chipsBox.innerHTML = (shData.offices_list || []).map(u =>
+        `<span class="badge rounded-pill px-2 py-1 co-chip js-sh-office-chip" data-unit="${escapeHtml(u)}">${escapeHtml(u)}</span>`
+      ).join('');
+      chipsBox.querySelectorAll('.js-sh-office-chip').forEach(ch => ch.addEventListener('click', () => {
+        if (canEditOfficeAuth) ch.classList.toggle('active');
+      }));
+
+      const curAuthHtml = [];
+      s2Names.forEach(u => curAuthHtml.push(`<span class="badge rounded-pill text-bg-warning me-1 mb-1">🎯 2號：${escapeHtml(u)}（至 ${escapeHtml(s2Map[u].slice(5, 16))}）${canEditOfficeAuth ? ` <button type="button" class="btn-close btn-close-sm ms-1 js-revoke-auth" data-s="2" data-u="${escapeHtml(u)}" style="font-size:9px;"></button>` : ''}</span>`));
+      s3Names.forEach(u => curAuthHtml.push(`<span class="badge rounded-pill text-bg-info me-1 mb-1">🏃 3號：${escapeHtml(u)}（至 ${escapeHtml(s3Map[u].slice(5, 16))}）${canEditOfficeAuth ? ` <button type="button" class="btn-close btn-close-sm ms-1 js-revoke-auth" data-s="3" data-u="${escapeHtml(u)}" style="font-size:9px;"></button>` : ''}</span>`));
+      const curAuthEl = document.getElementById('shCurrentAuthList');
+      curAuthEl.innerHTML = curAuthHtml.length ? curAuthHtml.join('') : '<span class="text-muted">目前無業務科臨時授權。</span>';
+      curAuthEl.querySelectorAll('.js-revoke-auth').forEach(b => b.addEventListener('click', () => revokeOfficeAuth(Number(b.dataset.s), b.dataset.u)));
+
+      // 2. Tab 1: 哨兵 2 號清單
+      const s2List = shData.temp_keywords || [];
+      const s2Box = document.getElementById('s2ListBox');
+      s2Box.innerHTML = s2List.length
+        ? `<div class="list-group list-group-flush border rounded">${s2List.map(k => `
+            <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
+              <div>
+                <strong>${escapeHtml(k.keyword)}</strong>
+                <span class="badge rounded-pill text-bg-light border text-dark ms-1">剩 ${k.remain_hours}h</span>
+                <span class="badge rounded-pill text-bg-primary ms-1">${escapeHtml(k.created_by)}</span>
+                ${k.note ? `<span class="text-muted ms-2">${escapeHtml(k.note)}</span>` : ''}
+              </div>
+              <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 js-s2-del" data-kw="${escapeHtml(k.keyword)}">刪除</button>
+            </div>`).join('')}</div>`
+        : '<div class="text-muted py-2">目前 0 組生效中（哨兵 2 號自動休眠中）。</div>';
+      s2Box.querySelectorAll('.js-s2-del').forEach(b => b.addEventListener('click', () => saveS2Keywords('delete_one', [{ keyword: b.dataset.kw }])));
+
+      // 過寬詞防呆膠囊
+      const broadList = shData.broad_warn_keywords || [];
+      const broadBox = document.getElementById('s2BroadChips');
+      broadBox.innerHTML = broadList.map(w => `<span class="badge rounded-pill text-bg-warning">${escapeHtml(w)} <span class="ms-1 js-broad-rm" data-w="${escapeHtml(w)}" style="cursor:pointer;">×</span></span>`).join('');
+      broadBox.querySelectorAll('.js-broad-rm').forEach(sp => sp.addEventListener('click', () => {
+        const next = broadList.filter(x => x !== sp.dataset.w);
+        saveBroadWarnKeywords(next);
+      }));
+
+      // 3. Tab 2: 海巡 1 號清單
+      const s1List = shData.target_keywords || [];
+      const s1Box = document.getElementById('s1ListBox');
+      s1Box.innerHTML = s1List.length
+        ? `<div class="list-group list-group-flush border rounded">${s1List.map(k => `
+            <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 ${k.enabled ? '' : 'bg-light text-muted'}">
+              <div>
+                <strong class="${k.enabled ? '' : 'text-decoration-line-through'}">${escapeHtml(k.keyword)}</strong>
+                <span class="badge text-bg-light border text-muted ms-1">${escapeHtml(k.platform)}</span>
+                ${k.enabled ? '<span class="badge rounded-pill text-bg-success ms-1">啟用中</span>' : '<span class="badge rounded-pill text-bg-secondary ms-1">已暫停</span>'}
+                ${k.synced_to_core ? `<span class="badge rounded-pill text-bg-info ms-1">🔗 主庫已同步 <span class="js-s1-unsync ms-1" data-kw="${escapeHtml(k.keyword)}" style="cursor:pointer;" title="僅取消主庫同步">×</span></span>` : ''}
+                ${k.note ? `<span class="text-muted ms-2">${escapeHtml(k.note)}</span>` : ''}
+              </div>
+              <div class="d-flex gap-1">
+                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 js-s1-toggle" data-kw="${escapeHtml(k.keyword)}">${k.enabled ? '暫停' : '啟用'}</button>
+                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 js-s1-del" data-kw="${escapeHtml(k.keyword)}">刪除</button>
+              </div>
+            </div>`).join('')}</div>`
+        : '<div class="text-muted py-2">尚無海巡 1 號常駐詞。</div>';
+      s1Box.querySelectorAll('.js-s1-toggle').forEach(b => b.addEventListener('click', () => saveS1Keywords('toggle', [], false, b.dataset.kw)));
+      s1Box.querySelectorAll('.js-s1-del').forEach(b => b.addEventListener('click', () => saveS1Keywords('delete_one', [], false, b.dataset.kw)));
+      s1Box.querySelectorAll('.js-s1-unsync').forEach(b => b.addEventListener('click', () => saveS1Keywords('unsync_core', [], false, b.dataset.kw)));
+
+      // 4. Tab 3: 主庫核心詞（分層授權）
+      const coreList = shData.core_keywords || [];
+      const incList = coreList.filter(c => c.type === 'INCLUDE');
+      const excList = coreList.filter(c => c.type === 'EXCLUDE');
+      const renderCoreItem = (c) => {
+        const canEdit = isApprover || c.type === 'EXCLUDE' || c.category === '海巡1號同步';
+        return `<div class="d-flex justify-content-between align-items-center gap-1 py-1 border-bottom">
+          <div class="${c.enabled ? '' : 'text-muted text-decoration-line-through'}">
+            <strong>${escapeHtml(c.keyword)}</strong>
+            ${c.category ? `<span class="badge text-bg-light border text-muted ms-1">${escapeHtml(c.category)}</span>` : ''}
+          </div>
+          <div class="d-flex gap-1 flex-shrink-0">
+            ${canEdit
+              ? `<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1 js-core-toggle" data-row="${c.row_idx}" data-kw="${escapeHtml(c.keyword)}">${c.enabled ? '停用' : '啟用'}</button>
+                 <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 js-core-del" data-row="${c.row_idx}" data-kw="${escapeHtml(c.keyword)}">×</button>`
+              : '<span class="text-muted" style="font-size:11px;">🔒 僅檢視</span>'}
+          </div>
+        </div>`;
+      };
+      document.getElementById('coreIncludeBox').innerHTML = incList.length ? incList.map(renderCoreItem).join('') : '<div class="text-muted">無</div>';
+      document.getElementById('coreExcludeBox').innerHTML = excList.length ? excList.map(renderCoreItem).join('') : '<div class="text-muted">無</div>';
+      document.querySelectorAll('.js-core-toggle').forEach(b => b.addEventListener('click', () => saveCoreKeyword('toggle', { row_idx: Number(b.dataset.row), keyword: b.dataset.kw })));
+      document.querySelectorAll('.js-core-del').forEach(b => b.addEventListener('click', () => saveCoreKeyword('delete', { row_idx: Number(b.dataset.row), keyword: b.dataset.kw })));
+    }
+
+    function checkS2InputWarnings() {
+      const kw = (document.getElementById('s2KwInput').value || '').trim();
+      const box = document.getElementById('s2WarnBox');
+      if (!kw || !shData) { box.classList.add('d-none'); return; }
+      const warns = [];
+      const broad = shData.broad_warn_keywords || [];
+      if (broad.some(b => b.toLowerCase() === kw.toLowerCase())) {
+        warns.push(`⚠️ 「${kw}」屬過寬詞，可能大量消耗 Gemini 額度，建議改用更精準詞組。`);
+      }
+      const s1Active = (shData.target_keywords || []).filter(t => t.enabled).map(t => t.keyword.toLowerCase());
+      if (s1Active.includes(kw.toLowerCase())) {
+        warns.push(`ℹ️ 「${kw}」已由海巡 1 號例行巡邏中，若非突發高頻需求可免重複下令。`);
+      }
+      box.textContent = warns.join(' ');
+      box.classList.toggle('d-none', warns.length === 0);
+    }
+
+    async function saveS2Keywords(mode, items) {
+      const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'saveTempKeywords', staff_key: getAuthKey(), mode, items })
+      });
+      const json = await res.json();
+      showToast(json.ok ? `✅ 哨兵 2 號詞表已更新（目前生效 ${json.active_count ?? 0} 組）` : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      if (json.ok) await loadSentinelHubData();
+    }
+
+    async function saveBroadWarnKeywords(keywords) {
+      const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'saveBroadWarnKeywords', staff_key: getAuthKey(), keywords })
+      });
+      const json = await res.json();
+      if (json.ok) { showToast('✅ 過寬詞防呆清單已更新', 'success'); await loadSentinelHubData(); }
+      else showToast(`失敗：${json.message}`, 'danger');
+    }
+
+    async function saveS1Keywords(mode, items, syncToCore, keyword = '') {
+      const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'saveTargetKeywords', staff_key: getAuthKey(), mode, items, sync_to_core: syncToCore, keyword })
+      });
+      const json = await res.json();
+      showToast(json.ok ? (json.message || '✅ 海巡 1 號常駐詞已更新') : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      if (json.ok) await loadSentinelHubData();
+    }
+
+    async function saveCoreKeyword(op, extra) {
+      const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ action: 'saveCoreKeywords', staff_key: getAuthKey(), op }, extra))
+      });
+      const json = await res.json();
+      showToast(json.ok ? (json.message || '✅ 主庫核心詞已更新') : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      if (json.ok) await loadSentinelHubData();
+    }
+
+    async function revokeOfficeAuth(sentinel, unit) {
+      const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'saveOfficeSentinelAuth', staff_key: getAuthKey(), op: 'revoke', sentinel, unit })
+      });
+      const json = await res.json();
+      if (json.ok) { showToast(`已收回 ${unit} 之哨兵 ${sentinel} 號權限`, 'info'); await loadSentinelHubData(); }
+      else showToast(`失敗：${json.message}`, 'danger');
+    }
+
+    document.getElementById('openSentinelHubBtn').addEventListener('click', openSentinelHub);
+    document.getElementById('openSentinelHubBtnMobile').addEventListener('click', openSentinelHub);
+    document.getElementById('s2KwInput').addEventListener('input', checkS2InputWarnings);
+    document.getElementById('s2AddBtn').addEventListener('click', () => {
+      const kw = document.getElementById('s2KwInput').value.trim();
+      if (kw.length < 2) { showToast('關鍵字至少需 2 個字', 'warning'); return; }
+      saveS2Keywords('append', [{ keyword: kw, ttl_hours: Number(document.getElementById('s2TtlSel').value) || 24, note: document.getElementById('s2NoteInput').value.trim() }]);
+      document.getElementById('s2KwInput').value = '';
+      document.getElementById('s2NoteInput').value = '';
+      document.getElementById('s2WarnBox').classList.add('d-none');
+    });
+    document.getElementById('s2ClearAllBtn').addEventListener('click', () => saveS2Keywords('clear_all', []));
+    document.getElementById('s2DownloadSampleBtn').addEventListener('click', () => {
+      downloadCsvWithBom('哨兵2號盯梢清單_範例.csv', [['keyword','ttl_hours','note'],['社子島區段徵收','24','說明會追蹤'],['預售屋紅單','48','稽查輿情'],['地面師防詐','24','宣導追蹤']]);
+    });
+    document.getElementById('s2ExportCsvBtn').addEventListener('click', () => {
+      const rows = [['keyword','ttl_hours','note']].concat((shData?.temp_keywords || []).map(k => [k.keyword, k.remain_hours, k.note]));
+      downloadCsvWithBom('哨兵2號盯梢清單.csv', rows);
+    });
+    document.getElementById('s2ImportCsvInput').addEventListener('change', (e) => {
+      const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rows = parseSimpleCsvText(reader.result);
+        const start = (rows[0] && rows[0][0] && rows[0][0].toLowerCase() === 'keyword') ? 1 : 0;
+        s2CsvPending = rows.slice(start).filter(r => r[0] && r[0].length >= 2).map(r => ({ keyword: r[0], ttl_hours: Number(r[1]) || 24, note: r[2] || '' }));
+        const box = document.getElementById('s2CsvPreviewBox');
+        box.innerHTML = `<div class="mb-2">已解析 <strong>${s2CsvPending.length}</strong> 筆：${s2CsvPending.map(x => escapeHtml(x.keyword)).join('、')}</div>
+          <div class="d-flex gap-2"><button type="button" class="btn btn-primary btn-sm py-0 px-2" id="s2CsvAppendBtn">追加合併</button><button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" id="s2CsvReplaceBtn">覆蓋全部</button><button type="button" class="btn btn-light border btn-sm py-0 px-2" id="s2CsvCancelBtn">取消</button></div>`;
+        box.classList.remove('d-none');
+        document.getElementById('s2CsvAppendBtn').addEventListener('click', () => { box.classList.add('d-none'); saveS2Keywords('append', s2CsvPending); });
+        document.getElementById('s2CsvReplaceBtn').addEventListener('click', () => { box.classList.add('d-none'); saveS2Keywords('replace', s2CsvPending); });
+        document.getElementById('s2CsvCancelBtn').addEventListener('click', () => box.classList.add('d-none'));
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+    document.getElementById('s2BroadAddBtn').addEventListener('click', () => {
+      const w = document.getElementById('s2BroadNewInput').value.trim();
+      if (!w) return;
+      const cur = (shData?.broad_warn_keywords || []).slice();
+      if (!cur.includes(w)) cur.push(w);
+      document.getElementById('s2BroadNewInput').value = '';
+      saveBroadWarnKeywords(cur);
+    });
+    document.getElementById('s1AddBtn').addEventListener('click', () => {
+      const kw = document.getElementById('s1KwInput').value.trim();
+      if (kw.length < 2) { showToast('關鍵字至少需 2 個字', 'warning'); return; }
+      saveS1Keywords('append', [{ keyword: kw, platform: document.getElementById('s1PlatInput').value.trim() || 'Threads/FB', note: document.getElementById('s1NoteInput').value.trim() }], document.getElementById('s1SyncCoreChk').checked);
+      document.getElementById('s1KwInput').value = '';
+      document.getElementById('s1NoteInput').value = '';
+    });
+    document.getElementById('s1DownloadSampleBtn').addEventListener('click', () => {
+      downloadCsvWithBom('海巡1號常駐詞_範例.csv', [['keyword','platform','note'],['北市地政局','Threads/FB','機關核心'],['社子島','Threads/FB','開發總隊']]);
+    });
+    document.getElementById('s1ExportCsvBtn').addEventListener('click', () => {
+      const rows = [['keyword','platform','note']].concat((shData?.target_keywords || []).map(k => [k.keyword, k.platform, k.note]));
+      downloadCsvWithBom('海巡1號常駐詞.csv', rows);
+    });
+    document.getElementById('s1ImportCsvInput').addEventListener('change', (e) => {
+      const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rows = parseSimpleCsvText(reader.result);
+        const start = (rows[0] && rows[0][0] && rows[0][0].toLowerCase() === 'keyword') ? 1 : 0;
+        s1CsvPending = rows.slice(start).filter(r => r[0] && r[0].length >= 2).map(r => ({ keyword: r[0], platform: r[1] || 'Threads/FB', note: r[2] || '' }));
+        const box = document.getElementById('s1CsvPreviewBox');
+        box.innerHTML = `<div class="mb-2">已解析 <strong>${s1CsvPending.length}</strong> 筆：${s1CsvPending.map(x => escapeHtml(x.keyword)).join('、')}</div>
+          <div class="d-flex gap-2"><button type="button" class="btn btn-primary btn-sm py-0 px-2" id="s1CsvAppendBtn">追加合併</button><button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" id="s1CsvReplaceBtn">覆蓋全部</button><button type="button" class="btn btn-light border btn-sm py-0 px-2" id="s1CsvCancelBtn">取消</button></div>`;
+        box.classList.remove('d-none');
+        const sync = document.getElementById('s1SyncCoreChk').checked;
+        document.getElementById('s1CsvAppendBtn').addEventListener('click', () => { box.classList.add('d-none'); saveS1Keywords('append', s1CsvPending, sync); });
+        document.getElementById('s1CsvReplaceBtn').addEventListener('click', () => { box.classList.add('d-none'); saveS1Keywords('replace', s1CsvPending, sync); });
+        document.getElementById('s1CsvCancelBtn').addEventListener('click', () => box.classList.add('d-none'));
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+    document.getElementById('coreAddBtn').addEventListener('click', () => {
+      const kw = document.getElementById('coreKwInput').value.trim();
+      if (!kw) { showToast('請輸入關鍵字', 'warning'); return; }
+      saveCoreKeyword('add', { type: document.getElementById('coreTypeSel').value, keyword: kw, category: document.getElementById('coreCatInput').value.trim() });
+      document.getElementById('coreKwInput').value = '';
+      document.getElementById('coreCatInput').value = '';
+    });
+    document.getElementById('shDelegateStaffSwitch').addEventListener('change', async (e) => {
+      const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'saveOfficeSentinelAuth', staff_key: getAuthKey(), op: 'toggle_delegate', enabled: e.target.checked })
+      });
+      const json = await res.json();
+      showToast(json.ok ? (e.target.checked ? '已開啟幕僚代授權' : '已鎖定僅發言人可授權') : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      await loadSentinelHubData();
+    });
+    document.getElementById('shApplyOfficeAuthBtn').addEventListener('click', async () => {
+      const units = Array.from(document.querySelectorAll('.js-sh-office-chip.active')).map(el => el.dataset.unit);
+      if (!units.length) { showToast('請先點選要授權的業務科', 'warning'); return; }
+      const sentinel = Number(document.getElementById('shAuthSentinelSel').value) || 3;
+      const hours = Number(document.getElementById('shAuthHoursSel').value) || 24;
+      const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'saveOfficeSentinelAuth', staff_key: getAuthKey(), sentinel, units, hours })
+      });
+      const json = await res.json();
+      showToast(json.ok ? `✅ 已授權 ${units.join('、')} 使用哨兵 ${sentinel} 號（${hours}h）` : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      if (json.ok) await loadSentinelHubData();
+    });
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
