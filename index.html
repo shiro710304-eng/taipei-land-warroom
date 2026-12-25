@@ -169,7 +169,7 @@
       <div class="col-md-3"><div class="kpi-card active-kpi" data-kpi-light=""><div class="text-muted small">顯示案件總數</div><div id="kpiTotal" class="kpi-num mt-1">0</div></div></div>
       <div class="col-md-3"><div class="kpi-card" data-kpi-light="紅燈" style="border-left:4px solid #D9534F;"><div class="text-muted small">🔴 紅燈急件／點名</div><div id="kpiRed" class="kpi-num mt-1" style="color:var(--red-text);">0</div></div></div>
       <div class="col-md-3"><div class="kpi-card" data-kpi-light="黃燈" style="border-left:4px solid #E0A800;"><div class="text-muted small">🟡 黃燈潛在關注</div><div id="kpiYellow" class="kpi-num mt-1" style="color:var(--yellow-text);">0</div></div></div>
-      <div class="col-md-3"><div class="kpi-card" data-kpi-light="綠燈" style="border-left:4px solid #2E8B57;"><div class="text-muted small">🟢 綠燈趨勢掌握</div><div id="kpiGreen" class="kpi-num mt-1" style="color:var(--green-text);">0</div></div></div>
+      <div class="col-md-3"><div class="kpi-card" data-kpi-light="綠燈" style="border-left:4px solid #2E8B57;"><div class="text-muted small" id="kpiGreenLabel">🟢 綠燈趨勢掌握</div><div id="kpiGreen" class="kpi-num mt-1" style="color:var(--green-text);">0</div></div></div>
     </div>
 
     <!-- 手機版精簡搜尋列 + 篩選展開鈕 -->
@@ -182,16 +182,16 @@
     <div class="collapse d-md-block mb-3 mb-md-4" id="filterCollapse">
       <div class="filter-panel p-3">
         <div class="row g-2 align-items-end">
-          <div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">燈號</label><select id="filterLight" class="form-select form-select-sm"><option value="">全部燈號</option><option value="紅燈">🔴 紅燈</option><option value="黃燈">🟡 黃燈</option><option value="綠燈">🟢 綠燈</option></select></div>
+          <div class="col-6 col-md-2 d-none d-md-block"><label class="form-label small text-muted mb-1">燈號</label><select id="filterLight" class="form-select form-select-sm"><option value="">全部燈號</option><option value="紅燈">🔴 紅燈</option><option value="黃燈">🟡 黃燈</option><option value="綠燈">🟢 綠燈</option></select></div>
           <div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">來源管道</label><select id="filterSource" class="form-select form-select-sm"><option value="">全部來源</option></select></div>
           <div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">權責單位</label><select id="filterUnit" class="form-select form-select-sm"><option value="">全部單位</option></select></div>
-          <div class="col-6 col-md-3 d-none d-md-block"><label class="form-label small text-muted mb-1">關鍵字搜尋</label><input type="text" id="filterKeyword" class="form-control form-control-sm" placeholder="搜尋標題、摘要、案號..." /></div>
-          <div class="col-12 col-md-3 d-flex align-items-center justify-content-between gap-2 pt-1 pt-md-0">
-            <div class="form-check mb-0">
+          <div class="col-6 col-md-3 d-none d-md-block" id="filterKeywordCol"><label class="form-label small text-muted mb-1">關鍵字搜尋</label><input type="text" id="filterKeyword" class="form-control form-control-sm" placeholder="搜尋標題、摘要、案號..." /></div>
+          <div class="col-12 col-md-3 d-flex align-items-center justify-content-between gap-2 pt-1 pt-md-0" id="filterActionCol">
+            <div class="form-check mb-0" id="hideNoiseWrap">
               <input class="form-check-input" type="checkbox" id="filterHideNoise" checked />
               <label class="form-check-label small text-muted" for="filterHideNoise">🍃 隱藏免派案（趨勢參考）</label>
             </div>
-            <button id="clearFilterBtn" class="btn btn-light border btn-sm text-nowrap">清除條件</button>
+            <button id="clearFilterBtn" class="btn btn-light border btn-sm text-nowrap ms-auto">清除條件</button>
           </div>
         </div>
       </div>
@@ -213,7 +213,7 @@
     <div class="table-panel p-0 overflow-hidden d-none d-md-block" id="tablePanel">
       <div class="table-responsive d-none" id="tableWrapper">
         <table class="table align-middle mb-0">
-          <thead class="table-light"><tr class="small text-muted"><th style="width:90px;">燈號</th><th style="width:115px;">來源</th><th>標題與 30 字核心摘要</th><th style="width:155px;">主辦／協辦</th><th style="width:90px;">行政區</th><th style="width:145px;">收錄時間</th></tr></thead>
+          <thead class="table-light"><tr class="small text-muted"><th style="width:90px;">燈號</th><th style="width:115px;">來源</th><th>輿情標題與重點摘要</th><th style="width:155px;">主辦／協辦</th><th style="width:90px;">行政區</th><th style="width:145px;">收錄時間</th></tr></thead>
           <tbody id="caseTableBody"></tbody>
         </table>
       </div>
@@ -351,10 +351,23 @@
     function updateRoleNotice() {
       const b = document.getElementById('roleModeBadge'), n = document.getElementById('modeNotice');
       const staffBtn = document.getElementById('staffNavBtn');
+      const hideNoiseWrap = document.getElementById('hideNoiseWrap');
+      const kwCol = document.getElementById('filterKeywordCol');
+      const actCol = document.getElementById('filterActionCol');
+      const greenLbl = document.getElementById('kpiGreenLabel');
+      if (hideNoiseWrap) hideNoiseWrap.classList.toggle('d-none', roleMode === 'exec');
+      if (kwCol && actCol) {
+        kwCol.classList.toggle('col-md-5', roleMode === 'exec');
+        kwCol.classList.toggle('col-md-3', roleMode !== 'exec');
+        actCol.classList.toggle('col-md-1', roleMode === 'exec');
+        actCol.classList.toggle('col-md-3', roleMode !== 'exec');
+      }
+      if (greenLbl) greenLbl.textContent = roleMode === 'exec' ? '🟢 綠燈一般關注' : '🟢 綠燈趨勢掌握';
+
       if (roleMode === 'exec') {
         b.className = 'badge rounded-pill text-bg-dark';
-        b.textContent = '👔 長官精簡視角';
-        n.textContent = '僅顯示：① 待發言人裁示；② 已正式 [已澄清] 之紅燈／擴散升溫／交辦案；③ 幕僚手動 [已呈閱長官] 之案件。';
+        b.textContent = '👔 長官重點看板';
+        n.textContent = '本看板僅呈現重點輿情：① 待發言人裁示　② 重要已澄清案（紅燈／升溫／交辦）　③ 幕僚呈閱案件';
         staffBtn.classList.add('d-none');
       } else if (roleMode === 'approver') {
         b.className = 'badge rounded-pill text-bg-danger';
@@ -498,8 +511,8 @@
 
     function renderHeatBadge(c) {
       const cnt = Number(c.media_count) || 1;
-      if (cnt >= 3) return `<button type="button" class="badge rounded-pill badge-heat-hot js-open-media" data-id="${escapeHtml(c.case_id)}">🔥 擴散升溫 (${cnt}家) ?</button>`;
-      if (cnt === 2) return `<button type="button" class="badge rounded-pill badge-heat-warm js-open-media" data-id="${escapeHtml(c.case_id)}">📰 2家媒體 ?</button>`;
+      if (cnt >= 3) return `<button type="button" class="badge rounded-pill badge-heat-hot js-open-media" data-id="${escapeHtml(c.case_id)}">🔥 擴散升溫 (${cnt}家) ▾</button>`;
+      if (cnt === 2) return `<button type="button" class="badge rounded-pill badge-heat-warm js-open-media" data-id="${escapeHtml(c.case_id)}">📰 2家媒體 ▾</button>`;
       return '';
     }
 
@@ -530,7 +543,7 @@
       const noiseHint = document.getElementById('noiseStatusHint');
       const noiseText = document.getElementById('noiseStatusText');
       const noiseBtn = document.getElementById('toggleNoiseQuickBtn');
-      if (noiseHint && totalNoiseMatched > 0) {
+      if (noiseHint && totalNoiseMatched > 0 && roleMode !== 'exec') {
         noiseHint.classList.remove('d-none');
         if (hideNoise) {
           noiseText.textContent = `🍃 已隱藏 ${totalNoiseMatched} 筆「免派案（趨勢參考）」案件`;
@@ -588,10 +601,13 @@
         const pInfo = getRedPriorityInfo(c);
         const rowCls = (c.light === '紅燈' && pInfo.tier <= 2) ? 'case-row row-red-critical' : 'case-row';
         const tagsHtml = [...pInfo.tags, getReplyProgressBadge(c), renderHeatBadge(c)].filter(Boolean).join(' ');
+        const tNorm = String(c.title || '').trim();
+        const sNorm = String(c.summary_30 || '').trim();
+        const showSummary = Boolean(sNorm && sNorm !== tNorm && !tNorm.startsWith(sNorm));
         return `<tr class="${rowCls}" data-idx="${idx}">
           <td><span class="badge rounded-pill px-2 py-1 ${getLightBadgeClass(c.light)}">${escapeHtml(c.light)}</span></td>
           <td><div class="small fw-semibold">${escapeHtml(c.source_type)}</div><div class="text-muted" style="font-size:12px;">${escapeHtml(c.source_detail || '')}</div></td>
-          <td><div class="card-title-lg" style="font-size:1rem;">${escapeHtml(c.title)}</div>${tagsHtml ? `<div class="d-flex flex-wrap gap-1 mt-1">${tagsHtml}</div>` : ''}<div class="small text-muted mt-1">${escapeHtml(c.summary_30 || '')}</div></td>
+          <td><div class="card-title-lg" style="font-size:1rem;">${escapeHtml(c.title)}</div>${tagsHtml ? `<div class="d-flex flex-wrap gap-1 mt-1">${tagsHtml}</div>` : ''}${showSummary ? `<div class="small text-muted mt-1">${escapeHtml(sNorm)}</div>` : ''}</td>
           <td><div class="small fw-semibold">${escapeHtml(formatUnitLabel(c.main_unit))}</div>${c.co_units ? `<div class="text-muted" style="font-size:12px;">協：${escapeHtml(c.co_units)}</div>` : ''}</td>
           <td class="small">${escapeHtml(c.district || '未指定')}</td>
           <td class="small text-muted">${escapeHtml((c.collected_at || '').slice(5, 16))}</td>
@@ -626,7 +642,7 @@
           </div>
           ${tagsHtml ? `<div class="d-flex flex-wrap gap-1 mb-1">${tagsHtml}</div>` : ''}
           <div class="mobile-card-title">${escapeHtml(c.title)}</div>
-          <div class="mobile-card-summary">${escapeHtml(c.summary_30 || '')}</div>
+          ${(() => { const tN = String(c.title || '').trim(), sN = String(c.summary_30 || '').trim(); return (sN && sN !== tN && !tN.startsWith(sN)) ? `<div class="mobile-card-summary">${escapeHtml(sN)}</div>` : ''; })()}
           <div class="d-flex justify-content-between align-items-center mt-2 pt-1 border-top" style="font-size:12px; color:#6C757D;">
             <span>${escapeHtml(c.source_type)}${c.source_detail ? '・' + escapeHtml(c.source_detail) : ''}</span>
             <span>${escapeHtml(c.district || '未指定')} ▸</span>

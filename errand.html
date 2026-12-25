@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>全能跑腿 3 號原始牆｜北市地政智慧輿情戰情室</title>
+  <title>原始貼文牆｜北市地政智慧輿情戰情室</title>
   <link href="vendor/bootstrap/bootstrap.min.css" rel="stylesheet" />
   <style>
     :root { --bg-cream:#FFFDF9; --card-bg:#FFFFFF; --border-soft:#EAE5DC; --text-main:#2F2E2C; --accent-soft:#4A6B82; }
@@ -25,20 +25,20 @@
 <body>
   <div id="authOverlay" class="auth-overlay d-none">
     <div class="auth-box text-center">
-      <h5 class="fw-bold mb-2">🏃 全能跑腿 3 號原始牆</h5>
+      <h5 class="fw-bold mb-2">📋 原始貼文牆</h5>
       <p class="text-muted small mb-3">請輸入幕僚通行碼或已獲授權之業務科通行碼</p>
       <input type="password" id="keyInput" class="form-control mb-3" placeholder="輸入通行碼" />
       <div id="authError" class="text-danger small mb-2 d-none"></div>
-      <button id="authSubmitBtn" class="btn btn-primary w-100">進入跑腿牆</button>
+      <button id="authSubmitBtn" class="btn btn-primary w-100">進入貼文牆</button>
     </div>
   </div>
 
   <nav class="navbar navbar-soft sticky-top py-2">
     <div class="container-fluid px-3 px-md-4 flex-nowrap">
       <div class="d-flex align-items-center gap-2 min-w-0">
-        <span class="fw-bold fs-6" style="color:var(--accent-soft);">🏃 全能跑腿 3 號原始牆</span>
+        <span class="fw-bold fs-6" style="color:var(--accent-soft);">📋 原始貼文牆</span>
         <span id="roleBadge" class="badge rounded-pill text-bg-light border text-dark">載入中</span>
-        <span class="badge rounded-pill bg-success-subtle text-success-emphasis border border-success-subtle d-none d-sm-inline">0 AI 消耗・不入主庫</span>
+        <span class="badge rounded-pill bg-success-subtle text-success-emphasis border border-success-subtle d-none d-sm-inline">僅供瀏覽・不列入正式案件</span>
       </div>
       <div class="d-flex align-items-center gap-2 flex-shrink-0">
         <button id="refreshBtn" class="btn btn-outline-secondary btn-sm">🔄 重新整理</button>
@@ -53,17 +53,17 @@
     <!-- 上半部：跑腿 3 號詞表下令區 -->
     <div class="panel-card">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-        <h6 class="fw-bold mb-0">📋 跑腿關鍵字清單（生效中，0 筆自動休眠）</h6>
+        <h6 class="fw-bold mb-0">📋 追蹤關鍵字清單（生效中，無詞時自動暫停監測）</h6>
         <div class="d-flex flex-wrap gap-1">
           <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="eSampleBtn">📥 範例 CSV</button>
           <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="eExportKwBtn">📤 匯出詞表</button>
           <label class="btn btn-outline-primary btn-sm py-0 px-2 mb-0" style="cursor:pointer;">📂 匯入 CSV<input type="file" id="eImportCsv" accept=".csv,text/csv" class="d-none" /></label>
-          <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 d-none" id="eClearAllKwBtn">🧹 清空全部</button>
+          <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 d-none" id="eClearAllKwBtn">🧹 清空清單（暫停監測）</button>
         </div>
       </div>
       <div class="row g-2 align-items-end mb-2 small">
-        <div class="col-12 col-md-4"><label class="form-label text-muted mb-1">新增跑腿關鍵字（至少 2 字）</label><input type="text" id="eKwInput" class="form-control form-control-sm" placeholder="例如：房仲糾紛、外縣市社宅" /></div>
-        <div class="col-6 col-md-2"><label class="form-label text-muted mb-1">跑腿時數</label><select id="eTtlSel" class="form-select form-select-sm"><option value="12">12 小時</option><option value="24" selected>24 小時</option><option value="48">48 小時</option><option value="72">72 小時</option><option value="168">7 天</option></select></div>
+        <div class="col-12 col-md-4"><label class="form-label text-muted mb-1">新增追蹤關鍵字（至少 2 字）</label><input type="text" id="eKwInput" class="form-control form-control-sm" placeholder="例如：房仲糾紛、外縣市社宅" /></div>
+        <div class="col-6 col-md-2"><label class="form-label text-muted mb-1">追蹤時數</label><select id="eTtlSel" class="form-select form-select-sm"><option value="12">12 小時</option><option value="24" selected>24 小時</option><option value="48">48 小時</option><option value="72">72 小時</option><option value="168">7 天</option></select></div>
         <div class="col-6 col-md-4"><label class="form-label text-muted mb-1">備註（選填）</label><input type="text" id="eNoteInput" class="form-control form-control-sm" placeholder="議題風向觀察" /></div>
         <div class="col-12 col-md-2"><button type="button" class="btn btn-primary btn-sm w-100" id="eAddBtn">＋ 新增</button></div>
       </div>
@@ -77,8 +77,8 @@
         <div class="col-12 col-md-5"><input type="text" id="feedSearchInput" class="form-control form-control-sm" placeholder="🔍 搜尋標題、內文、作者..." /></div>
         <div class="col-6 col-md-3" id="unitFilterWrap"><select id="feedUnitFilter" class="form-select form-select-sm"><option value="">全部下令單位</option></select></div>
         <div class="col-6 col-md-4 d-flex justify-content-end gap-1">
-          <button type="button" class="btn btn-outline-secondary btn-sm" id="exportFeedCsvBtn">📤 匯出原始牆 CSV</button>
-          <button type="button" class="btn btn-outline-danger btn-sm d-none" id="clearFeedBtn">🗑️ 清空原始牆</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="exportFeedCsvBtn">📤 匯出貼文 CSV</button>
+          <button type="button" class="btn btn-outline-danger btn-sm d-none" id="clearFeedBtn">🗑️ 清空貼文牆</button>
         </div>
       </div>
       <div id="feedKwChips" class="d-flex flex-wrap gap-1 mb-3"></div>
@@ -160,7 +160,7 @@
     function renderKeywords() {
       const box = document.getElementById('eKwList');
       const list = errandState.keywords || [];
-      if (!list.length) { box.innerHTML = '<span class="text-muted">目前 0 組生效中（哨兵 3 號自動休眠中）。</span>'; return; }
+      if (!list.length) { box.innerHTML = '<span class="text-muted">目前 0 組生效中（已自動暫停監測）。</span>'; return; }
       box.innerHTML = list.map(k => `
         <span class="badge rounded-pill text-bg-light border text-dark py-2 px-3 d-inline-flex align-items-center gap-2">
           <strong>${escapeHtml(k.keyword)}</strong>
@@ -190,7 +190,7 @@
 
       const list = getFilteredFeed();
       const box = document.getElementById('feedList');
-      if (!list.length) { box.innerHTML = '<div class="text-center py-4 text-muted small">尚無符合條件的跑腿原始資料。</div>'; return; }
+      if (!list.length) { box.innerHTML = '<div class="text-center py-4 text-muted small">目前沒有符合條件的原始貼文。</div>'; return; }
       const isStaff = (errandState.role === 'staff' || errandState.role === 'approver');
       const targetPage = isStaff ? 'staff.html' : 'review.html';
 
@@ -210,7 +210,7 @@
             <div class="small text-secondary mb-2" style="white-space:pre-wrap;">${escapeHtml(f.content)}</div>
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
               ${f.url ? `<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener" class="small text-decoration-none">🔗 開啟原文連結</a>` : '<span></span>'}
-              <a href="${prefillUrl}" class="btn btn-outline-primary btn-sm py-0 px-2">🚀 轉送${isStaff ? '幕僚台' : '本科補建'}立案</a>
+              <a href="${prefillUrl}" class="btn btn-outline-primary btn-sm py-0 px-2">🚀 轉送${isStaff ? '正式立案' : '本科補登'}</a>
             </div>
           </div>`;
       }).join('');
@@ -223,7 +223,7 @@
         body: JSON.stringify(Object.assign({ action: 'saveErrandKeywords', mode, items }, auth))
       });
       const json = await res.json();
-      showToast(json.ok ? `✅ 跑腿詞表已更新（生效 ${json.active_count ?? 0} 組）` : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      showToast(json.ok ? `✅ 追蹤詞表已更新（生效 ${json.active_count ?? 0} 組）` : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
       if (json.ok) await loadErrandData();
     }
 
@@ -255,7 +255,7 @@
         const box = document.getElementById('eCsvPreview');
         const isStaff = (errandState.role === 'staff' || errandState.role === 'approver');
         box.innerHTML = `<div class="mb-2">已解析 <strong>${pendingCsv.length}</strong> 筆：${pendingCsv.map(x => escapeHtml(x.keyword)).join('、')}</div>
-          <div class="d-flex gap-2"><button class="btn btn-primary btn-sm py-0 px-2" id="eCsvApp">追加合併</button>${isStaff ? '<button class="btn btn-outline-danger btn-sm py-0 px-2" id="eCsvRep">覆蓋全部</button>' : ''}<button class="btn btn-light border btn-sm py-0 px-2" id="eCsvCan">取消</button></div>`;
+          <div class="d-flex gap-2"><button class="btn btn-primary btn-sm py-0 px-2" id="eCsvApp">追加合併</button>${isStaff ? '<button class="btn btn-outline-danger btn-sm py-0 px-2" id="eCsvRep">取代現有清單</button>' : ''}<button class="btn btn-light border btn-sm py-0 px-2" id="eCsvCan">取消</button></div>`;
         box.classList.remove('d-none');
         document.getElementById('eCsvApp').addEventListener('click', () => { box.classList.add('d-none'); saveErrandKw('append', pendingCsv); });
         const rep = document.getElementById('eCsvRep'); if (rep) rep.addEventListener('click', () => { box.classList.add('d-none'); saveErrandKw('replace', pendingCsv); });
@@ -276,7 +276,7 @@
         body: JSON.stringify(Object.assign({ action: 'clearErrandFeed' }, auth))
       });
       const json = await res.json();
-      showToast(json.ok ? '✅ 已清空跑腿原始牆' : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      showToast(json.ok ? '✅ 已清空原始貼文牆' : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
       if (json.ok) await loadErrandData();
     });
 

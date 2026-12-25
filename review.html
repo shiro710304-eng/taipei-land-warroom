@@ -116,10 +116,10 @@
         <span id="caseCountBadge" class="badge rounded-pill text-bg-light border text-dark flex-shrink-0 d-none d-sm-inline">0 筆</span>
       </div>
       <div class="d-flex align-items-center gap-1 gap-md-2 flex-shrink-0">
-        <button id="openSelfIntakeBtn" class="btn btn-primary btn-sm px-2">＋ <span class="d-none d-sm-inline">交辦補建</span><span class="d-sm-none">補建</span></button>
-        <a id="openHelperCanvasBtn" href="https://share.gemini.google/yo7YZkFCVzWq" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm px-2" title="三合一前置研析小幫手">🧩<span class="d-none d-md-inline ms-1">前置研析</span></a>
-        <button id="openOfficeS2Btn" class="btn btn-outline-warning btn-sm px-2 d-none" title="哨兵 2 號臨時盯梢">🎯<span class="d-none d-md-inline ms-1">盯梢2號</span></button>
-        <a id="openOfficeS3Btn" href="errand.html" class="btn btn-outline-info btn-sm px-2 d-none" title="哨兵 3 號跑腿原始牆">🏃<span class="d-none d-md-inline ms-1">跑腿牆</span></a>
+        <button id="openSelfIntakeBtn" class="btn btn-primary btn-sm px-2">＋ <span class="d-none d-sm-inline">交辦補登</span><span class="d-sm-none">補登</span></button>
+        <a id="openHelperCanvasBtn" href="https://share.gemini.google/yo7YZkFCVzWq" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm px-2" title="AI 研析助手">🧩<span class="d-none d-md-inline ms-1">AI 研析助手</span></a>
+        <button id="openOfficeS2Btn" class="btn btn-outline-warning btn-sm px-2 d-none" title="專案追蹤詞">🎯<span class="d-none d-md-inline ms-1">專案追蹤詞</span></button>
+        <a id="openOfficeS3Btn" href="errand.html" class="btn btn-outline-info btn-sm px-2 d-none" title="原始貼文牆（僅供瀏覽）">📋<span class="d-none d-md-inline ms-1">原始貼文牆</span></a>
         <button id="refreshBtn" class="btn btn-outline-secondary btn-sm px-2" title="重新整理">🔄<span class="d-none d-md-inline ms-1">重新整理</span></button>
         <button id="logoutBtn" class="btn btn-link btn-sm text-muted text-decoration-none px-1 px-md-2">登出</button>
       </div>
@@ -140,7 +140,7 @@
           <button type="button" class="btn btn-outline-dark" data-role="CO">僅協辦</button>
         </div>
       </div>
-      <div class="small text-muted">顯示「已初審核可」、「觀察中」及本單位補建之交辦案。</div>
+      <div class="small text-muted">顯示「追蹤中」、「觀察中」及本單位補登之交辦案。</div>
     </div>
 
     <div id="toastArea" class="mb-3"></div>
@@ -171,13 +171,29 @@
     <div class="modal-dialog modal-lg">
       <div class="modal-content" style="border-radius:16px;">
         <div class="modal-header border-bottom-0 pb-1">
-          <h5 class="modal-title fw-bold">＋ 單位交辦補建（鎖定本單位）</h5>
+          <h5 class="modal-title fw-bold">＋ 單位交辦補登（鎖定本單位）</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body pt-2">
           <div class="alert alert-light border small py-2 mb-2">主辦單位已鎖定為：<strong id="lockedOfficeName"></strong>（送出後自動標記 <code>[科內交辦/待幕僚核]</code> 供幕僚納管）。</div>
           <div id="selfCollisionAlert" class="alert alert-warning small d-none"></div>
           <div class="row g-2">
+            <div class="col-12 mb-1">
+              <div class="p-2 rounded border bg-light">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                  <span class="small fw-semibold">📷 截圖／附圖（最多 3 張，可 Ctrl+V 貼上）</span>
+                  <div class="d-flex gap-1">
+                    <label class="btn btn-outline-secondary btn-sm py-0 px-2 mb-0" style="cursor:pointer;">
+                      📷 選擇／拍攝截圖
+                      <input type="file" id="siImageInput" accept="image/*" multiple class="d-none" />
+                    </label>
+                    <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 d-none" id="siAiPrefillBtn">✨ AI 讀圖預填</button>
+                  </div>
+                </div>
+                <div id="siImagePreview" class="d-flex flex-wrap gap-2"></div>
+                <div class="small text-muted mt-1" style="font-size:12px;">存於內部雲端，僅限驗證檢視；「AI 讀圖預填」不會取代已填寫的內容。</div>
+              </div>
+            </div>
             <div class="col-12">
               <label class="form-label small text-muted mb-1">案件標題 *</label>
               <input type="text" id="siTitle" class="form-control form-control-sm" placeholder="輸入交辦案件標題..." />
@@ -190,38 +206,33 @@
               <label class="form-label small text-muted mb-1">燈號</label>
               <select id="siLight" class="form-select form-select-sm"><option value="紅燈">紅燈</option><option value="黃燈" selected>黃燈</option><option value="綠燈">綠燈</option></select>
             </div>
-            <div class="col-12 col-md-6">
-              <label class="form-label small text-muted mb-1">無連結時・事件錨點詞（選填）</label>
-              <input type="text" id="siAnchor" class="form-control form-control-sm" placeholder="例：實價登錄, 預售屋" />
-            </div>
-            <div class="col-12 col-md-6">
-              <label class="form-label small text-muted mb-1">關聯既有案號（選填）</label>
-              <input type="text" id="siRelatedId" class="form-control form-control-sm" placeholder="例：TP20261219-uwt9" />
-            </div>
             <div class="col-12">
               <label class="form-label small text-muted mb-1">交辦內容／備註</label>
               <textarea id="siContent" class="form-control form-control-sm" rows="3" placeholder="簡述長官交辦重點..."></textarea>
-            <div class="mt-2 p-2 rounded border bg-light">
-              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                <span class="small fw-semibold">📷 附圖截圖（最多 3 張｜支援 Ctrl+V 貼圖或選檔）</span>
-                <div class="d-flex gap-1">
-                  <label class="btn btn-outline-secondary btn-sm py-0 px-2 mb-0" style="cursor:pointer;">
-                    📷 選擇／拍攝截圖
-                    <input type="file" id="siImageInput" accept="image/*" multiple class="d-none" />
-                  </label>
-                  <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 d-none" id="siAiPrefillBtn">✨ AI 讀圖預填</button>
+            </div>
+            <div class="col-12 mt-1">
+              <button class="btn btn-link p-0 text-decoration-none text-muted small" type="button" data-bs-toggle="collapse" data-bs-target="#siAdvancedCollapse">
+                ⚙️ 進階設定（關聯既有案號／無連結比對關鍵字） ▾
+              </button>
+              <div class="collapse mt-2" id="siAdvancedCollapse">
+                <div class="row g-2 p-2 rounded border bg-light">
+                  <div class="col-12 col-md-6">
+                    <label class="form-label small text-muted mb-1">比對關鍵字（無連結時選填）</label>
+                    <input type="text" id="siAnchor" class="form-control form-control-sm" placeholder="例：實價登錄, 預售屋" />
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label class="form-label small text-muted mb-1">關聯既有案號（選填）</label>
+                    <input type="text" id="siRelatedId" class="form-control form-control-sm" placeholder="例：TP20261219-uwt9" />
+                  </div>
                 </div>
               </div>
-              <div id="siImagePreview" class="d-flex flex-wrap gap-2"></div>
-              <div class="small text-muted mt-1" style="font-size:12px;">圖片將自動壓縮並存於私人雲端，僅限系統驗證檢視；點「AI 讀圖預填」不會覆蓋您已輸入的欄位。</div>
-            </div>
             </div>
           </div>
         </div>
         <div class="modal-footer border-top-0">
           <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">取消</button>
-          <button type="button" class="btn btn-warning btn-sm d-none" id="siForceBtn">仍強制補建</button>
-          <button type="button" class="btn btn-primary btn-sm" id="siSubmitBtn">送出補建</button>
+          <button type="button" class="btn btn-warning btn-sm d-none" id="siForceBtn">仍強制補登</button>
+          <button type="button" class="btn btn-primary btn-sm" id="siSubmitBtn">送出補登</button>
         </div>
       </div>
     </div>
@@ -244,15 +255,15 @@
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content" style="border-radius:16px;">
         <div class="modal-header border-bottom-0 pb-1">
-          <h6 class="modal-title fw-bold">🎯 哨兵 2 號臨時盯梢（本科授權有效至 <span id="officeS2ExpText"></span>）</h6>
+          <h6 class="modal-title fw-bold">🎯 專案追蹤詞設定（本科授權有效至 <span id="officeS2ExpText"></span>）</h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body pt-2 small">
           <div class="alert alert-light border py-2 px-3 mb-2">本科同時生效上限 <strong>3 組</strong>（預設 24h），僅可追加或刪除本單位關鍵字；抓回資料將自動進入戰情室 AI 初審。</div>
           <div class="row g-2 align-items-end mb-2">
             <div class="col-12 col-md-5"><label class="form-label text-muted mb-1">新增關鍵字（至少 2 字）</label><input type="text" id="os2KwInput" class="form-control form-control-sm" /></div>
-            <div class="col-6 col-md-3"><label class="form-label text-muted mb-1">盯梢時數</label><select id="os2TtlSel" class="form-select form-select-sm"><option value="12">12 小時</option><option value="24" selected>24 小時</option><option value="48">48 小時</option><option value="72">72 小時</option></select></div>
-            <div class="col-6 col-md-4"><button type="button" class="btn btn-primary btn-sm w-100" id="os2AddBtn">＋ 新增盯梢詞</button></div>
+            <div class="col-6 col-md-3"><label class="form-label text-muted mb-1">追蹤時數</label><select id="os2TtlSel" class="form-select form-select-sm"><option value="12">12 小時</option><option value="24" selected>24 小時</option><option value="48">48 小時</option><option value="72">72 小時</option></select></div>
+            <div class="col-6 col-md-4"><button type="button" class="btn btn-primary btn-sm w-100" id="os2AddBtn">＋ 新增追蹤詞</button></div>
           </div>
           <div id="os2WarnBox" class="alert alert-warning py-1 px-2 small d-none mb-2"></div>
           <div id="os2ListBox"></div>
@@ -410,7 +421,7 @@
         const isMain = c.main_unit === currentOffice;
         const flags = String(c.flags || '');
         const cnt = Number(c.media_count) || 1;
-        const heatBadge = cnt >= 3 ? `<button type="button" class="badge rounded-pill badge-heat-hot js-open-media" data-id="${cid}">🔥 擴散升溫 (${cnt}家) ?</button>` : (cnt === 2 ? `<button type="button" class="badge rounded-pill badge-heat-warm js-open-media" data-id="${cid}">📰 2家媒體 ?</button>` : '');
+        const heatBadge = cnt >= 3 ? `<button type="button" class="badge rounded-pill badge-heat-hot js-open-media" data-id="${cid}">🔥 擴散升溫 (${cnt}家) ▾</button>` : (cnt === 2 ? `<button type="button" class="badge rounded-pill badge-heat-warm js-open-media" data-id="${cid}">📰 2家媒體 ▾</button>` : '');
         const obsBadge = c.review_status === '觀察中' ? `<span class="badge rounded-pill text-bg-secondary">👁️ 觀察中</span>` : '';
         const selfBadge = flags.includes('[科內交辦/待幕僚核]') ? `<span class="badge rounded-pill text-bg-info text-dark">單位補建/待幕僚核</span>` : '';
         const myReview = (c.reviews_by_unit && c.reviews_by_unit[currentOffice]) || null;
@@ -445,16 +456,25 @@
             ${returnedBanner}${myLogBanner}
             <div class="collapse ${(myReview && !isReturned) ? '' : 'show'}" id="form_${cid}">
               <div class="row g-2 border-top pt-3 mt-1">
-                <div class="col-6 col-md-3"><label class="form-label small text-muted mb-1">澄清／發布狀態</label><select class="form-select form-select-sm js-action"><option value="ACK_DRAFT">認領／草擬中</option><option value="SUBMITTED_FOR_APPROVAL">已陳核</option><option value="CLARIFIED">擬澄清（待發言人核）</option><option value="OBSERVING">建議列入觀察</option><option value="TRANSFER_SUGGESTION">建議改派主辦</option><option value="MERGE_SUGGESTION">建議併案</option></select></div>
-                <div class="col-6 col-md-3"><label class="form-label small text-muted mb-1">建議燈號</label><select class="form-select form-select-sm js-light"><option value="">維持現狀</option><option value="紅燈">紅燈</option><option value="黃燈">黃燈</option><option value="綠燈">綠燈</option></select></div>
-                <div class="col-6 col-md-3"><label class="form-label small text-muted mb-1">建議改派主辦</label><select class="form-select form-select-sm js-transfer">${unitOptions.map(u => `<option value="${u}">${u || '不改派'}</option>`).join('')}</select></div>
-                <div class="col-6 col-md-3"><label class="form-label small text-muted mb-1">建議併同案號</label><input type="text" class="form-control form-control-sm js-merge-id" placeholder="例：TP20261219-uwt9" /></div>
-                <div class="col-12">
-                  <label class="form-label small text-muted mb-1">建議加掛協辦（可複選，不改主辦）</label>
-                  <div class="d-flex flex-wrap gap-1 js-add-co-box">${addCoCandidates.map(u => `<span class="badge rounded-pill px-2 py-1 add-co-chip" data-unit="${u}">${u}</span>`).join('')}</div>
+                <div class="col-12 col-md-4"><label class="form-label small text-muted mb-1">處理進度</label><select class="form-select form-select-sm js-action"><option value="ACK_DRAFT">認領／草擬中</option><option value="SUBMITTED_FOR_APPROVAL">已陳核</option><option value="CLARIFIED">擬澄清（待發言人核）</option><option value="OBSERVING">建議列入觀察</option><option value="TRANSFER_SUGGESTION">建議改派主辦</option><option value="MERGE_SUGGESTION">建議併案</option></select></div>
+                <div class="col-12 col-md-8 d-flex align-items-end">
+                  <button class="btn btn-link p-0 text-decoration-none text-muted small mb-1" type="button" data-bs-toggle="collapse" data-bs-target="#adv_${cid}">
+                    ⚙️ 權責與燈號建議（調燈／改派／協辦／併案） ▾
+                  </button>
                 </div>
-                <div class="col-12"><label class="form-label small text-muted mb-1">回覆草稿／澄清要點</label><textarea class="form-control form-control-sm js-draft" rows="2"></textarea></div>
-                <div class="col-12 col-md-8"><label class="form-label small text-muted mb-1">權責補充／備註</label><input type="text" class="form-control form-control-sm js-note" /></div>
+                <div class="col-12 collapse" id="adv_${cid}">
+                  <div class="row g-2 p-2 rounded border bg-light mb-1">
+                    <div class="col-6 col-md-4"><label class="form-label small text-muted mb-1">建議燈號</label><select class="form-select form-select-sm js-light"><option value="">維持現狀</option><option value="紅燈">紅燈</option><option value="黃燈">黃燈</option><option value="綠燈">綠燈</option></select></div>
+                    <div class="col-6 col-md-4"><label class="form-label small text-muted mb-1">建議改派主辦</label><select class="form-select form-select-sm js-transfer">${unitOptions.map(u => `<option value="${u}">${u || '不改派'}</option>`).join('')}</select></div>
+                    <div class="col-12 col-md-4"><label class="form-label small text-muted mb-1">建議併同案號</label><input type="text" class="form-control form-control-sm js-merge-id" placeholder="例：TP20261219-uwt9" /></div>
+                    <div class="col-12">
+                      <label class="form-label small text-muted mb-1">建議增列協辦（可複選）</label>
+                      <div class="d-flex flex-wrap gap-1 js-add-co-box">${addCoCandidates.map(u => `<span class="badge rounded-pill px-2 py-1 add-co-chip" data-unit="${u}">${u}</span>`).join('')}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12"><label class="form-label small text-muted mb-1">回覆內容／澄清要點</label><textarea class="form-control form-control-sm js-draft" rows="2"></textarea></div>
+                <div class="col-12 col-md-8"><label class="form-label small text-muted mb-1">備註（選填）</label><input type="text" class="form-control form-control-sm js-note" /></div>
                 <div class="col-12 col-md-4 d-flex align-items-end justify-content-end gap-2">${hasPendingOffice ? `<button type="button" class="btn btn-outline-warning text-dark btn-sm js-clear-pending-office" data-id="${cid}">移除待確認地所</button>` : ''}<button type="button" class="btn btn-primary btn-sm js-submit-review" data-id="${cid}">📤 送出回報</button></div>
               </div>
             </div>
