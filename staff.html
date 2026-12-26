@@ -152,11 +152,11 @@
 
   <div id="authOverlay" class="auth-overlay d-none">
     <div class="auth-box text-center">
-      <h5 class="fw-bold mb-2">🛠️ 幕僚初審與 AI 校正台</h5>
+      <h5 class="fw-bold mb-2"><i data-ico="wrench" data-ico-cls="wr-ico-blue"></i>幕僚初審與 AI 校正台</h5>
       <p class="text-muted small mb-4">請輸入幕僚通行碼</p>
       <div class="input-group input-group-lg mb-3">
         <input type="password" id="keyInput" class="form-control" placeholder="請輸入幕僚通行碼" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" />
-        <button class="btn pw-toggle-btn" type="button" id="togglePwBtn" title="顯示／隱藏通行碼" aria-label="顯示或隱藏通行碼">👁️</button>
+        <button class="btn pw-toggle-btn" type="button" id="togglePwBtn" title="顯示／隱藏通行碼" aria-label="顯示或隱藏通行碼"><i data-ico="eye" data-ico-cls="wr-ico-only"></i></button>
       </div>
       <div id="authError" class="text-danger small mb-3 d-none"></div>
       <button id="authSubmitBtn" class="btn btn-dark w-100 py-2">進入初審台</button>
@@ -168,39 +168,39 @@
     <div class="container-fluid px-3 px-md-4 flex-nowrap">
       <div class="d-flex align-items-center gap-2 text-truncate">
         <span class="fw-bold fs-6 fs-md-5 text-truncate" style="color:var(--accent-soft);">
-          🛠️ <span class="d-none d-md-inline">幕僚初審與 AI 校正台</span><span class="d-md-none">幕僚初審台</span>
+          <i data-ico="wrench" data-ico-cls="wr-ico-blue"></i><span class="d-none d-md-inline">幕僚初審與 AI 校正台</span><span class="d-md-none">幕僚初審台</span>
         </span>
         <span id="pendingCountBadge" class="badge rounded-pill text-bg-warning flex-shrink-0">待審 0</span>
-        <button id="urgentCrawlNavPill" type="button" class="btn btn-sm py-0 px-2 rounded-pill d-none flex-shrink-0" style="font-size:0.78rem; background:#EEF5FA; border:1px solid #B2CDE0; color:#1F4158;">⏳ 搜尋中</button>
+        <button id="urgentCrawlNavPill" type="button" class="btn btn-sm py-0 px-2 rounded-pill d-none flex-shrink-0" style="font-size:0.78rem; background:#EEF5FA; border:1px solid #B2CDE0; color:#1F4158;"><i data-ico="clock" data-ico-cls="wr-ico-amber"></i>搜尋中</button>
       </div>
 
       <!-- 電腦版完整工具列 -->
       <div class="d-none d-md-flex align-items-center gap-2 flex-shrink-0">
         <button id="openAssignBtn" class="btn btn-primary btn-sm">＋ 交辦立案</button>
         <div class="btn-group">
-          <button id="ingestNowBtn" type="button" class="btn btn-outline-success btn-sm dropdown-toggle" data-bs-toggle="dropdown">⚡ 立即收案</button>
+          <button id="ingestNowBtn" type="button" class="btn btn-outline-success btn-sm dropdown-toggle" data-bs-toggle="dropdown"><i data-ico="bolt" data-ico-cls="wr-ico-amber"></i>立即收案</button>
           <ul class="dropdown-menu dropdown-menu-end small">
-            <li><button class="dropdown-item js-ingest-trigger" data-target="all">⚡ 立即更新全部來源</button></li>
+            <li><button class="dropdown-item js-ingest-trigger" data-target="all"><i data-ico="bolt" data-ico-cls="wr-ico-amber"></i>立即更新全部來源</button></li>
             <li><hr class="dropdown-divider"></li>
-            <li><button class="dropdown-item js-ingest-trigger" data-target="word">📄 每日輿情 Word</button></li>
-            <li><button class="dropdown-item js-ingest-trigger" data-target="txt">💬 LINE 對話紀錄（近 3 天）</button></li>
-            <li><button class="dropdown-item js-ingest-trigger" data-target="muse">📡 抓取社群監測資料</button></li>
-            <li><button class="dropdown-item js-ingest-trigger" data-target="press">📰 官網新聞稿</button></li>
+            <li><button class="dropdown-item js-ingest-trigger" data-target="word"><i data-ico="file-text"></i>每日輿情 Word</button></li>
+            <li><button class="dropdown-item js-ingest-trigger" data-target="txt"><i data-ico="message"></i>LINE 對話紀錄（近 3 天）</button></li>
+            <li><button class="dropdown-item js-ingest-trigger" data-target="muse"><i data-ico="radio"></i>抓取社群監測資料</button></li>
+            <li><button class="dropdown-item js-ingest-trigger" data-target="press"><i data-ico="newspaper"></i>官網新聞稿</button></li>
             <li><hr class="dropdown-divider"></li>
-            <li><button class="dropdown-item fw-semibold text-primary" id="openTempCrawlBtn">🔍 關鍵字即時搜尋（新聞＋Threads）</button></li>
+            <li><button class="dropdown-item fw-semibold text-primary" id="openTempCrawlBtn"><i data-ico="search" data-ico-cls="wr-ico-blue"></i>關鍵字即時搜尋（新聞＋Threads）</button></li>
           </ul>
         </div>
         <div class="btn-group">
-          <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown">🛡️ 監測設定</button>
+          <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown"><i data-ico="shield" data-ico-cls="wr-ico-blue"></i>監測設定</button>
           <ul class="dropdown-menu dropdown-menu-end small">
-            <li><button class="dropdown-item fw-semibold text-primary" id="openSentinelHubBtn">🛡️ 監測設定（關鍵字與授權）</button></li>
-            <li><a class="dropdown-item" href="errand.html">📋 原始貼文牆（僅供瀏覽）</a></li>
+            <li><button class="dropdown-item fw-semibold text-primary" id="openSentinelHubBtn"><i data-ico="shield" data-ico-cls="wr-ico-blue"></i>監測設定（關鍵字與授權）</button></li>
+            <li><a class="dropdown-item" href="errand.html"><i data-ico="clipboard"></i>原始貼文牆（僅供瀏覽）</a></li>
           </ul>
         </div>
-        <a id="openHelperCanvasBtn" href="https://share.gemini.google/yo7YZkFCVzWq" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">🧩 AI 研析助手</a>
-        <button id="openGuideTopBtn" class="btn btn-outline-info btn-sm">❓ 分工速查</button>
-        <button id="refreshBtn" class="btn btn-outline-secondary btn-sm">🔄 重新整理</button>
-        <a href="index.html" class="btn btn-outline-dark btn-sm">🏛️ 總覽看板</a>
+        <a id="openHelperCanvasBtn" href="https://share.gemini.google/yo7YZkFCVzWq" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm"><i data-ico="sparkles" data-ico-cls="wr-ico-blue"></i>AI 研析助手</a>
+        <button id="openGuideTopBtn" class="btn btn-outline-info btn-sm"><i data-ico="help"></i>分工速查</button>
+        <button id="refreshBtn" class="btn btn-outline-secondary btn-sm"><i data-ico="refresh"></i>重新整理</button>
+        <a href="index.html" class="btn btn-outline-dark btn-sm"><i data-ico="dashboard"></i>總覽看板</a>
         <button id="logoutBtn" class="btn btn-link btn-sm text-muted text-decoration-none px-1">登出</button>
       </div>
 
@@ -208,24 +208,24 @@
       <div class="d-flex d-md-none align-items-center gap-1 flex-shrink-0">
         <button id="openAssignBtnMobile" class="btn btn-primary btn-sm px-2">＋ 交辦</button>
         <div class="btn-group">
-          <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle px-2" data-bs-toggle="dropdown" aria-expanded="false">☰ 更多</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle px-2" data-bs-toggle="dropdown" aria-expanded="false"><i data-ico="menu"></i>更多</button>
           <ul class="dropdown-menu dropdown-menu-end small shadow-sm">
-            <li><button class="dropdown-item" id="refreshBtnMobile">🔄 重新整理</button></li>
-            <li><a class="dropdown-item" href="index.html">🏛️ 總覽看板</a></li>
-            <li><button class="dropdown-item fw-semibold text-primary" id="openSentinelHubBtnMobile">🛡️ 監測設定（關鍵字與授權）</button></li>
-            <li><a class="dropdown-item" href="errand.html">📋 原始貼文牆（僅供瀏覽）</a></li>
-            <li><a class="dropdown-item fw-semibold text-primary" id="openHelperCanvasBtnMobile" href="https://share.gemini.google/yo7YZkFCVzWq" target="_blank" rel="noopener">🧩 AI 研析助手</a></li>
-            <li><button class="dropdown-item" id="openGuideTopBtnMobile">❓ 分工速查</button></li>
+            <li><button class="dropdown-item" id="refreshBtnMobile"><i data-ico="refresh"></i>重新整理</button></li>
+            <li><a class="dropdown-item" href="index.html"><i data-ico="dashboard"></i>總覽看板</a></li>
+            <li><button class="dropdown-item fw-semibold text-primary" id="openSentinelHubBtnMobile"><i data-ico="shield" data-ico-cls="wr-ico-blue"></i>監測設定（關鍵字與授權）</button></li>
+            <li><a class="dropdown-item" href="errand.html"><i data-ico="clipboard"></i>原始貼文牆（僅供瀏覽）</a></li>
+            <li><a class="dropdown-item fw-semibold text-primary" id="openHelperCanvasBtnMobile" href="https://share.gemini.google/yo7YZkFCVzWq" target="_blank" rel="noopener"><i data-ico="sparkles" data-ico-cls="wr-ico-blue"></i>AI 研析助手</a></li>
+            <li><button class="dropdown-item" id="openGuideTopBtnMobile"><i data-ico="help"></i>分工速查</button></li>
             <li><hr class="dropdown-divider"></li>
-            <li><h6 class="dropdown-header py-1">⚡ 立即收案</h6></li>
-            <li><button class="dropdown-item js-ingest-trigger" data-target="all">⚡ 立即更新全部來源</button></li>
-            <li><button class="dropdown-item js-ingest-trigger" data-target="word">📄 每日輿情 Word</button></li>
-            <li><button class="dropdown-item js-ingest-trigger" data-target="txt">💬 LINE 對話紀錄（近 3 天）</button></li>
-            <li><button class="dropdown-item js-ingest-trigger" data-target="muse">📡 抓取社群監測資料</button></li>
-            <li><button class="dropdown-item js-ingest-trigger" data-target="press">📰 官網新聞稿</button></li>
-            <li><button class="dropdown-item fw-semibold text-primary" id="openTempCrawlBtnMobile">🔍 關鍵字即時搜尋（新聞＋Threads）</button></li>
+            <li><h6 class="dropdown-header py-1"><i data-ico="bolt" data-ico-cls="wr-ico-amber"></i>立即收案</h6></li>
+            <li><button class="dropdown-item js-ingest-trigger" data-target="all"><i data-ico="bolt" data-ico-cls="wr-ico-amber"></i>立即更新全部來源</button></li>
+            <li><button class="dropdown-item js-ingest-trigger" data-target="word"><i data-ico="file-text"></i>每日輿情 Word</button></li>
+            <li><button class="dropdown-item js-ingest-trigger" data-target="txt"><i data-ico="message"></i>LINE 對話紀錄（近 3 天）</button></li>
+            <li><button class="dropdown-item js-ingest-trigger" data-target="muse"><i data-ico="radio"></i>抓取社群監測資料</button></li>
+            <li><button class="dropdown-item js-ingest-trigger" data-target="press"><i data-ico="newspaper"></i>官網新聞稿</button></li>
+            <li><button class="dropdown-item fw-semibold text-primary" id="openTempCrawlBtnMobile"><i data-ico="search" data-ico-cls="wr-ico-blue"></i>關鍵字即時搜尋（新聞＋Threads）</button></li>
             <li><hr class="dropdown-divider"></li>
-            <li><button class="dropdown-item text-danger" id="logoutBtnMobile">登出</button></li>
+            <li><button class="dropdown-item text-danger" id="logoutBtnMobile"><i data-ico="logout" data-ico-cls="wr-ico-red"></i>登出</button></li>
           </ul>
         </div>
       </div>
@@ -235,13 +235,13 @@
   <main class="container py-3 py-md-4" style="max-width:1040px;">
     <div class="tabs-scroll-wrap mb-3">
       <ul class="nav nav-pills status-tabs-scroll" id="statusTabs">
-        <li class="nav-item"><button class="nav-link active btn-sm" data-status="待幕僚初審">⏳ <span class="d-none d-md-inline">待幕僚初審</span><span class="d-md-none">待初審</span><span id="pendingTabBadge" class="tab-cnt-pill d-none">0</span></button></li>
-        <li class="nav-item"><button class="nav-link btn-sm" data-status="待發言人裁示">⚖️ <span class="d-none d-md-inline">待發言人裁示</span><span class="d-md-none">待裁示</span> <span id="spokespersonBadge" class="badge rounded-pill text-bg-danger d-none ms-1">0</span></button></li>
-        <li class="nav-item"><button class="nav-link btn-sm" data-status="已初審核可">✅ <span class="d-none d-md-inline">追蹤中（已派案）</span><span class="d-md-none">追蹤中</span><span id="trackingTabBadge" class="tab-cnt-pill d-none">0</span></button></li>
-        <li class="nav-item"><button class="nav-link btn-sm" data-status="觀察中">👁️ 觀察中 <span id="observingBadge" class="tab-cnt-pill d-none">0</span></button></li>
-        <li class="nav-item"><button class="nav-link btn-sm" data-status="已解決">📦 已結案</button></li>
-        <li class="nav-item"><button class="nav-link btn-sm" data-status="ALL">📋 <span class="d-none d-md-inline">全部案件</span><span class="d-md-none">全部</span></button></li>
-        <li class="nav-item"><button class="nav-link btn-sm" data-status="PRESS_RELEASES">📢 <span class="d-none d-md-inline">新聞稿追蹤</span><span class="d-md-none">新聞稿</span> <span id="pressBadge" class="badge rounded-pill text-bg-info d-none ms-1">0</span></button></li>
+        <li class="nav-item"><button class="nav-link active btn-sm" data-status="待幕僚初審"><i data-ico="clock" data-ico-cls="wr-ico-amber"></i><span class="d-none d-md-inline">待幕僚初審</span><span class="d-md-none">待初審</span><span id="pendingTabBadge" class="tab-cnt-pill d-none">0</span></button></li>
+        <li class="nav-item"><button class="nav-link btn-sm" data-status="待發言人裁示"><i data-ico="scale"></i><span class="d-none d-md-inline">待發言人裁示</span><span class="d-md-none">待裁示</span> <span id="spokespersonBadge" class="badge rounded-pill text-bg-danger d-none ms-1">0</span></button></li>
+        <li class="nav-item"><button class="nav-link btn-sm" data-status="已初審核可"><i data-ico="check" data-ico-cls="wr-ico-green"></i><span class="d-none d-md-inline">追蹤中（已派案）</span><span class="d-md-none">追蹤中</span><span id="trackingTabBadge" class="tab-cnt-pill d-none">0</span></button></li>
+        <li class="nav-item"><button class="nav-link btn-sm" data-status="觀察中"><i data-ico="eye"></i>觀察中 <span id="observingBadge" class="tab-cnt-pill d-none">0</span></button></li>
+        <li class="nav-item"><button class="nav-link btn-sm" data-status="已解決"><i data-ico="archive"></i>已結案</button></li>
+        <li class="nav-item"><button class="nav-link btn-sm" data-status="ALL"><i data-ico="clipboard"></i><span class="d-none d-md-inline">全部案件</span><span class="d-md-none">全部</span></button></li>
+        <li class="nav-item"><button class="nav-link btn-sm" data-status="PRESS_RELEASES"><i data-ico="megaphone"></i><span class="d-none d-md-inline">新聞稿追蹤</span><span class="d-md-none">新聞稿</span> <span id="pressBadge" class="badge rounded-pill text-bg-info d-none ms-1">0</span></button></li>
       </ul>
     </div>
 
@@ -250,9 +250,9 @@
       <div class="row g-2 align-items-center">
         <div class="col-12 col-md-4">
           <div class="input-group input-group-sm">
-            <span class="input-group-text bg-white border-end-0 text-muted">🔍</span>
+            <span class="input-group-text bg-white border-end-0 text-muted"><i data-ico="search" data-ico-cls="wr-ico-only"></i></span>
             <input type="text" id="globalSearchInput" class="form-control border-start-0" placeholder="搜尋標題、案號、單位或回覆（空格可查多詞）" />
-            <button type="button" id="globalSearchClearBtn" class="btn btn-outline-secondary d-none" title="清除搜尋">✕</button>
+            <button type="button" id="globalSearchClearBtn" class="btn btn-outline-secondary d-none" title="清除搜尋">&times;</button>
           </div>
         </div>
         <div class="col-6 col-md-2">
@@ -266,10 +266,10 @@
           </select>
         </div>
         <div class="col-12 col-md-4 d-flex flex-wrap gap-1 align-items-center justify-content-md-end">
-          <span class="gsearch-chip" data-tag="RED">🔴 紅燈</span>
-          <span class="gsearch-chip" data-tag="CLARIFIED">🛡️ 已澄清</span>
-          <span class="gsearch-chip" data-tag="ASSIGNED">📌 交辦</span>
-          <span class="gsearch-chip" data-tag="HOT">🔥 升溫</span>
+          <span class="gsearch-chip" data-tag="RED"><i data-ico="dot-red"></i>紅燈</span>
+          <span class="gsearch-chip" data-tag="CLARIFIED"><i data-ico="shield" data-ico-cls="wr-ico-blue"></i>已澄清</span>
+          <span class="gsearch-chip" data-tag="ASSIGNED"><i data-ico="pin" data-ico-cls="wr-ico-blue"></i>交辦</span>
+          <span class="gsearch-chip" data-tag="HOT"><i data-ico="flame" data-ico-cls="wr-ico-red"></i>升溫</span>
         </div>
       </div>
       <div id="globalSearchStatus" class="small text-primary mt-2 d-none"></div>
@@ -295,7 +295,7 @@
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="small text-muted">軌道 A（官網例行稿・7天）＋ 軌道 B（澄清稿・72小時反噬追蹤）</div>
         <div class="d-flex gap-2">
-          <button type="button" class="btn btn-outline-success btn-sm js-ingest-trigger" data-target="press">🔄 抓取官網新聞稿</button>
+          <button type="button" class="btn btn-outline-success btn-sm js-ingest-trigger" data-target="press"><i data-ico="refresh"></i>抓取官網新聞稿</button>
           <button type="button" class="btn btn-primary btn-sm" id="openNewPressBtn">＋ 登記新聞稿／澄清稿</button>
         </div>
       </div>
@@ -330,7 +330,7 @@
           <span class="small fw-bold" style="color:#1F4158;" id="floatingBatchCount">已選 0 筆</span>
           <button type="button" class="btn btn-link btn-sm text-muted text-decoration-none p-0" id="floatingBatchClearBtn">清除勾選</button>
         </div>
-        <button type="button" class="btn btn-primary btn-sm px-3" id="openBatchNotifyBtn" disabled>📋 產製 TaipeiON 通知 (0)</button>
+        <button type="button" class="btn btn-primary btn-sm px-3" id="openBatchNotifyBtn" disabled><i data-ico="clipboard"></i>產製 TaipeiON 通知 (0)</button>
       </div>
     </div>
   </main>
@@ -340,14 +340,14 @@
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content" style="border-radius:16px;">
         <div class="modal-header border-bottom-0 pb-1">
-          <h5 class="modal-title fw-bold">📋 TaipeiON 批次通報清單</h5>
+          <h5 class="modal-title fw-bold"><i data-ico="clipboard"></i>TaipeiON 批次通報清單</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body pt-2">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
             <div class="btn-group btn-group-sm" role="group" id="batchModeSwitch">
-              <button type="button" class="btn btn-primary active" data-mode="detail">📌 詳細版（依單位列案名）</button>
-              <button type="button" class="btn btn-outline-primary" data-mode="simple">⚡ 簡單版（純權管點名）</button>
+              <button type="button" class="btn btn-primary active" data-mode="detail"><i data-ico="pin" data-ico-cls="wr-ico-blue"></i>詳細版（依單位列案名）</button>
+              <button type="button" class="btn btn-outline-primary" data-mode="simple"><i data-ico="bolt" data-ico-cls="wr-ico-amber"></i>簡單版（純權管點名）</button>
             </div>
             <span id="batchModalMeta" class="small text-muted"></span>
           </div>
@@ -356,7 +356,7 @@
         </div>
         <div class="modal-footer border-top-0">
           <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button>
-          <button type="button" class="btn btn-primary btn-sm" id="copyBatchNotifyBtn">📋 一鍵複製通知文字</button>
+          <button type="button" class="btn btn-primary btn-sm" id="copyBatchNotifyBtn"><i data-ico="clipboard"></i>一鍵複製通知文字</button>
         </div>
       </div>
     </div>
@@ -368,7 +368,7 @@
     <div class="modal-dialog modal-lg">
       <div class="modal-content" style="border-radius:16px;">
         <div class="modal-header border-bottom-0 pb-1">
-          <h5 class="modal-title fw-bold">📢 登記新聞稿／澄清稿追蹤</h5>
+          <h5 class="modal-title fw-bold"><i data-ico="megaphone"></i>登記新聞稿／澄清稿追蹤</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body pt-2">
@@ -402,13 +402,13 @@
             <div class="col-12 mb-1">
               <div class="p-2 rounded border bg-light" id="asPasteZone">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                  <span class="small fw-semibold">📷 截圖／附圖（最多 3 張，可 Ctrl+V 貼上）</span>
+                  <span class="small fw-semibold"><i data-ico="camera"></i>截圖／附圖（最多 3 張，可 Ctrl+V 貼上）</span>
                   <div class="d-flex gap-1">
                     <label class="btn btn-outline-secondary btn-sm py-0 px-2 mb-0" style="cursor:pointer;">
-                      📷 選擇／拍攝截圖
+                      <i data-ico="camera"></i>選擇／拍攝截圖
                       <input type="file" id="asImageInput" accept="image/*" multiple class="d-none" />
                     </label>
-                    <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 d-none" id="asAiPrefillBtn">✨ AI 讀圖預填</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 d-none" id="asAiPrefillBtn"><i data-ico="sparkles" data-ico-cls="wr-ico-blue"></i>AI 讀圖預填</button>
                   </div>
                 </div>
                 <div id="asImagePreview" class="d-flex flex-wrap gap-2"></div>
@@ -424,7 +424,7 @@
             <div class="col-12"><label class="form-label small text-muted mb-1">交辦內容／截圖文字摘要</label><textarea id="asContent" class="form-control form-control-sm" rows="3"></textarea></div>
             <div class="col-12 mt-1">
               <button class="btn btn-link p-0 text-decoration-none text-muted small" type="button" data-bs-toggle="collapse" data-bs-target="#asAdvancedCollapse">
-                ⚙️ 進階設定（關聯既有案號／無連結比對關鍵字） ▾
+                <i data-ico="sliders"></i>進階設定（關聯既有案號／無連結比對關鍵字） ▾
               </button>
               <div class="collapse mt-2" id="asAdvancedCollapse">
                 <div class="row g-2 p-2 rounded border bg-light">
@@ -450,7 +450,7 @@
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content" style="border-radius:16px;">
         <div class="modal-header border-bottom-0 pb-1">
-          <h6 class="modal-title fw-bold">🖼️ 案件附圖檢視（私人雲端驗證代理）</h6>
+          <h6 class="modal-title fw-bold"><i data-ico="image"></i>案件附圖檢視（私人雲端驗證代理）</h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body pt-2 text-center" id="imageViewerBody"></div>
@@ -464,7 +464,7 @@
   <div class="modal fade" id="mediaLinksModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content" style="border-radius:16px;">
-        <div class="modal-header border-bottom-0 pb-1"><h6 class="modal-title fw-bold">📡 累計報導媒體清單</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header border-bottom-0 pb-1"><h6 class="modal-title fw-bold"><i data-ico="radio"></i>累計報導媒體清單</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
         <div class="modal-body pt-2" id="mediaLinksModalBody"></div>
         <div class="modal-footer border-top-0"><button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button></div>
       </div>
@@ -476,7 +476,7 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content" style="border-radius:16px;">
         <div class="modal-header border-bottom-0 pb-1">
-          <h6 class="modal-title fw-bold">🔗 併入其他案件</h6>
+          <h6 class="modal-title fw-bold"><i data-ico="link"></i>併入其他案件</h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body pt-2 small">
@@ -502,7 +502,7 @@
   <div class="modal fade" id="guideModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content" style="border-radius:16px;">
-        <div class="modal-header border-bottom-0 pb-1"><h5 class="modal-title fw-bold">📘 局內權責分工速查</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header border-bottom-0 pb-1"><h5 class="modal-title fw-bold"><i data-ico="book" data-ico-cls="wr-ico-blue"></i>局內權責分工速查</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
         <div class="modal-body pt-2 small">
           <table class="table table-sm table-bordered"><tbody id="guideMainUnitBody">
             <tr data-unit="測繪科"><td class="fw-bold" style="width:130px;">測繪科</td><td>地籍測量、重測、鑑界、圖資。</td></tr>
@@ -528,12 +528,12 @@
 
   
 
-  <!-- v4.19 ⚖️ 請發言人裁示防誤觸確認 Modal -->
+  <!-- v4.19 請發言人裁示防誤觸確認 Modal -->
   <div class="modal fade" id="confirmEscalateModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content" style="border-radius:16px;">
         <div class="modal-header border-bottom-0 pb-1">
-          <h6 class="modal-title fw-bold">⚖️ 確認轉呈發言人裁示</h6>
+          <h6 class="modal-title fw-bold"><i data-ico="scale"></i>確認轉呈發言人裁示</h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body pt-2 small">
@@ -546,7 +546,7 @@
         </div>
         <div class="modal-footer border-top-0">
           <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">取消</button>
-          <button type="button" class="btn btn-warning btn-sm fw-semibold" id="confirmEscalateProceedBtn">⚖️ 確認轉呈發言人</button>
+          <button type="button" class="btn btn-warning btn-sm fw-semibold" id="confirmEscalateProceedBtn"><i data-ico="scale"></i>確認轉呈發言人</button>
         </div>
       </div>
     </div>
@@ -557,7 +557,7 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content" style="border-radius:16px;">
         <div class="modal-header border-bottom-0 pb-1">
-          <h6 class="modal-title fw-bold">📦 確認批次歸檔</h6>
+          <h6 class="modal-title fw-bold"><i data-ico="archive"></i>確認批次歸檔</h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body pt-2 small" id="confirmNoiseModalBody"></div>
@@ -574,7 +574,7 @@
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content" style="border-radius:16px;">
         <div class="modal-header border-bottom-0 pb-1">
-          <h6 class="modal-title fw-bold">🔍 關鍵字即時搜尋（新聞＋Threads）</h6>
+          <h6 class="modal-title fw-bold"><i data-ico="search" data-ico-cls="wr-ico-blue"></i>關鍵字即時搜尋（新聞＋Threads）</h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body pt-2 small">
@@ -595,41 +595,41 @@
             <div class="col-12 col-md-6">
               <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="tempCrawlRunNews" checked />
-                <label class="form-check-label" for="tempCrawlRunNews">📰 立即執行新聞即時搜尋</label>
+                <label class="form-check-label" for="tempCrawlRunNews"><i data-ico="newspaper"></i>立即執行新聞即時搜尋</label>
               </div>
             </div>
             <div class="col-12 col-md-6">
               <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="tempCrawlRunThreads" checked />
-                <label class="form-check-label" for="tempCrawlRunThreads">🧵 立即執行 Threads 即時搜尋（最新 20 篇＋留言追蹤）</label>
+                <label class="form-check-label" for="tempCrawlRunThreads"><i data-ico="at-sign" data-ico-cls="wr-ico-blue"></i>立即執行 Threads 即時搜尋（最新 20 篇＋留言追蹤）</label>
               </div>
             </div>
             <div class="col-12 col-md-6">
               <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="tempCrawlSyncMuse" checked />
-                <label class="form-check-label" for="tempCrawlSyncMuse">📡 同步寫入臨時監測詞表（24h）</label>
+                <label class="form-check-label" for="tempCrawlSyncMuse"><i data-ico="radio"></i>同步寫入臨時監測詞表（24h）</label>
               </div>
             </div>
             <div class="col-12 col-md-6">
               <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="tempCrawlNotifyLine" checked />
-                <label class="form-check-label" for="tempCrawlNotifyLine">💬 完成後自動推播結果至 LINE 小群</label>
+                <label class="form-check-label" for="tempCrawlNotifyLine"><i data-ico="message"></i>完成後自動推播結果至 LINE 小群</label>
               </div>
             </div>
           </div>
-          <div id="tempCrawlCostHint" class="text-muted mb-3" style="font-size:12px;">💡 預估：Threads 即時搜尋單詞最新 20 篇（約 $0.05／詞），完成後自動匯入待初審；LINE 小群亦可直接輸入 <code>#急爬 關鍵字</code>。</div>
+          <div id="tempCrawlCostHint" class="text-muted mb-3" style="font-size:12px;"><i data-ico="bulb" data-ico-cls="wr-ico-amber"></i>預估：Threads 即時搜尋單詞最新 20 篇（約 $0.05／詞），完成後自動匯入待初審；LINE 小群亦可直接輸入 <code>#急爬 關鍵字</code>。</div>
 
           <div class="border-top pt-3">
             <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="fw-bold" style="color:#4A6B82;">📋 最近 10 次即時搜尋紀錄</span>
-              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="refreshUrgentLogsBtn" style="font-size:12px;">🔄 更新狀態</button>
+              <span class="fw-bold" style="color:#4A6B82;"><i data-ico="clipboard"></i>最近 10 次即時搜尋紀錄</span>
+              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="refreshUrgentLogsBtn" style="font-size:12px;"><i data-ico="refresh"></i>更新狀態</button>
             </div>
             <div id="urgentCrawlLogList" class="small text-muted">載入紀錄中...</div>
           </div>
         </div>
         <div class="modal-footer border-top-0">
           <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button>
-          <button type="button" class="btn btn-primary btn-sm" id="tempCrawlSubmitBtn">⚡ 立即開始搜尋</button>
+          <button type="button" class="btn btn-primary btn-sm" id="tempCrawlSubmitBtn"><i data-ico="bolt" data-ico-cls="wr-ico-amber"></i>立即開始搜尋</button>
         </div>
       </div>
     </div>
@@ -638,7 +638,7 @@
   <div class="modal fade" id="compareModal" tabindex="-1">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
       <div class="modal-content" style="border-radius:16px;">
-        <div class="modal-header border-bottom-0 pb-1"><h5 class="modal-title fw-bold">🔍 同案比對確認</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header border-bottom-0 pb-1"><h5 class="modal-title fw-bold"><i data-ico="search" data-ico-cls="wr-ico-blue"></i>同案比對確認</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
         <div class="modal-body" id="compareModalBody"></div>
         <div class="modal-footer border-top-0"><button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button></div>
       </div>
@@ -646,13 +646,13 @@
   </div>
 
 
-  <!-- v4.19 🛡️ 哨兵指揮中心 Modal（哨兵2號＋海巡1號＋主庫核心詞＋業務科臨時授權） -->
+  <!-- v4.19 監測設定 Modal -->
   <div class="modal fade" id="sentinelHubModal" tabindex="-1">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
       <div class="modal-content" style="border-radius:16px;">
         <div class="modal-header border-bottom-0 pb-1">
           <div class="d-flex flex-wrap align-items-center gap-2">
-            <h5 class="modal-title fw-bold mb-0">🛡️ 監測設定</h5>
+            <h5 class="modal-title fw-bold mb-0"><i data-ico="shield" data-ico-cls="wr-ico-blue"></i>監測設定</h5>
             <span id="shRoleBadge" class="badge rounded-pill text-bg-primary">幕僚</span>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -662,7 +662,7 @@
           <div class="border rounded-3 p-2 mb-3" style="background:#FAF7F0;">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
               <button class="btn btn-link p-0 text-decoration-none text-dark fw-bold small" type="button" data-bs-toggle="collapse" data-bs-target="#shOfficeAuthCollapse">
-                🏢 業務科臨時借用授權（專案追蹤詞／原始貼文牆・到期自動收回） ▾
+                <i data-ico="building"></i>業務科臨時借用授權（專案追蹤詞／原始貼文牆・到期自動收回） ▾
               </button>
               <div id="shActiveAuthSummary" class="small text-muted">載入中...</div>
             </div>
@@ -670,7 +670,7 @@
               <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                 <div class="form-check form-switch mb-0">
                   <input class="form-check-input" type="checkbox" id="shDelegateStaffSwitch" />
-                  <label class="form-check-label fw-semibold" for="shDelegateStaffSwitch">🔑 授權幕僚（STAFF_KEY）可代開業務科 2／3 號臨時權限</label>
+                  <label class="form-check-label fw-semibold" for="shDelegateStaffSwitch"><i data-ico="key" data-ico-cls="wr-ico-amber"></i>授權幕僚（STAFF_KEY）可代開業務科 2／3 號臨時權限</label>
                 </div>
                 <span id="shDelegateHint" class="text-muted" style="font-size:12px;">（僅發言人可切換）</span>
               </div>
@@ -678,8 +678,8 @@
                 <div class="col-6 col-md-3">
                   <label class="form-label text-muted mb-1">開放哨兵</label>
                   <select id="shAuthSentinelSel" class="form-select form-select-sm">
-                    <option value="3">📋 原始貼文牆（僅供瀏覽・最安全）</option>
-                    <option value="2">🎯 專案追蹤詞（進戰情室・單科限3組）</option>
+                    <option value="3">原始貼文牆（僅供瀏覽・最安全）</option>
+                    <option value="2">專案追蹤詞（進戰情室・單科限3組）</option>
                   </select>
                 </div>
                 <div class="col-6 col-md-3">
@@ -691,7 +691,7 @@
                   </select>
                 </div>
                 <div class="col-12 col-md-6 text-md-end">
-                  <button type="button" class="btn btn-primary btn-sm" id="shApplyOfficeAuthBtn">✅ 套用勾選單位授權</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="shApplyOfficeAuthBtn"><i data-ico="check" data-ico-cls="wr-ico-green"></i>套用勾選單位授權</button>
                 </div>
                 <div class="col-12">
                   <div class="d-flex flex-wrap gap-1" id="shOfficeChipsBox"></div>
@@ -703,9 +703,9 @@
 
           <!-- 三分頁導覽 -->
           <ul class="nav nav-tabs mb-3" id="sentinelHubTabs" role="tablist">
-            <li class="nav-item"><button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#shTabS2" type="button">🎯 專案追蹤詞（限時監測）</button></li>
-            <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#shTabS1" type="button">🛡️ 常駐監測詞（海巡 1 號）</button></li>
-            <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#shTabCore" type="button">📚 主庫核心詞（分層授權）</button></li>
+            <li class="nav-item"><button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#shTabS2" type="button"><i data-ico="target" data-ico-cls="wr-ico-blue"></i>專案追蹤詞（限時監測）</button></li>
+            <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#shTabS1" type="button"><i data-ico="shield" data-ico-cls="wr-ico-blue"></i>常駐監測詞（海巡 1 號）</button></li>
+            <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#shTabCore" type="button"><i data-ico="book"></i>主庫核心詞（分層授權）</button></li>
           </ul>
 
           <div class="tab-content">
@@ -720,11 +720,11 @@
               <div id="s2WarnBox" class="alert alert-warning py-1 px-2 small d-none mb-2"></div>
               <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                 <div class="d-flex flex-wrap gap-1">
-                  <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="s2DownloadSampleBtn">📥 範例 CSV</button>
-                  <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="s2ExportCsvBtn">📤 匯出 CSV</button>
-                  <label class="btn btn-outline-primary btn-sm py-0 px-2 mb-0" style="cursor:pointer;">📂 匯入 CSV<input type="file" id="s2ImportCsvInput" accept=".csv,text/csv" class="d-none" /></label>
+                  <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="s2DownloadSampleBtn"><i data-ico="download"></i>範例 CSV</button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="s2ExportCsvBtn"><i data-ico="upload"></i>匯出 CSV</button>
+                  <label class="btn btn-outline-primary btn-sm py-0 px-2 mb-0" style="cursor:pointer;"><i data-ico="folder"></i>匯入 CSV<input type="file" id="s2ImportCsvInput" accept=".csv,text/csv" class="d-none" /></label>
                 </div>
-                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" id="s2ClearAllBtn">🧹 清空清單（暫停監測）</button>
+                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" id="s2ClearAllBtn"><i data-ico="eraser"></i>清空清單（暫停監測）</button>
               </div>
               <div id="s2CsvPreviewBox" class="border rounded p-2 bg-light mb-2 d-none"></div>
               <div id="s2ListBox" class="mb-3"></div>
@@ -732,7 +732,7 @@
               <!-- 過寬詞防呆膠囊管理 -->
               <div class="border rounded-3 p-2" style="background:#FFFDF9;">
                 <button class="btn btn-link p-0 text-decoration-none text-dark fw-semibold small" type="button" data-bs-toggle="collapse" data-bs-target="#s2BroadCollapse">
-                  ⚙️ 範圍過廣詞提醒清單（點 × 移除） ▾
+                  <i data-ico="sliders"></i>範圍過廣詞提醒清單（點 × 移除） ▾
                 </button>
                 <div class="collapse mt-2" id="s2BroadCollapse">
                   <div id="s2BroadChips" class="d-flex flex-wrap gap-1 mb-2"></div>
@@ -754,14 +754,14 @@
                 <div class="col-12">
                   <div class="form-check">
                     <input class="form-check-input" type="checkbox" id="s1SyncCoreChk" checked />
-                    <label class="form-check-label" for="s1SyncCoreChk">🔗 同步補入主庫核心詞（Keywords_Config，標記「海巡1號同步」，避免進主庫時被快篩濾除）</label>
+                    <label class="form-check-label" for="s1SyncCoreChk"><i data-ico="link"></i>同步補入主庫核心詞（Keywords_Config，標記「海巡1號同步」，避免進主庫時被快篩濾除）</label>
                   </div>
                 </div>
               </div>
               <div class="d-flex flex-wrap gap-1 mb-2">
-                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="s1DownloadSampleBtn">📥 範例 CSV</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="s1ExportCsvBtn">📤 匯出 CSV</button>
-                <label class="btn btn-outline-primary btn-sm py-0 px-2 mb-0" style="cursor:pointer;">📂 匯入 CSV<input type="file" id="s1ImportCsvInput" accept=".csv,text/csv" class="d-none" /></label>
+                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="s1DownloadSampleBtn"><i data-ico="download"></i>範例 CSV</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="s1ExportCsvBtn"><i data-ico="upload"></i>匯出 CSV</button>
+                <label class="btn btn-outline-primary btn-sm py-0 px-2 mb-0" style="cursor:pointer;"><i data-ico="folder"></i>匯入 CSV<input type="file" id="s1ImportCsvInput" accept=".csv,text/csv" class="d-none" /></label>
               </div>
               <div id="s1CsvPreviewBox" class="border rounded p-2 bg-light mb-2 d-none"></div>
               <div id="s1ListBox"></div>
@@ -770,14 +770,14 @@
             <!-- Tab 3: 主庫核心詞 -->
             <div class="tab-pane fade" id="shTabCore">
               <div class="alert alert-light border py-2 px-3 small mb-2">
-                <strong>方案 2 分層授權：</strong>🟢 收錄核心詞（INCLUDE）僅<strong>發言人（APPROVER_KEY）</strong>可新增／停用／刪除；🚫 雜訊排除詞（EXCLUDE）與「海巡1號同步」詞開放幕僚與發言人即時調整。
+                <strong>方案 2 分層授權：</strong><i data-ico="dot-green"></i>收錄核心詞（INCLUDE）僅<strong>發言人（APPROVER_KEY）</strong>可新增／停用／刪除；<i data-ico="ban" data-ico-cls="wr-ico-red"></i>雜訊排除詞（EXCLUDE）與「海巡1號同步」詞開放幕僚與發言人即時調整。
               </div>
               <div class="row g-2 align-items-end mb-3">
                 <div class="col-4 col-md-3">
                   <label class="form-label text-muted mb-1">類型</label>
                   <select id="coreTypeSel" class="form-select form-select-sm">
-                    <option value="EXCLUDE">🚫 雜訊排除詞 (EXCLUDE)</option>
-                    <option value="INCLUDE">🟢 收錄核心詞 (INCLUDE・限發言人)</option>
+                    <option value="EXCLUDE">雜訊排除詞 (EXCLUDE)</option>
+                    <option value="INCLUDE">收錄核心詞 (INCLUDE・限發言人)</option>
                   </select>
                 </div>
                 <div class="col-8 col-md-4"><label class="form-label text-muted mb-1">關鍵字</label><input type="text" id="coreKwInput" class="form-control form-control-sm" placeholder="輸入關鍵字" /></div>
@@ -786,11 +786,11 @@
               </div>
               <div class="row g-3">
                 <div class="col-12 col-md-6">
-                  <div class="fw-bold mb-1" style="color:#145937;">🟢 收錄核心詞（INCLUDE）</div>
+                  <div class="fw-bold mb-1" style="color:#145937;"><i data-ico="dot-green"></i>收錄核心詞（INCLUDE）</div>
                   <div id="coreIncludeBox" class="border rounded p-2 bg-white" style="max-height:320px;overflow-y:auto;"></div>
                 </div>
                 <div class="col-12 col-md-6">
-                  <div class="fw-bold mb-1" style="color:#A62117;">🚫 雜訊排除詞（EXCLUDE）</div>
+                  <div class="fw-bold mb-1" style="color:#A62117;"><i data-ico="ban" data-ico-cls="wr-ico-red"></i>雜訊排除詞（EXCLUDE）</div>
                   <div id="coreExcludeBox" class="border rounded p-2 bg-white" style="max-height:320px;overflow-y:auto;"></div>
                 </div>
               </div>
@@ -806,6 +806,7 @@
 
   <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
   <script src="config.js"></script>
+  <script src="icons.js"></script>
   <script>
     const VIEW_KEY_STORE = 'WARROOM_VIEW_KEY';
     const STAFF_KEY_STORE = 'WARROOM_STAFF_KEY';
@@ -895,7 +896,7 @@
       btn.addEventListener('click', () => {
         const isPw = inp.type === 'password';
         inp.type = isPw ? 'text' : 'password';
-        btn.textContent = isPw ? '🙈' : '👁️';
+        btn.innerHTML = isPw ? wrIcon('eye-off', 'wr-ico-only') : wrIcon('eye', 'wr-ico-only');
       });
     }
 
@@ -910,7 +911,7 @@
       if (authFailCount <= 2) {
         errEl.textContent = '通行碼不正確，請確認英文大小寫是否一致後重新輸入';
       } else if (authFailCount <= 4) {
-        errEl.textContent = '已連續輸入錯誤，請留意英文大小寫（可點右側 👁️ 檢查），或洽新聞聯絡人';
+        errEl.textContent = '已連續輸入錯誤，請留意英文大小寫（可點右側顯示按鈕檢查），或洽新聞聯絡人';
         waitSec = 10;
       } else {
         errEl.textContent = '錯誤次數過多，請稍候再試，或直接洽新聞聯絡人確認通行碼';
@@ -1012,14 +1013,14 @@
         return `<span class="badge rounded-pill bg-light text-muted border">${escapeHtml(u)}：未回報</span>`;
       });
       const total = expected.length;
-      const summary = total === 0 ? '' : (replied >= total ? `<span class="badge rounded-pill text-bg-success">✅ ${replied}/${total} 已回報</span>` : `<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">⏳ ${replied}/${total} 已回報</span>`);
+      const summary = total === 0 ? '' : (replied >= total ? `<span class="badge rounded-pill text-bg-success">${wrIcon('check', 'wr-ico-green')} ${replied}/${total} 已回報</span>` : `<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">${wrIcon('clock', 'wr-ico-amber')} ${replied}/${total} 已回報</span>`);
       return { total, replied, summary, chipsHtml: chips.join(' ') };
     }
     function renderHeatBadge(c) {
       const cnt = Number(c.media_count) || 1;
       const cid = escapeHtml(c.case_id);
-      if (cnt >= 3) return `<button type="button" class="badge rounded-pill badge-heat-hot js-open-media" data-id="${cid}">🔥 擴散升溫 (${cnt}家) ▾</button>`;
-      if (cnt === 2) return `<button type="button" class="badge rounded-pill badge-heat-warm js-open-media" data-id="${cid}">📰 2家媒體 ▾</button>`;
+      if (cnt >= 3) return `<button type="button" class="badge rounded-pill badge-heat-hot js-open-media" data-id="${cid}">${wrIcon('flame', 'wr-ico-red')} 擴散升溫 (${cnt}家) ▾</button>`;
+      if (cnt === 2) return `<button type="button" class="badge rounded-pill badge-heat-warm js-open-media" data-id="${cid}">${wrIcon('newspaper')} 2家媒體 ▾</button>`;
       return '';
     }
     function openMediaLinksModal(caseId) {
@@ -1029,7 +1030,7 @@
       const body = document.getElementById('mediaLinksModalBody');
       body.innerHTML = `<div class="small text-muted mb-2">案號：${escapeHtml(c.case_id)}</div><div class="list-group list-group-flush">${links.map((m, idx) => {
         const isChild = idx > 0 && m.case_id && m.case_id !== c.case_id;
-        return `<div class="list-group-item px-0 py-2"><div class="d-flex justify-content-between align-items-center gap-2">${m.url ? `<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" class="fw-bold text-decoration-none">🔗 ${escapeHtml(m.name)}</a>` : `<span class="fw-bold">${escapeHtml(m.name)}</span>`}<div class="d-flex align-items-center gap-1 flex-shrink-0"><span class="badge text-bg-light border text-muted">${escapeHtml(m.case_id)}</span>${isChild ? `<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 js-btn-unmerge" style="font-size:12px;" data-sub-id="${escapeHtml(m.case_id)}">解除併案</button>` : ''}</div></div><div class="small text-muted mt-1">${escapeHtml(m.title)}</div></div>`;
+        return `<div class="list-group-item px-0 py-2"><div class="d-flex justify-content-between align-items-center gap-2">${m.url ? `<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" class="fw-bold text-decoration-none">${wrIcon('link')} ${escapeHtml(m.name)}</a>` : `<span class="fw-bold">${escapeHtml(m.name)}</span>`}<div class="d-flex align-items-center gap-1 flex-shrink-0"><span class="badge text-bg-light border text-muted">${escapeHtml(m.case_id)}</span>${isChild ? `<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 js-btn-unmerge" style="font-size:12px;" data-sub-id="${escapeHtml(m.case_id)}">解除併案</button>` : ''}</div></div><div class="small text-muted mt-1">${escapeHtml(m.title)}</div></div>`;
       }).join('')}</div>`;
       body.querySelectorAll('.js-btn-unmerge').forEach(btn => btn.addEventListener('click', () => executeUnmergeCase(btn.dataset.subId, btn)));
       mediaModal.show();
@@ -1078,7 +1079,7 @@
         const json = await res.json();
         if (!json.ok) { showToast(`併案失敗：${json.message}`, 'danger'); return; }
         mergeCaseModal.hide();
-        showToast(`✅ 已將 ${pendingMergeSubId} 併入 ${json.mother_case_id}（累計 ${json.media_count} 家媒體）`, 'success');
+        showToast(`已將 ${pendingMergeSubId} 併入 ${json.mother_case_id}（累計 ${json.media_count} 家媒體）`, 'success');
         await fetchCases(false);
       } catch (err) {
         showToast(`連線異常：${err.message}`, 'danger');
@@ -1108,7 +1109,7 @@
           return;
         }
         mediaModal.hide();
-        showToast(`✅ ${json.message || '已解除併案並恢復為獨立案件'}`, 'success');
+        showToast(`${json.message || '已解除併案並恢復為獨立案件'}`, 'success');
         await fetchCases(false);
       } catch (err) {
         showToast(`連線異常：${err.message}`, 'danger');
@@ -1123,7 +1124,7 @@
       const newC = allCases.find(x => x.case_id === newCaseId);
       const oldC = allCases.find(x => x.case_id === oldCaseId);
       const side = (label, c) => !c ? `<div class="p-3 bg-light rounded border small text-muted">${label}：找不到 ${escapeHtml(oldCaseId)}</div>` : `<div class="p-3 rounded border bg-white h-100"><div class="d-flex justify-content-between mb-2"><span class="badge text-bg-secondary">${label}</span><span class="small text-muted">${escapeHtml(c.case_id)}</span></div><h6 class="fw-bold">${escapeHtml(c.title)}</h6><div class="small bg-light p-2 rounded mb-2">${escapeHtml(c.summary_30)}</div><div class="small text-muted" style="white-space:pre-wrap;max-height:260px;overflow-y:auto;">${escapeHtml(c.content)}</div></div>`;
-      document.getElementById('compareModalBody').innerHTML = `<div class="row g-3"><div class="col-md-6">${side('🆕 本次新進案件', newC)}</div><div class="col-md-6">${side('📦 系統比對既有案件', oldC)}</div></div>`;
+      document.getElementById('compareModalBody').innerHTML = `<div class="row g-3"><div class="col-md-6">${side('🆕 本次新進案件', newC)}</div><div class="col-md-6">${side('${wrIcon('archive')} 系統比對既有案件', oldC)}</div></div>`;
       compareModal.show();
     }
 
@@ -1139,7 +1140,7 @@
       const cnt = selectedBatchIds.size;
       const shouldShow = (activeTab === '已初審核可' && cnt > 0);
       if (btn) {
-        btn.textContent = `📋 產製 TaipeiON 通知 (${cnt})`;
+        btn.innerHTML = `${wrIcon('clipboard')} 產製 TaipeiON 通知 (${cnt})`;
         btn.disabled = cnt === 0;
       }
       if (cntLabel) cntLabel.textContent = `已選 ${cnt} 筆`;
@@ -1290,7 +1291,7 @@
       return `
         <div class="timeline-box my-2">
           <div class="timeline-toggle-row d-flex justify-content-between align-items-center gap-2 small" data-bs-toggle="collapse" data-bs-target="#${tlDomId}" aria-expanded="false">
-            <div class="text-truncate"><strong>🕒 最新：</strong>${escapeHtml(latestText)}</div>
+            <div class="text-truncate"><strong>${wrIcon('clock')} 最新：</strong>${escapeHtml(latestText)}</div>
             <span class="badge rounded-pill text-bg-light border text-dark flex-shrink-0">歷程 ${entries.length} 筆 ▾</span>
           </div>
           <div class="collapse" id="${tlDomId}">
@@ -1321,32 +1322,32 @@
       const flags = String(c.flags || '');
 
       if (c.review_status === '待幕僚初審') {
-        return `<span class="badge rounded-pill badge-overdue-purple">⏱️ 逾${days}日待初審</span>`;
+        return `<span class="badge rounded-pill badge-overdue-purple">${wrIcon('clock')} 逾${days}日待初審</span>`;
       }
       if (c.review_status === '待發言人裁示') {
-        return `<span class="badge rounded-pill badge-overdue-purple">⏱️ 逾${days}日待裁示</span>`;
+        return `<span class="badge rounded-pill badge-overdue-purple">${wrIcon('clock')} 逾${days}日待裁示</span>`;
       }
       if (c.review_status === '已初審核可') {
         if (flags.includes('[幕僚退回:')) {
-          return `<span class="badge rounded-pill badge-overdue-orange">⏱️ 逾${days}日待修正</span>`;
+          return `<span class="badge rounded-pill badge-overdue-orange">${wrIcon('clock')} 逾${days}日待修正</span>`;
         }
         if (matrix.total > 0 && matrix.replied < matrix.total) {
-          return `<span class="badge rounded-pill badge-overdue-orange">⏱️ 逾${days}日未回報</span>`;
+          return `<span class="badge rounded-pill badge-overdue-orange">${wrIcon('clock')} 逾${days}日未回報</span>`;
         }
         // 已全數回報，依最新業務科回報進度分流
         const unitRevs = Object.values(c.reviews_by_unit || {});
         const latestUnitRev = unitRevs.slice().sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')))[0];
         const act = latestUnitRev ? latestUnitRev.action : '';
         if (act === 'ACK_DRAFT') {
-          return `<span class="badge rounded-pill badge-overdue-yellow">⏱️ 逾${days}日待辦中</span>`;
+          return `<span class="badge rounded-pill badge-overdue-yellow">${wrIcon('clock')} 逾${days}日待辦中</span>`;
         }
         if (act === 'SUBMITTED_FOR_APPROVAL') {
-          return `<span class="badge rounded-pill badge-overdue-yellow">⏱️ 逾${days}日陳核中</span>`;
+          return `<span class="badge rounded-pill badge-overdue-yellow">${wrIcon('clock')} 逾${days}日陳核中</span>`;
         }
         if (act === 'CLARIFIED' || (act === 'APPROVED_BY_BOSS' && flags.includes('[科奉核待澄清:'))) {
-          return `<span class="badge rounded-pill badge-overdue-blue">⏱️ 逾${days}日待核澄清</span>`;
+          return `<span class="badge rounded-pill badge-overdue-blue">${wrIcon('clock')} 逾${days}日待核澄清</span>`;
         }
-        return `<span class="badge rounded-pill badge-overdue-blue">⏱️ 逾${days}日待結案</span>`;
+        return `<span class="badge rounded-pill badge-overdue-blue">${wrIcon('clock')} 逾${days}日待結案</span>`;
       }
       return '';
     }
@@ -1369,10 +1370,10 @@
       if (rel) {
         const oldC = allCases.find(x => x.case_id === rel.targetId);
         const isNewDev = rel.type.indexOf('新發展') !== -1;
-        relatedHtml = `<div class="related-banner ${isNewDev ? 'has-new-dev' : ''} d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><strong>${isNewDev ? '⚠️ 同案有新發展' : '🔗 偵測疑似同事件'}：</strong>關聯【${escapeHtml(rel.targetId)}｜${escapeHtml((oldC && oldC.title || '既有案件').slice(0, 26))}】</div><div class="d-flex gap-1"><button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 js-btn-compare" data-new="${cid}" data-old="${escapeHtml(rel.targetId)}">🔍 比對舊案</button>${!isNewDev && !isLocked ? `<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 js-btn-merge" data-id="${cid}" data-target="${escapeHtml(rel.targetId)}">📦 併入舊案並結案</button>` : ''}</div></div>`;
+        relatedHtml = `<div class="related-banner ${isNewDev ? 'has-new-dev' : ''} d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><strong>${isNewDev ? '${wrIcon('alert')} 同案有新發展' : '${wrIcon('link')} 偵測疑似同事件'}：</strong>關聯【${escapeHtml(rel.targetId)}｜${escapeHtml((oldC && oldC.title || '既有案件').slice(0, 26))}】</div><div class="d-flex gap-1"><button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 js-btn-compare" data-new="${cid}" data-old="${escapeHtml(rel.targetId)}">${wrIcon('search')} 比對舊案</button>${!isNewDev && !isLocked ? `<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 js-btn-merge" data-id="${cid}" data-target="${escapeHtml(rel.targetId)}">${wrIcon('archive')} 併入舊案並結案</button>` : ''}</div></div>`;
       }
 
-      const obsAlert = flags.includes('[觀察中升溫]') ? `<div class="alert alert-warning py-1 px-2 small mb-2">⚠️ 觀察中升溫：媒體累計達標或命中高風險條件，建議轉回追蹤或呈報長官。</div>` : '';
+      const obsAlert = flags.includes('[觀察中升溫]') ? `<div class="alert alert-warning py-1 px-2 small mb-2">${wrIcon('alert')} 觀察中升溫：媒體累計達標或命中高風險條件，建議轉回追蹤或呈報長官。</div>` : '';
       const motherClarifyAlert = flags.includes('[母案待確認澄清]') ? `<div class="alert alert-info py-1 px-2 small mb-2">ℹ️ 子案已帶入擬澄清摘要，請確認母案是否正式列入 [已澄清]。</div>` : '';
       const hasApprovedByBoss = Object.values(c.reviews_by_unit || {}).some(r => r && r.action === 'APPROVED_BY_BOSS') || flags.includes('[已奉核待結案]');
       const hasAnyUnitReply = matrix.replied > 0;
@@ -1380,14 +1381,14 @@
       const nextStepBanner = returnMatch
         ? `<div class="alert alert-warning py-1 px-2 small mb-2">↩️ <strong>已退回單位修正：</strong>${escapeHtml(returnMatch[1])}（待單位修正重送）</div>`
         : (hasApprovedByBoss && c.review_status !== '已解決'
-          ? `<div class="alert alert-info py-1 px-2 small mb-2">💡 <strong>下一步建議（已奉核待結案）：</strong>單位已奉核，確認無誤請點「✅ 核定結案」或於選單標記為已澄清；若有誤請點「↩️ 退回修正」或「✏️ 逕行修正核定（免退科）」。</div>`
+          ? `<div class="alert alert-info py-1 px-2 small mb-2">${wrIcon('bulb', 'wr-ico-amber')} <strong>下一步建議（已奉核待結案）：</strong>單位已奉核，確認無誤請點「${wrIcon('check', 'wr-ico-green')} 核定結案」或於選單標記為已澄清；若有誤請點「↩️ 退回修正」或「${wrIcon('edit')} 逕行修正核定（免退科）」。</div>`
           : '');
 
       const attrBadgesHtml = [
-        flags.includes('[長官交辦]') ? '<span class="badge rounded-pill text-bg-warning">📌 長官交辦</span>' : '',
-        flags.includes('[科內交辦/待幕僚核]') ? '<span class="badge rounded-pill text-bg-info">🏢 單位補登</span>' : '',
-        isClarifiedOfficial ? '<span class="badge rounded-pill text-bg-success">✅ 已澄清</span>' : '',
-        isExecShown ? '<span class="badge rounded-pill text-bg-dark">👔 已呈閱長官</span>' : ''
+        flags.includes('[長官交辦]') ? '<span class="badge rounded-pill text-bg-warning">' + wrIcon('pin', 'wr-ico-blue') + ' 長官交辦</span>' : '',
+        flags.includes('[科內交辦/待幕僚核]') ? '<span class="badge rounded-pill text-bg-info">' + wrIcon('building') + ' 單位補登</span>' : '',
+        isClarifiedOfficial ? '<span class="badge rounded-pill text-bg-success">' + wrIcon('check', 'wr-ico-green') + ' 已澄清</span>' : '',
+        isExecShown ? '<span class="badge rounded-pill text-bg-dark">' + wrIcon('user-tie') + ' 已呈閱長官</span>' : ''
       ].filter(Boolean).join(' ');
 
       const headerHtml = isEmbedded
@@ -1397,7 +1398,7 @@
               ${attrBadgesHtml}
               ${matrix.chipsHtml}
             </div>
-            ${c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" class="small text-decoration-none flex-shrink-0">🔗 原連結</a>` : ''}
+            ${c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" class="small text-decoration-none flex-shrink-0">${wrIcon('link')} 原連結</a>` : ''}
           </div>`
         : `<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
             <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -1407,7 +1408,7 @@
               <span class="badge text-bg-light border text-dark">${escapeHtml(c.source_type)}｜${escapeHtml(c.source_detail || '無')}</span>
               <span class="meta-mono">${cid}</span>
             </div>
-            <span class="small text-muted">${formatDatePair(c.published_at, c.collected_at)}${c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" class="small ms-2 text-decoration-none">🔗 原連結</a>` : ''}</span>
+            <span class="small text-muted">${formatDatePair(c.published_at, c.collected_at)}${c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" class="small ms-2 text-decoration-none">${wrIcon('link')} 原連結</a>` : ''}</span>
           </div>
           <h5 class="card-title-lg mb-1">${escapeHtml(c.title)}</h5>
           ${matrix.total > 0 ? `<div class="d-flex flex-wrap align-items-center gap-1 mt-2">${matrix.summary} ${matrix.chipsHtml}</div>` : ''}`;
@@ -1422,37 +1423,37 @@
           <div class="ai-summary-quote my-2 small">
             <div class="d-flex justify-content-between align-items-start gap-2">
               <div><strong>AI 摘要：</strong>${escapeHtml(c.summary_30)}</div>
-              <button class="btn btn-outline-secondary btn-sm py-0 px-2 flex-shrink-0" style="font-size:12px;" type="button" data-bs-toggle="collapse" data-bs-target="#reason_${cid}">🔍 AI 判讀依據</button>
+              <button class="btn btn-outline-secondary btn-sm py-0 px-2 flex-shrink-0" style="font-size:12px;" type="button" data-bs-toggle="collapse" data-bs-target="#reason_${cid}">${wrIcon('search')} AI 判讀依據</button>
             </div>
             <div class="collapse mt-2 pt-2 border-top" id="reason_${cid}"><div class="text-muted">${escapeHtml(cleanText || '無')}</div>${keywords.length ? `<div class="d-flex flex-wrap gap-1 mt-1">${keywords.map(k => `<span class="badge rounded-pill kw-pill"># ${escapeHtml(k)}</span>`).join('')}</div>` : ''}</div>
           </div>
-          ${c.drive_image_ids ? `<div class="mb-2"><button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 js-btn-view-imgs" data-ids="${escapeHtml(c.drive_image_ids)}">🖼️ 檢視附圖 (${c.drive_image_ids.split(",").filter(Boolean).length})</button></div>` : ""}
+          ${c.drive_image_ids ? `<div class="mb-2"><button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 js-btn-view-imgs" data-ids="${escapeHtml(c.drive_image_ids)}">${wrIcon('image')} 檢視附圖 (${c.drive_image_ids.split(",").filter(Boolean).length})</button></div>` : ""}
           <details class="mb-3"><summary class="small text-primary" style="cursor:pointer;">展開原始內文${hitCount ? ` <span class="badge rounded-pill kw-pill ms-1">已標亮 ${hitCount} 處</span>` : ''}</summary><div class="mt-2 p-3 rounded bg-light small" style="white-space:pre-wrap;max-height:240px;overflow-y:auto;">${highlightedHtml}</div></details>
           <div class="row g-2 align-items-end border-top pt-3">
             <div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">校正燈號</label><select class="form-select form-select-sm js-light">${['紅燈','黃燈','綠燈'].map(l => `<option value="${l}" ${c.light===l?'selected':''}>${l}</option>`).join('')}</select></div>
-            <div class="col-6 col-md-3"><div class="d-flex justify-content-between mb-1"><label class="form-label small text-muted mb-0">校正主辦單位</label><button type="button" class="btn btn-link p-0 small text-decoration-none js-btn-guide" style="font-size:12px;">❓分工速查</button></div><select class="form-select form-select-sm js-main-unit">${buildMainUnitOptionsHtml(c.main_unit)}</select></div>
+            <div class="col-6 col-md-3"><div class="d-flex justify-content-between mb-1"><label class="form-label small text-muted mb-0">校正主辦單位</label><button type="button" class="btn btn-link p-0 small text-decoration-none js-btn-guide" style="font-size:12px;">${wrIcon('help')}分工速查</button></div><select class="form-select form-select-sm js-main-unit">${buildMainUnitOptionsHtml(c.main_unit)}</select></div>
             <div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">行政區</label><select class="form-select form-select-sm js-district">${DISTRICTS.map(d => `<option value="${d}" ${c.district===d?'selected':''}>${d}</option>`).join('')}</select></div>
             <div class="col-12 col-md-5"><label class="form-label small text-muted mb-1">備註／請示說明</label><input type="text" class="form-control form-control-sm js-reason" /></div>
             <div class="col-12 mt-2"><div class="d-flex flex-wrap gap-1 align-items-center js-co-box"><span class="small text-muted me-1">協辦：</span>${CORE_CO_UNITS.map(u => `<span class="badge rounded-pill px-2 py-1 co-chip ${curCoSet.has(u)?'active':''} ${c.main_unit===u?'d-none':''}" data-unit="${u}">${u}</span>`).join('')}<span class="badge rounded-pill px-2 py-1 office-toggle-btn js-office-toggle ${hasOfficeActive?'has-selected':''}">地所 ▾</span></div><div class="d-flex flex-wrap gap-1 mt-2 p-2 rounded bg-light border d-none js-office-box">${OFFICE_CO_UNITS.map(u => `<span class="badge rounded-pill px-2 py-1 co-chip ${curCoSet.has(u)?'active':''} ${c.main_unit===u?'d-none':''}" data-unit="${u}">${u}</span>`).join('')}</div></div>
             <div class="col-12 d-flex flex-wrap justify-content-end gap-2 mt-3 mobile-action-grid">
               <div class="btn-group"><button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">更多操作</button><ul class="dropdown-menu dropdown-menu-end small">
-                <li><button class="dropdown-item js-btn-open-merge" data-id="${cid}">🔗 併入其他案件</button></li>
-                <li><button class="dropdown-item js-btn-crawl-topic" data-title="${escapeHtml(c.title || '')}" data-kw="${escapeHtml(keywords.slice(0, 2).join(', '))}">🔍 即時搜尋此議題</button></li>
+                <li><button class="dropdown-item js-btn-open-merge" data-id="${cid}">${wrIcon('link')} 併入其他案件</button></li>
+                <li><button class="dropdown-item js-btn-crawl-topic" data-title="${escapeHtml(c.title || '')}" data-kw="${escapeHtml(keywords.slice(0, 2).join(', '))}">' + wrIcon('search') + ' 即時搜尋此議題</button></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="set_observing">👁️ 列入觀察中（不呈閱長官）</button></li>
-                <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="confirm_clarified">✅ 標記為已澄清</button></li>
-                <li><button class="dropdown-item js-btn-open-pr" data-id="${cid}" data-unit="${escapeHtml(c.main_unit || '')}" data-title="${escapeHtml(c.title || '')}">📢 登記澄清新聞稿追蹤</button></li>
-                <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="toggle_exec_visible">👔 ${isExecShown ? '取消呈閱長官' : '呈閱長官看板'}</button></li>
+                <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="set_observing">${wrIcon('eye')} 列入觀察中（不呈閱長官）</button></li>
+                <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="confirm_clarified">${wrIcon('check', 'wr-ico-green')} 標記為已澄清</button></li>
+                <li><button class="dropdown-item js-btn-open-pr" data-id="${cid}" data-unit="${escapeHtml(c.main_unit || '')}" data-title="${escapeHtml(c.title || '')}">' + wrIcon('megaphone') + ' 登記澄清新聞稿追蹤</button></li>
+                <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="toggle_exec_visible">' + wrIcon('user-tie') + ' ${isExecShown ? '取消呈閱長官' : '呈閱長官看板'}</button></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="resolve">📦 免追直接結案</button></li>
-                <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="delete_direct">🧹 單純刪除（不影響 AI）</button></li>
-                <li><button class="dropdown-item text-danger js-btn-action" data-id="${cid}" data-decision="delete_fp">🗑️ 判定誤抓（教 AI 避開）</button></li>
+                <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="resolve">${wrIcon('archive')} 免追直接結案</button></li>
+                <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="delete_direct">${wrIcon('eraser')} 單純刪除（不影響 AI）</button></li>
+                <li><button class="dropdown-item text-danger js-btn-action" data-id="${cid}" data-decision="delete_fp">${wrIcon('trash')} 判定誤抓（教 AI 避開）</button></li>
               </ul></div>
               ${isLocked ? '' : (isSpokespersonTab
                 ? `<button class="btn btn-primary btn-sm js-btn-action" data-id="${cid}" data-decision="spokesperson_return">↩️ ${currentRoleMode === 'approver' ? '發言人裁示續辦' : '轉錄發言人裁示續辦'}</button>`
                 : (hasAnyUnitReply && c.review_status === '已初審核可'
-                  ? `<button class="btn btn-outline-danger btn-sm js-btn-action" data-id="${cid}" data-decision="return_for_revision">↩️ 退回修正</button><button class="btn btn-outline-primary btn-sm js-btn-action" data-id="${cid}" data-decision="override_approve">✏️ 逕行修正核定（免退科）</button><button class="btn btn-success btn-sm js-btn-action" data-id="${cid}" data-decision="resolve">✅ 核定結案</button>`
-                  : `<button class="btn btn-outline-warning text-dark btn-sm js-btn-escalate" data-id="${cid}" data-title="${escapeHtml(c.title)}">⚖️ 請發言人裁示</button><button class="btn btn-success btn-sm js-btn-action" data-id="${cid}" data-decision="approve">${c.review_status === '已初審核可' ? '💾 儲存調整' : '✅ 核可派案'}</button>`))}
+                  ? `<button class="btn btn-outline-danger btn-sm js-btn-action" data-id="${cid}" data-decision="return_for_revision">↩️ 退回修正</button><button class="btn btn-outline-primary btn-sm js-btn-action" data-id="${cid}" data-decision="override_approve">${wrIcon('edit')} 逕行修正核定（免退科）</button><button class="btn btn-success btn-sm js-btn-action" data-id="${cid}" data-decision="resolve">${wrIcon('check', 'wr-ico-green')} 核定結案</button>`
+                  : `<button class="btn btn-outline-warning text-dark btn-sm js-btn-escalate" data-id="${cid}" data-title="${escapeHtml(c.title)}">${wrIcon('scale')} 請發言人裁示</button><button class="btn btn-success btn-sm js-btn-action" data-id="${cid}" data-decision="approve">${c.review_status === '已初審核可' ? '${wrIcon('save')} 儲存調整' : '${wrIcon('check', 'wr-ico-green')} 核可派案'}</button>`))}
             </div>
           </div>
         </div>`;
@@ -1462,11 +1463,11 @@
       const cid = escapeHtml(c.case_id);
       const flags = String(c.flags || '');
       const matrix = buildUnitMatrix(c);
-      const warnTag = (c.light === '綠燈' && (c.whitelist_hit || (Number(c.media_count) || 1) >= 2)) ? `<span class="badge rounded-pill text-bg-warning">⚠️ 留意</span>` : '';
-      const obsTag = flags.includes('[觀察中升溫]') ? `<span class="badge rounded-pill text-bg-danger">🔥 觀察中升溫</span>` : '';
+      const warnTag = (c.light === '綠燈' && (c.whitelist_hit || (Number(c.media_count) || 1) >= 2)) ? `<span class="badge rounded-pill text-bg-warning">${wrIcon('alert')} 留意</span>` : '';
+      const obsTag = flags.includes('[觀察中升溫]') ? `<span class="badge rounded-pill text-bg-danger">${wrIcon('flame', 'wr-ico-red')} 觀察中升溫</span>` : '';
       const intakeTag = flags.includes('[科內交辦/待幕僚核]') ? `<span class="badge rounded-pill text-bg-info text-dark">單位補登</span>` : '';
-      const pendingCloseTag = ((flags.includes('[已奉核待結案]') || Object.values(c.reviews_by_unit || {}).some(r => r && r.action === 'APPROVED_BY_BOSS')) && c.review_status !== '已解決') ? `<span class="badge rounded-pill text-bg-primary">📌 已奉核待結案</span>` : '';
-      const resolvedDoneTag = (c.review_status === '已解決' && !isNoAssignUnit(c.main_unit)) ? (flags.includes('[已澄清]') ? `<span class="badge rounded-pill text-bg-success">🛡️ 已澄清結案</span>` : `<span class="badge rounded-pill text-bg-success">✅ 核定結案</span>`) : '';
+      const pendingCloseTag = ((flags.includes('[已奉核待結案]') || Object.values(c.reviews_by_unit || {}).some(r => r && r.action === 'APPROVED_BY_BOSS')) && c.review_status !== '已解決') ? `<span class="badge rounded-pill text-bg-primary">${wrIcon('pin', 'wr-ico-blue')} 已奉核待結案</span>` : '';
+      const resolvedDoneTag = (c.review_status === '已解決' && !isNoAssignUnit(c.main_unit)) ? (flags.includes('[已澄清]') ? `<span class="badge rounded-pill text-bg-success">${wrIcon('shield', 'wr-ico-green')} 已澄清結案</span>` : `<span class="badge rounded-pill text-bg-success">${wrIcon('check', 'wr-ico-green')} 核定結案</span>`) : '';
       const matrixSummaryHtml = (c.review_status === '已解決') ? '' : matrix.summary;
       const returnedTag = flags.includes('[幕僚退回:') ? `<span class="badge rounded-pill text-bg-danger">↩️ 已退回修正</span>` : '';
       const overdueTag = buildOverdueBadge(c, matrix);
@@ -1575,7 +1576,7 @@
       const clearBtn = document.getElementById('globalSearchClearBtn');
       if (clearBtn) clearBtn.classList.remove('d-none');
       if (statusEl) {
-        statusEl.innerHTML = `🔎 跨狀態全域搜尋結果：共找到 <strong>${matched.length}</strong> 筆案件（涵蓋待初審、追蹤中、觀察中、已解決與已併案）`;
+        statusEl.innerHTML = `${wrIcon('search', 'wr-ico-blue')} 跨狀態全域搜尋結果：共找到 <strong>${matched.length}</strong> 筆案件（涵蓋待初審、追蹤中、觀察中、已解決與已併案）`;
         statusEl.classList.remove('d-none');
       }
 
@@ -1595,7 +1596,7 @@
         const mergedMid = parseMergedMotherId(c.flags);
         const rootMid = mergedMid ? resolveRootMotherLocal(mergedMid) : '';
         const statusPill = mergedMid
-          ? `<span class="badge rounded-pill text-bg-secondary">📦 已併入 ${escapeHtml(rootMid)}</span>`
+          ? `<span class="badge rounded-pill text-bg-secondary">${wrIcon('archive')} 已併入 ${escapeHtml(rootMid)}</span>`
           : `<span class="badge rounded-pill text-bg-light border text-dark">${escapeHtml(c.review_status)}</span>`;
         if (mergedMid) {
           return `<div class="compact-row d-flex flex-wrap justify-content-between align-items-center gap-2 small">
@@ -1605,7 +1606,7 @@
               <span class="meta-mono ms-2">${escapeHtml(c.case_id)}</span>
             </div>
             <div class="d-flex align-items-center gap-2 flex-shrink-0">
-              ${c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" class="text-decoration-none">🔗</a>` : ''}
+              ${c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" class="text-decoration-none">${wrIcon('link')}</a>` : ''}
               <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 js-btn-unmerge-direct" data-sub-id="${escapeHtml(c.case_id)}">解除併案</button>
             </div>
           </div>`;
@@ -1642,18 +1643,18 @@
         const greens = activePending.filter(c => c.light === '綠燈');
 
         let html = '';
-        if (reds.length) html += `<div class="section-title">🔴 紅燈急件／點名（完整展開 ${reds.length}）</div>` + reds.map(c => renderFullCard(c)).join('');
-        if (yellows.length) html += `<div class="section-title">🟡 黃燈潛在關注（摺疊檢視 ${yellows.length}）</div>` + yellows.map(c => renderCompactItem(c)).join('');
-        if (greens.length) html += `<div class="section-title">🟢 綠燈一般案件（摺疊檢視 ${greens.length}）</div>` + greens.map(c => renderCompactItem(c)).join('');
+        if (reds.length) html += `<div class="section-title">${wrIcon('dot-red')} 紅燈急件／點名（完整展開 ${reds.length}）</div>` + reds.map(c => renderFullCard(c)).join('');
+        if (yellows.length) html += `<div class="section-title">${wrIcon('dot-yellow')} 黃燈潛在關注（摺疊檢視 ${yellows.length}）</div>` + yellows.map(c => renderCompactItem(c)).join('');
+        if (greens.length) html += `<div class="section-title">${wrIcon('dot-green')} 綠燈一般案件（摺疊檢視 ${greens.length}）</div>` + greens.map(c => renderCompactItem(c)).join('');
         if (marketNoise.length) {
           html += `
             <div class="review-card mt-3" style="background:#FAF7F0;">
               <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                <div><strong>🍃 綠燈・免派案／趨勢參考簡易表（${marketNoise.length} 筆）</strong><span class="small text-muted ms-2 d-none d-md-inline">已自動抽離含機關/痛點/白名單/多媒體/關聯案</span></div>
-                <button type="button" class="btn btn-outline-secondary btn-sm" id="batchResolveNoiseBtn">📦 勾選批次已解決歸檔</button>
+                <div><strong>${wrIcon('leaf', 'wr-ico-green')} 綠燈・免派案／趨勢參考簡易表（${marketNoise.length} 筆）</strong><span class="small text-muted ms-2 d-none d-md-inline">已自動抽離含機關/痛點/白名單/多媒體/關聯案</span></div>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="batchResolveNoiseBtn">${wrIcon('archive')} 勾選批次已解決歸檔</button>
               </div>
               <div class="list-group list-group-flush bg-white rounded border">
-                ${marketNoise.map(c => `<label class="list-group-item d-flex align-items-center gap-2 small py-2"><input type="checkbox" class="form-check-input js-noise-chk" value="${escapeHtml(c.case_id)}" /><span class="fw-semibold">${escapeHtml(c.title)}</span><span class="text-muted ms-auto d-none d-sm-inline">${escapeHtml(c.source_detail || c.source_type)}</span>${c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" class="text-decoration-none">🔗</a>` : ''}</label>`).join('')}
+                ${marketNoise.map(c => `<label class="list-group-item d-flex align-items-center gap-2 small py-2"><input type="checkbox" class="form-check-input js-noise-chk" value="${escapeHtml(c.case_id)}" /><span class="fw-semibold">${escapeHtml(c.title)}</span><span class="text-muted ms-auto d-none d-sm-inline">${escapeHtml(c.source_detail || c.source_type)}</span>${c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" class="text-decoration-none">${wrIcon('link')}</a>` : ''}</label>`).join('')}
               </div>
             </div>`;
         }
@@ -1683,9 +1684,9 @@
               <div class="review-card mt-3" style="background:#FAF7F0;">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                   <button class="btn btn-link p-0 text-decoration-none text-dark fw-bold small" type="button" data-bs-toggle="collapse" data-bs-target="#trackingNoiseCollapse">
-                    🍃 免派案／趨勢參考（${noiseList.length} 筆・已排除批次派案） ▾
+                    ${wrIcon('leaf', 'wr-ico-green')} 免派案／趨勢參考（${noiseList.length} 筆・已排除批次派案） ▾
                   </button>
-                  <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="batchResolveTrackingNoiseBtn">📦 一鍵歸檔全部免派案</button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="batchResolveTrackingNoiseBtn">${wrIcon('archive')} 一鍵歸檔全部免派案</button>
                 </div>
                 <div class="collapse mt-2" id="trackingNoiseCollapse">
                   ${noiseList.map(c => renderCompactItem(c, false, false)).join('')}
@@ -1712,7 +1713,7 @@
         const noiseClosed = normalAll.filter(c => isNoAssignUnit(c.main_unit));
 
         let html = '';
-        html += `<div class="section-title">✅ 正式核定結案／已澄清（${formalClosed.length}）</div>`;
+        html += `<div class="section-title">${wrIcon('check', 'wr-ico-green')} 正式核定結案／已澄清（${formalClosed.length}）</div>`;
         html += formalClosed.length
           ? formalClosed.map(c => renderCompactItem(c, true)).join('')
           : '<div class="text-muted small mb-3 ps-1">目前沒有正式指派單位之已結案案件。</div>';
@@ -1732,7 +1733,7 @@
             return `
               <div class="border rounded-3 bg-white mb-2 overflow-hidden">
                 <button class="btn btn-link w-100 text-start text-decoration-none text-dark px-3 py-2 small fw-semibold d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#${grpDomId}">
-                  <span>📌 主案【${escapeHtml(rootId)}】${escapeHtml(motherTitle)}</span>
+                  <span>${wrIcon('pin', 'wr-ico-blue')} 主案【${escapeHtml(rootId)}】${escapeHtml(motherTitle)}</span>
                   <span class="badge rounded-pill text-bg-secondary flex-shrink-0 ms-2">${kids.length} 篇子案 ▾</span>
                 </button>
                 <div class="collapse border-top bg-light px-2 py-2" id="${grpDomId}">
@@ -1744,7 +1745,7 @@
                         <span class="meta-mono ms-1">${escapeHtml(k.case_id)}</span>
                       </div>
                       <div class="d-flex align-items-center gap-1 flex-shrink-0">
-                        ${k.url ? `<a href="${escapeHtml(k.url)}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:12px;">🔗 原文</a>` : ''}
+                        ${k.url ? `<a href="${escapeHtml(k.url)}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:12px;">${wrIcon('link')} 原文</a>` : ''}
                         <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 js-btn-unmerge-direct" style="font-size:12px;" data-sub-id="${escapeHtml(k.case_id)}">解除併案</button>
                       </div>
                     </div>`).join('')}
@@ -1754,7 +1755,7 @@
           html += `
             <div class="review-card mt-3" style="background:#FAF7F0;">
               <button class="btn btn-link p-0 text-decoration-none text-dark fw-bold small w-100 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#resolvedMergedCollapse">
-                📦 已併案歸檔（共 ${merged.length} 筆，依 ${Object.keys(groupMap).length} 個主案分組・點擊展開／解除併案） ▾
+                ${wrIcon('archive')} 已併案歸檔（共 ${merged.length} 筆，依 ${Object.keys(groupMap).length} 個主案分組・點擊展開／解除併案） ▾
               </button>
               <div class="collapse mt-2" id="resolvedMergedCollapse">${groupBlocks}</div>
             </div>`;
@@ -1764,7 +1765,7 @@
           html += `
             <div class="review-card mt-3" style="background:#FAF7F0;">
               <button class="btn btn-link p-0 text-decoration-none text-dark fw-bold small w-100 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#resolvedNoiseCollapse">
-                🍃 免派案／趨勢參考歸檔（共 ${noiseClosed.length} 筆・點擊展開） ▾
+                ${wrIcon('leaf', 'wr-ico-green')} 免派案／趨勢參考歸檔（共 ${noiseClosed.length} 筆・點擊展開） ▾
               </button>
               <div class="collapse mt-2" id="resolvedNoiseCollapse">
                 ${noiseClosed.map(c => renderCompactItem(c, true)).join('')}
@@ -1790,7 +1791,7 @@
         document.getElementById('emptyBox').classList.add('d-none');
         document.getElementById('cardList').innerHTML = list.map(c => {
           const kids = childrenByMother[c.case_id] || [];
-          const kidBox = kids.length ? `<div class="ms-4 mb-2 p-2 rounded bg-light border small">📦 已併案（${kids.length}）：${kids.map(k => `<span class="me-2">${escapeHtml(k.case_id)}（${escapeHtml(k.source_detail || k.source_type)}）</span>`).join('')}</div>` : '';
+          const kidBox = kids.length ? `<div class="ms-4 mb-2 p-2 rounded bg-light border small">${wrIcon('archive')} 已併案（${kids.length}）：${kids.map(k => `<span class="me-2">${escapeHtml(k.case_id)}（${escapeHtml(k.source_detail || k.source_type)}）</span>`).join('')}</div>` : '';
           return renderCompactItem(c, c.review_status === '已解決') + kidBox;
         }).join('');
       }
@@ -1869,18 +1870,18 @@
         return;
       }
       document.getElementById('emptyBox').classList.add('d-none');
-      const rank = { '⚠️ 歪樓/反噬告警': 3, '追蹤中': 2, '已降溫結案': 1 };
+      const rank = { '' + wrIcon('alert') + ' 歪樓/反噬告警': 3, '追蹤中': 2, '已降溫結案': 1 };
       const sorted = allPressReleases.slice().sort((a, b) => (rank[b.status] || 0) - (rank[a.status] || 0));
 
       const buildPrCard = (p) => {
-        const isAlert = p.status === '⚠️ 歪樓/反噬告警';
+        const isAlert = p.status === '' + wrIcon('alert') + ' 歪樓/反噬告警';
         const isClosed = p.status === '已降溫結案';
         const typeBadge = p.pr_type === '澄清新聞稿'
-          ? '<span class="badge rounded-pill text-bg-warning text-dark">🛡️ 澄清稿</span>'
-          : '<span class="badge rounded-pill text-bg-light border text-dark">📰 例行稿</span>';
+          ? '<span class="badge rounded-pill text-bg-warning text-dark">' + wrIcon('shield', 'wr-ico-green') + ' 澄清稿</span>'
+          : '<span class="badge rounded-pill text-bg-light border text-dark">' + wrIcon('newspaper') + ' 例行稿</span>';
         const statusBadge = isAlert
-          ? '<span class="badge rounded-pill text-bg-danger">⚠️ 歪樓/反噬告警</span>'
-          : (isClosed ? '<span class="badge rounded-pill text-bg-secondary">📦 已降溫結案</span>' : '<span class="badge rounded-pill text-bg-success">📡 追蹤中</span>');
+          ? '<span class="badge rounded-pill text-bg-danger">' + wrIcon('alert') + ' 歪樓/反噬告警</span>'
+          : (isClosed ? '<span class="badge rounded-pill text-bg-secondary">' + wrIcon('archive') + ' 已降溫結案</span>' : '<span class="badge rounded-pill text-bg-success">' + wrIcon('radio') + ' 追蹤中</span>');
         const verdictBadge = p.effect_verdict
           ? `<span class="badge rounded-pill ${p.effect_verdict.includes('反噬') || p.effect_verdict.includes('歪樓') ? 'text-bg-danger' : 'bg-info-subtle text-info-emphasis border border-info-subtle'}">${escapeHtml(p.effect_verdict)}</span>`
           : '';
@@ -1898,16 +1899,16 @@
             <div class="small text-muted mb-2">
               主辦：<strong>${escapeHtml(p.main_unit)}</strong>
               ${p.related_case_id ? `｜綁定母案：<span class="badge text-bg-light border text-dark">${escapeHtml(p.related_case_id)}</span>` : ''}
-              ${p.source_url ? `｜<a href="${escapeHtml(p.source_url)}" target="_blank" rel="noopener" class="text-decoration-none">🔗 官網原文</a>` : ''}
+              ${p.source_url ? `｜<a href="${escapeHtml(p.source_url)}" target="_blank" rel="noopener" class="text-decoration-none">${wrIcon('link')} 官網原文</a>` : ''}
             </div>
             <div class="p-2 px-3 rounded-3 small mb-2" style="background:#FAF7F0; border:1px solid #EAE5DC;">
               <strong>核心訴求／澄清要點：</strong>${escapeHtml(p.key_points || '無')}
             </div>
-            ${p.exposure_sources ? `<div class="small text-muted mb-2">📡 露出媒體：${escapeHtml(p.exposure_sources)}</div>` : ''}
+            ${p.exposure_sources ? `<div class="small text-muted mb-2">${wrIcon('radio')} 露出媒體：${escapeHtml(p.exposure_sources)}</div>` : ''}
             <div class="d-flex justify-content-end gap-2">
               ${isClosed
-                ? `<button class="btn btn-outline-primary btn-sm js-pr-status" data-id="${escapeHtml(p.pr_id)}" data-status="追蹤中">🔄 重新追蹤</button>`
-                : `<button class="btn btn-outline-secondary btn-sm js-pr-status" data-id="${escapeHtml(p.pr_id)}" data-status="已降溫結案">📦 標記降溫結案</button>`}
+                ? `<button class="btn btn-outline-primary btn-sm js-pr-status" data-id="${escapeHtml(p.pr_id)}" data-status="追蹤中">${wrIcon('refresh')} 重新追蹤</button>`
+                : `<button class="btn btn-outline-secondary btn-sm js-pr-status" data-id="${escapeHtml(p.pr_id)}" data-status="已降溫結案">${wrIcon('archive')} 標記降溫結案</button>`}
             </div>
           </div>`;
       };
@@ -1920,7 +1921,7 @@
         prHtml += `
           <div class="review-card mt-3" style="background:#FAF7F0;">
             <button class="btn btn-link p-0 text-decoration-none text-dark fw-bold small w-100 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#closedPressCollapse">
-              📦 已降溫結案（共 ${closedPrs.length} 篇，點擊展開檢視／重新追蹤） ▾
+              ${wrIcon('archive')} 已降溫結案（共 ${closedPrs.length} 篇，點擊展開檢視／重新追蹤） ▾
             </button>
             <div class="collapse mt-3" id="closedPressCollapse">
               ${closedPrs.map(buildPrCard).join('')}
@@ -1935,7 +1936,7 @@
           body: JSON.stringify({ action: 'updatePressReleaseStatus', staff_key: getAuthKey(), pr_id: btn.dataset.id, status: btn.dataset.status })
         });
         const json = await res.json();
-        showToast(json.ok ? `✅ 已更新 ${btn.dataset.id} 為「${btn.dataset.status}」` : `更新失敗：${json.message}`, json.ok ? 'success' : 'danger');
+        showToast(json.ok ? `已更新 ${btn.dataset.id} 為「${btn.dataset.status}」`: `更新失敗：${json.message}`, json.ok ? 'success': 'danger');
         if (json.ok) await fetchPressReleases();
       }));
     }
@@ -1962,7 +1963,7 @@
         const json = await res.json();
         if (!json.ok) { showToast(`建立失敗：${json.message}`, 'danger'); return; }
         pressReleaseModal.hide();
-        showToast(`📢 已建立新聞稿追蹤 ${json.pr_id}`, 'success');
+        showToast(`已建立新聞稿追蹤 ${json.pr_id}`, 'success');
         await fetchPressReleases();
       } finally {
         btn.disabled = false; btn.textContent = '建立追蹤';
@@ -2018,7 +2019,7 @@
         try {
           const comp = await compressImageFile(f);
           assignImages.push(comp);
-        } catch (e) { showToast('圖片壓縮失敗：' + e.message, 'warning'); }
+        } catch (e) { showToast('圖片壓縮失敗：'+ e.message, 'warning'); }
       }
       renderAssignImagePreviews();
     }
@@ -2027,7 +2028,7 @@
       if (!assignImages.length) return;
       const btn = document.getElementById('asAiPrefillBtn');
       const orig = btn.textContent;
-      btn.disabled = true; btn.textContent = '⏳ 讀圖中...';
+      btn.disabled = true; btn.innerHTML = '' + wrIcon('clock', 'wr-ico-amber') + ' 讀圖中...';
       try {
         const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
           method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2044,7 +2045,7 @@
         if (d.light) document.getElementById('asLight').value = d.light;
         if (d.main_unit) document.getElementById('asMainUnit').value = d.main_unit;
         if (d.district) document.getElementById('asDistrict').value = d.district;
-        showToast('✨ AI 讀圖預填完成（已保留您原先輸入的欄位）', 'success');
+        showToast('AI 讀圖預填完成（已保留您原先輸入的欄位）', 'success');
       } catch (e) {
         showToast('讀圖預填暫時無法使用，請手動填寫', 'warning');
       } finally {
@@ -2102,7 +2103,7 @@
       ['asTitle','asUrl','asAnchor','asRelatedId','asContent'].forEach(id => document.getElementById(id).value = '');
       assignImages = []; renderAssignImagePreviews();
       assignModal.hide();
-      showToast(`✅ 已建立交辦案件 ${json.case_id}`, 'success');
+      showToast(`已建立交辦案件 ${json.case_id}`, 'success');
       await fetchCases(false);
     }
 
@@ -2129,7 +2130,7 @@
         }
         confirmNoiseModal.hide();
         pendingNoiseIds = [];
-        showToast(`✅ 已批次歸檔 ${ids.length} 筆免派案案件`, 'success');
+        showToast(`已批次歸檔 ${ids.length} 筆免派案案件`, 'success');
         await fetchCases(false);
       } finally {
         btn.disabled = false; btn.textContent = orig;
@@ -2152,7 +2153,7 @@
         const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
         const json = await res.json();
         if (!json.ok) { showToast(`處理失敗：${json.message}`, 'danger'); btnEl.disabled = false; btnEl.textContent = orig; return; }
-        showToast(`✅ ${caseId} 處理完成｜${json.calibration}`, 'success');
+        showToast(`${caseId} 處理完成｜${json.calibration}`, 'success');
         await fetchCases(false);
       } catch (err) { showToast(`連線異常：${err.message}`, 'danger'); btnEl.disabled = false; btnEl.textContent = orig; }
     }
@@ -2178,18 +2179,18 @@
       const hintEl = document.getElementById('tempCrawlCostHint');
       if (!hintEl) return;
       hintEl.innerHTML = runThreads
-        ? `💡 預估：本次 Threads 即時搜尋 ${cnt} 詞 × 最新 20 篇（約 $${est}），完成後自動匯入待初審；LINE 小群亦可直接輸入 <code>#急爬 關鍵字</code>。`
-        : `💡 僅執行新聞即時搜尋／臨時詞表同步；LINE 小群亦可直接輸入 <code>#急爬 關鍵字</code>。`;
+        ? `${wrIcon('bulb', 'wr-ico-amber')} 預估：本次 Threads 即時搜尋 ${cnt} 詞 × 最新 20 篇（約 $${est}），完成後自動匯入待初審；LINE 小群亦可直接輸入 <code>#急爬 關鍵字</code>。`
+        : `${wrIcon('bulb', 'wr-ico-amber')} 僅執行新聞即時搜尋／臨時詞表同步；LINE 小群亦可直接輸入 <code>#急爬 關鍵字</code>。`;
     }
 
     function formatCrawlStatusBadge(label, status, summary) {
       if (status === '未啟用') return '';
       let cls = 'bg-light text-muted border';
-      let icon = '⏳';
-      if (status === '完成') { cls = 'text-bg-success'; icon = '✅'; }
-      else if (status === '失敗') { cls = 'text-bg-danger'; icon = '❌'; }
-      else if (status === '逾時') { cls = 'text-bg-warning'; icon = '⚠️'; }
-      else { cls = 'text-bg-info'; icon = '⏳'; }
+      let icon = wrIcon('clock');
+      if (status === '完成') { cls = 'text-bg-success'; icon = wrIcon('check', 'wr-ico-green'); }
+      else if (status === '失敗') { cls = 'text-bg-danger'; icon = wrIcon('x-circle', 'wr-ico-red'); }
+      else if (status === '逾時') { cls = 'text-bg-warning'; icon = wrIcon('alert'); }
+      else { cls = 'text-bg-info'; icon = wrIcon('clock'); }
       return `<span class="badge rounded-pill ${cls} me-1 mb-1">${label} ${icon} ${escapeHtml(summary || status)}</span>`;
     }
 
@@ -2200,7 +2201,7 @@
       const daysSel = document.getElementById('globalDaysFilter');
       if (inp) inp.value = firstKw;
       if (daysSel) daysSel.value = '7';
-      showToast(`🔎 已切換至「${firstKw}」近 7 天案件並重新載入最新資料`, 'info');
+      showToast(`已切換至「${firstKw}」近 7 天案件並重新載入最新資料`, 'info');
       initHelperCanvasLinks();
     fetchCases(false);
     }
@@ -2222,12 +2223,12 @@
 
         if (pill) {
           if (runningNow.length > 0) {
-            pill.textContent = `⏳ 搜尋中 (${runningNow.length})`;
+            pill.innerHTML = `${wrIcon('clock', 'wr-ico-amber')} 搜尋中 (${runningNow.length})`;
             pill.style.background = '#EEF5FA';
             pill.style.color = '#1F4158';
             pill.classList.remove('d-none');
           } else if (finishedJustNow) {
-            pill.textContent = '✅ 搜尋完成';
+            pill.innerHTML = `${wrIcon('check', 'wr-ico-green')} 搜尋完成`;
             pill.style.background = '#E2F2E9';
             pill.style.color = '#145937';
             pill.classList.remove('d-none');
@@ -2261,12 +2262,12 @@
                 </div>
                 <div class="d-flex align-items-center gap-2">
                   <span class="text-muted" style="font-size:11.5px;">${escapeHtml(shortTime)}</span>
-                  ${isDone ? `<button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 js-jump-crawl-kw" style="font-size:11.5px;" data-kw="${escapeHtml(l.keywords)}">🔎 查看這批案件</button>` : ''}
+                  ${isDone ? `<button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 js-jump-crawl-kw" style="font-size:11.5px;" data-kw="${escapeHtml(l.keywords)}">${wrIcon('search', 'wr-ico-blue')} 查看這批案件</button>` : ''}
                 </div>
               </div>
               <div class="d-flex flex-wrap">
-                ${formatCrawlStatusBadge('📰 新聞', l.news_status, l.news_summary)}
-                ${formatCrawlStatusBadge('🧵 脆', l.threads_status, l.threads_summary)}
+                ${formatCrawlStatusBadge(wrIcon('newspaper') + ' 新聞', l.news_status, l.news_summary)}
+                ${formatCrawlStatusBadge(wrIcon('at-sign') + ' Threads', l.threads_status, l.threads_summary)}
               </div>
             </div>`;
         }).join('');
@@ -2301,10 +2302,10 @@
           })
         });
         const json = await res.json();
-        if (!json.ok) { showToast(`${json.cooldown ? '⏳ ' : '觸發失敗：'}${json.message}`, json.cooldown ? 'warning' : 'danger'); return; }
+        if (!json.ok) { showToast(`${json.cooldown ? '': '觸發失敗：'}${json.message}`, json.cooldown ? 'warning': 'danger'); return; }
         document.getElementById('tempCrawlKeywords').value = '';
         updateTempCrawlCostHint();
-        showToast(`🔍 ${json.summary}`, 'success');
+        showToast(`${json.summary}`, 'success');
         await fetchUrgentCrawlLogs();
       } catch (err) {
         showToast(`連線異常：${err.message}`, 'danger');
@@ -2317,11 +2318,11 @@
       const btn = document.getElementById('ingestNowBtn');
       const orig = btn ? btn.innerHTML : '';
       if (btn) { btn.disabled = true; btn.innerHTML = '收案中...'; }
-      showToast('⚡ 正在執行收案巡檢，請稍候...', 'info');
+      showToast('正在執行收案巡檢，請稍候...', 'info');
       try {
         const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'run_ingest_now', staff_key: getAuthKey(), target }) });
         const json = await res.json();
-        showToast(json.ok ? `⚡ 立即收案完成｜${json.summary}` : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+        showToast(json.ok ? `立即收案完成｜${json.summary}`: `失敗：${json.message}`, json.ok ? 'success': 'danger');
         if (json.ok) await fetchCases(false);
       } finally { if (btn) { btn.disabled = false; btn.innerHTML = orig; } }
     }
@@ -2413,7 +2414,7 @@
         if (Array.from(uSel.options).some(o => o.value === pUnit)) uSel.value = pUnit;
       }
       if (pDistrict && DISTRICTS.includes(pDistrict)) document.getElementById('asDistrict').value = pDistrict;
-      showToast('🧩 已帶入前置研析資料，確認無誤後即可建立交辦案件', 'info');
+      showToast('已帶入前置研析資料，確認無誤後即可建立交辦案件', 'info');
       try {
         const cleanUrl = window.location.pathname + window.location.hash;
         window.history.replaceState({}, document.title, cleanUrl);
@@ -2509,8 +2510,8 @@
       const txt = document.getElementById('batchNotifyText').value;
       await navigator.clipboard.writeText(txt);
       const btn = document.getElementById('copyBatchNotifyBtn');
-      btn.textContent = '✅ 已複製通知文字';
-      setTimeout(() => { btn.textContent = '📋 一鍵複製通知文字'; }, 1800);
+      btn.innerHTML = `${wrIcon('check', 'wr-ico-green')} 已複製通知文字`;
+      setTimeout(() => { btn.innerHTML = `${wrIcon('clipboard')} 一鍵複製通知文字`; }, 1800);
     });
 
     document.querySelectorAll('#statusTabs .nav-link').forEach(tab => tab.addEventListener('click', () => { document.querySelectorAll('#statusTabs .nav-link').forEach(t => t.classList.remove('active')); tab.classList.add('active'); activeTab = tab.dataset.status; renderCards(); }));
@@ -2536,7 +2537,7 @@
     fetchCases(false);
 
 
-    // === v4.19 🛡️ 哨兵指揮中心前端邏輯 ===
+    // === v4.19 監測設定前端邏輯 ===
     const sentinelHubModal = new bootstrap.Modal(document.getElementById('sentinelHubModal'));
     let shData = null;
     let s2CsvPending = [];
@@ -2603,7 +2604,7 @@
       document.getElementById('shApplyOfficeAuthBtn').disabled = !canEditOfficeAuth;
       document.getElementById('shDelegateHint').textContent = isApprover
         ? '（您為發言人，可隨時開關幕僚代授權）'
-        : (canEditOfficeAuth ? '（發言人已開啟幕僚代授權）' : '（🔒 發言人目前鎖定中，僅發言人可變更）');
+        : (canEditOfficeAuth ? '（發言人已開啟幕僚代授權）' : '（發言人目前鎖定中，僅發言人可變更）');
 
       const s2Map = shData.office_auth_s2 || {};
       const s3Map = shData.office_auth_s3 || {};
@@ -2620,8 +2621,8 @@
       }));
 
       const curAuthHtml = [];
-      s2Names.forEach(u => curAuthHtml.push(`<span class="badge rounded-pill text-bg-warning me-1 mb-1">🎯 2號：${escapeHtml(u)}（至 ${escapeHtml(s2Map[u].slice(5, 16))}）${canEditOfficeAuth ? ` <button type="button" class="btn-close btn-close-sm ms-1 js-revoke-auth" data-s="2" data-u="${escapeHtml(u)}" style="font-size:9px;"></button>` : ''}</span>`));
-      s3Names.forEach(u => curAuthHtml.push(`<span class="badge rounded-pill text-bg-info me-1 mb-1">🏃 3號：${escapeHtml(u)}（至 ${escapeHtml(s3Map[u].slice(5, 16))}）${canEditOfficeAuth ? ` <button type="button" class="btn-close btn-close-sm ms-1 js-revoke-auth" data-s="3" data-u="${escapeHtml(u)}" style="font-size:9px;"></button>` : ''}</span>`));
+      s2Names.forEach(u => curAuthHtml.push(`<span class="badge rounded-pill text-bg-warning me-1 mb-1">${wrIcon('target', 'wr-ico-blue')} 2號：${escapeHtml(u)}（至 ${escapeHtml(s2Map[u].slice(5, 16))}）${canEditOfficeAuth ? ` <button type="button" class="btn-close btn-close-sm ms-1 js-revoke-auth" data-s="2" data-u="${escapeHtml(u)}" style="font-size:9px;"></button>` : ''}</span>`));
+      s3Names.forEach(u => curAuthHtml.push(`<span class="badge rounded-pill text-bg-info me-1 mb-1">${wrIcon('clipboard')} 3號：${escapeHtml(u)}（至 ${escapeHtml(s3Map[u].slice(5, 16))}）${canEditOfficeAuth ? ` <button type="button" class="btn-close btn-close-sm ms-1 js-revoke-auth" data-s="3" data-u="${escapeHtml(u)}" style="font-size:9px;"></button>` : ''}</span>`));
       const curAuthEl = document.getElementById('shCurrentAuthList');
       curAuthEl.innerHTML = curAuthHtml.length ? curAuthHtml.join('') : '<span class="text-muted">目前無業務科臨時授權。</span>';
       curAuthEl.querySelectorAll('.js-revoke-auth').forEach(b => b.addEventListener('click', () => revokeOfficeAuth(Number(b.dataset.s), b.dataset.u)));
@@ -2662,7 +2663,7 @@
                 <strong class="${k.enabled ? '' : 'text-decoration-line-through'}">${escapeHtml(k.keyword)}</strong>
                 <span class="badge text-bg-light border text-muted ms-1">${escapeHtml(k.platform)}</span>
                 ${k.enabled ? '<span class="badge rounded-pill text-bg-success ms-1">啟用中</span>' : '<span class="badge rounded-pill text-bg-secondary ms-1">已暫停</span>'}
-                ${k.synced_to_core ? `<span class="badge rounded-pill text-bg-info ms-1">🔗 主庫已同步 <span class="js-s1-unsync ms-1" data-kw="${escapeHtml(k.keyword)}" style="cursor:pointer;" title="僅取消主庫同步">×</span></span>` : ''}
+                ${k.synced_to_core ? `<span class="badge rounded-pill text-bg-info ms-1">${wrIcon('link')} 主庫已同步 <span class="js-s1-unsync ms-1" data-kw="${escapeHtml(k.keyword)}" style="cursor:pointer;" title="僅取消主庫同步">×</span></span>` : ''}
                 ${k.note ? `<span class="text-muted ms-2">${escapeHtml(k.note)}</span>` : ''}
               </div>
               <div class="d-flex gap-1">
@@ -2690,7 +2691,7 @@
             ${canEdit
               ? `<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1 js-core-toggle" data-row="${c.row_idx}" data-kw="${escapeHtml(c.keyword)}">${c.enabled ? '停用' : '啟用'}</button>
                  <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 js-core-del" data-row="${c.row_idx}" data-kw="${escapeHtml(c.keyword)}">×</button>`
-              : '<span class="text-muted" style="font-size:11px;">🔒 僅檢視</span>'}
+              : '<span class="text-muted" style="font-size:11px;">' + wrIcon('lock') + ' 僅檢視</span>'}
           </div>
         </div>`;
       };
@@ -2707,11 +2708,11 @@
       const warns = [];
       const broad = shData.broad_warn_keywords || [];
       if (broad.some(b => b.toLowerCase() === kw.toLowerCase())) {
-        warns.push(`⚠️ 「${kw}」屬過寬詞，可能大量消耗 Gemini 額度，建議改用更精準詞組。`);
+        warns.push(`提醒：「${kw}」範圍較廣，可能大量消耗 AI 額度，建議改用更精準詞組。`);
       }
       const s1Active = (shData.target_keywords || []).filter(t => t.enabled).map(t => t.keyword.toLowerCase());
       if (s1Active.includes(kw.toLowerCase())) {
-        warns.push(`ℹ️ 「${kw}」已由海巡 1 號例行巡邏中，若非突發高頻需求可免重複下令。`);
+        warns.push(`提示：「${kw}」已由海巡 1 號例行巡邏中，若非突發高頻需求可免重複下令。`);
       }
       box.textContent = warns.join(' ');
       box.classList.toggle('d-none', warns.length === 0);
@@ -2723,7 +2724,7 @@
         body: JSON.stringify({ action: 'saveTempKeywords', staff_key: getAuthKey(), mode, items })
       });
       const json = await res.json();
-      showToast(json.ok ? `✅ 哨兵 2 號詞表已更新（目前生效 ${json.active_count ?? 0} 組）` : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      showToast(json.ok ? `哨兵 2 號詞表已更新（目前生效 ${json.active_count ?? 0} 組）`: `失敗：${json.message}`, json.ok ? 'success': 'danger');
       if (json.ok) await loadSentinelHubData();
     }
 
@@ -2733,7 +2734,7 @@
         body: JSON.stringify({ action: 'saveBroadWarnKeywords', staff_key: getAuthKey(), keywords })
       });
       const json = await res.json();
-      if (json.ok) { showToast('✅ 範圍過廣詞提醒清單已更新', 'success'); await loadSentinelHubData(); }
+      if (json.ok) { showToast('範圍過廣詞提醒清單已更新', 'success'); await loadSentinelHubData(); }
       else showToast(`失敗：${json.message}`, 'danger');
     }
 
@@ -2743,7 +2744,7 @@
         body: JSON.stringify({ action: 'saveTargetKeywords', staff_key: getAuthKey(), mode, items, sync_to_core: syncToCore, keyword })
       });
       const json = await res.json();
-      showToast(json.ok ? (json.message || '✅ 海巡 1 號常駐詞已更新') : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      showToast(json.ok ? (json.message || '海巡 1 號常駐詞已更新') : `失敗：${json.message}`, json.ok ? 'success': 'danger');
       if (json.ok) await loadSentinelHubData();
     }
 
@@ -2753,7 +2754,7 @@
         body: JSON.stringify(Object.assign({ action: 'saveCoreKeywords', staff_key: getAuthKey(), op }, extra))
       });
       const json = await res.json();
-      showToast(json.ok ? (json.message || '✅ 主庫核心詞已更新') : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      showToast(json.ok ? (json.message || '主庫核心詞已更新') : `失敗：${json.message}`, json.ok ? 'success': 'danger');
       if (json.ok) await loadSentinelHubData();
     }
 
@@ -2856,7 +2857,7 @@
         body: JSON.stringify({ action: 'saveOfficeSentinelAuth', staff_key: getAuthKey(), op: 'toggle_delegate', enabled: e.target.checked })
       });
       const json = await res.json();
-      showToast(json.ok ? (e.target.checked ? '已開啟幕僚代授權' : '已鎖定僅發言人可授權') : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      showToast(json.ok ? (e.target.checked ? '已開啟幕僚代授權': '已鎖定僅發言人可授權') : `失敗：${json.message}`, json.ok ? 'success': 'danger');
       await loadSentinelHubData();
     });
     document.getElementById('shApplyOfficeAuthBtn').addEventListener('click', async () => {
@@ -2869,7 +2870,7 @@
         body: JSON.stringify({ action: 'saveOfficeSentinelAuth', staff_key: getAuthKey(), sentinel, units, hours })
       });
       const json = await res.json();
-      showToast(json.ok ? `✅ 已授權 ${units.join('、')} 使用哨兵 ${sentinel} 號（${hours}h）` : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      showToast(json.ok ? `已授權 ${units.join('、')} 使用哨兵 ${sentinel} 號（${hours}h）`: `失敗：${json.message}`, json.ok ? 'success': 'danger');
       if (json.ok) await loadSentinelHubData();
     });
 

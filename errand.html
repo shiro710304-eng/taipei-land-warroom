@@ -25,7 +25,7 @@
 <body>
   <div id="authOverlay" class="auth-overlay d-none">
     <div class="auth-box text-center">
-      <h5 class="fw-bold mb-2">📋 原始貼文牆</h5>
+      <h5 class="fw-bold mb-2"><i data-ico="clipboard" data-ico-cls="wr-ico-blue"></i>原始貼文牆</h5>
       <p class="text-muted small mb-3">請輸入幕僚通行碼或已獲授權之業務科通行碼</p>
       <input type="password" id="keyInput" class="form-control mb-3" placeholder="輸入通行碼" />
       <div id="authError" class="text-danger small mb-2 d-none"></div>
@@ -36,13 +36,13 @@
   <nav class="navbar navbar-soft sticky-top py-2">
     <div class="container-fluid px-3 px-md-4 flex-nowrap">
       <div class="d-flex align-items-center gap-2 min-w-0">
-        <span class="fw-bold fs-6" style="color:var(--accent-soft);">📋 原始貼文牆</span>
+        <span class="fw-bold fs-6" style="color:var(--accent-soft);"><i data-ico="clipboard" data-ico-cls="wr-ico-blue"></i>原始貼文牆</span>
         <span id="roleBadge" class="badge rounded-pill text-bg-light border text-dark">載入中</span>
         <span class="badge rounded-pill bg-success-subtle text-success-emphasis border border-success-subtle d-none d-sm-inline">僅供瀏覽・不列入正式案件</span>
       </div>
       <div class="d-flex align-items-center gap-2 flex-shrink-0">
-        <button id="refreshBtn" class="btn btn-outline-secondary btn-sm">🔄 重新整理</button>
-        <a id="backBtn" href="staff.html" class="btn btn-outline-primary btn-sm">↩️ 返回戰情室</a>
+        <button id="refreshBtn" class="btn btn-outline-secondary btn-sm"><i data-ico="refresh"></i>重新整理</button>
+        <a id="backBtn" href="staff.html" class="btn btn-outline-primary btn-sm"><i data-ico="return"></i>返回戰情室</a>
       </div>
     </div>
   </nav>
@@ -53,12 +53,12 @@
     <!-- 上半部：跑腿 3 號詞表下令區 -->
     <div class="panel-card">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-        <h6 class="fw-bold mb-0">📋 追蹤關鍵字清單（生效中，無詞時自動暫停監測）</h6>
+        <h6 class="fw-bold mb-0"><i data-ico="clipboard"></i>追蹤關鍵字清單（生效中，無詞時自動暫停監測）</h6>
         <div class="d-flex flex-wrap gap-1">
-          <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="eSampleBtn">📥 範例 CSV</button>
-          <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="eExportKwBtn">📤 匯出詞表</button>
-          <label class="btn btn-outline-primary btn-sm py-0 px-2 mb-0" style="cursor:pointer;">📂 匯入 CSV<input type="file" id="eImportCsv" accept=".csv,text/csv" class="d-none" /></label>
-          <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 d-none" id="eClearAllKwBtn">🧹 清空清單（暫停監測）</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="eSampleBtn"><i data-ico="download"></i>範例 CSV</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="eExportKwBtn"><i data-ico="upload"></i>匯出詞表</button>
+          <label class="btn btn-outline-primary btn-sm py-0 px-2 mb-0" style="cursor:pointer;"><i data-ico="folder"></i>匯入 CSV<input type="file" id="eImportCsv" accept=".csv,text/csv" class="d-none" /></label>
+          <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 d-none" id="eClearAllKwBtn"><i data-ico="eraser"></i>清空清單（暫停監測）</button>
         </div>
       </div>
       <div class="row g-2 align-items-end mb-2 small">
@@ -74,11 +74,11 @@
     <!-- 下半部：原始資料瀏覽牆 -->
     <div class="panel-card">
       <div class="row g-2 align-items-center mb-3">
-        <div class="col-12 col-md-5"><input type="text" id="feedSearchInput" class="form-control form-control-sm" placeholder="🔍 搜尋標題、內文、作者..." /></div>
+        <div class="col-12 col-md-5"><input type="text" id="feedSearchInput" class="form-control form-control-sm" placeholder="搜尋標題、內文、作者..." /></div>
         <div class="col-6 col-md-3" id="unitFilterWrap"><select id="feedUnitFilter" class="form-select form-select-sm"><option value="">全部下令單位</option></select></div>
         <div class="col-6 col-md-4 d-flex justify-content-end gap-1">
-          <button type="button" class="btn btn-outline-secondary btn-sm" id="exportFeedCsvBtn">📤 匯出貼文 CSV</button>
-          <button type="button" class="btn btn-outline-danger btn-sm d-none" id="clearFeedBtn">🗑️ 清空貼文牆</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="exportFeedCsvBtn"><i data-ico="upload"></i>匯出貼文 CSV</button>
+          <button type="button" class="btn btn-outline-danger btn-sm d-none" id="clearFeedBtn"><i data-ico="trash"></i>清空貼文牆</button>
         </div>
       </div>
       <div id="feedKwChips" class="d-flex flex-wrap gap-1 mb-3"></div>
@@ -88,6 +88,7 @@
 
   <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
   <script src="config.js"></script>
+  <script src="icons.js"></script>
   <script>
     const STAFF_KEY_STORE = 'WARROOM_STAFF_KEY';
     const VIEW_KEY_STORE = 'WARROOM_VIEW_KEY';
@@ -201,7 +202,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1 small">
               <div class="d-flex flex-wrap gap-1 align-items-center">
                 <span class="badge rounded-pill text-bg-warning"># ${escapeHtml(f.keyword)}</span>
-                <span class="badge rounded-pill text-bg-light border text-dark">📌 ${escapeHtml(f.requested_by)}</span>
+                <span class="badge rounded-pill text-bg-light border text-dark">${wrIcon("pin")} ${escapeHtml(f.requested_by)}</span>
                 <span class="badge text-bg-light border text-muted">${escapeHtml(f.platform)}｜${escapeHtml(f.author || '匿名')}</span>
               </div>
               <span class="text-muted">${escapeHtml((f.published_at || f.collected_at || '').slice(0, 16))}</span>
@@ -209,8 +210,8 @@
             ${f.title ? `<div class="fw-bold mb-1">${escapeHtml(f.title)}</div>` : ''}
             <div class="small text-secondary mb-2" style="white-space:pre-wrap;">${escapeHtml(f.content)}</div>
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-              ${f.url ? `<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener" class="small text-decoration-none">🔗 開啟原文連結</a>` : '<span></span>'}
-              <a href="${prefillUrl}" class="btn btn-outline-primary btn-sm py-0 px-2">🚀 轉送${isStaff ? '正式立案' : '本科補登'}</a>
+              ${f.url ? `<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener" class="small text-decoration-none">${wrIcon("link")} 開啟原文連結</a>` : '<span></span>'}
+              <a href="${prefillUrl}" class="btn btn-outline-primary btn-sm py-0 px-2">${wrIcon("arrow-right")} 轉送${isStaff ? '正式立案' : '本科補登'}</a>
             </div>
           </div>`;
       }).join('');
@@ -223,7 +224,7 @@
         body: JSON.stringify(Object.assign({ action: 'saveErrandKeywords', mode, items }, auth))
       });
       const json = await res.json();
-      showToast(json.ok ? `✅ 追蹤詞表已更新（生效 ${json.active_count ?? 0} 組）` : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      showToast(json.ok ? `追蹤詞表已更新（生效 ${json.active_count ?? 0} 組）` : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
       if (json.ok) await loadErrandData();
     }
 
@@ -276,7 +277,7 @@
         body: JSON.stringify(Object.assign({ action: 'clearErrandFeed' }, auth))
       });
       const json = await res.json();
-      showToast(json.ok ? '✅ 已清空原始貼文牆' : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      showToast(json.ok ? '已清空原始貼文牆' : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
       if (json.ok) await loadErrandData();
     });
 

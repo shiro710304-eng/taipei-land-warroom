@@ -97,11 +97,11 @@
 
   <div id="authOverlay" class="auth-overlay d-none">
     <div class="auth-box text-center">
-      <h5 class="fw-bold mb-2">🏢 權責單位初審與回覆台</h5>
+      <h5 class="fw-bold mb-2"><i data-ico="building" data-ico-cls="wr-ico-blue"></i>權責單位初審與回覆台</h5>
       <p class="text-muted small mb-4">請輸入所屬單位通行碼（局本部各科、開發總隊、各地所適用）</p>
       <div class="input-group input-group-lg mb-3">
         <input type="password" id="officeKeyInput" class="form-control" placeholder="請輸入單位通行碼" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" />
-        <button class="btn pw-toggle-btn" type="button" id="togglePwBtn" title="顯示／隱藏通行碼" aria-label="顯示或隱藏通行碼">👁️</button>
+        <button class="btn pw-toggle-btn" type="button" id="togglePwBtn" title="顯示／隱藏通行碼" aria-label="顯示或隱藏通行碼"><i data-ico="eye" data-ico-cls="wr-ico-only"></i></button>
       </div>
       <div id="authError" class="text-danger small mb-3 d-none"></div>
       <button id="authSubmitBtn" class="btn btn-dark w-100 py-2">進入單位專區</button>
@@ -113,17 +113,17 @@
     <div class="container-fluid px-3 px-md-4 flex-nowrap gap-2">
       <div class="d-flex align-items-center gap-1 gap-md-2 min-w-0">
         <span class="fw-bold fs-6 fs-md-5 text-truncate" style="color:var(--accent-soft);">
-          🏢 <span class="d-none d-md-inline">權責單位初審與回覆台</span><span class="d-md-none">單位回覆台</span>
+          <i data-ico="building" data-ico-cls="wr-ico-blue"></i><span class="d-none d-md-inline">權責單位初審與回覆台</span><span class="d-md-none">單位回覆台</span>
         </span>
         <span id="officeBadge" class="badge rounded-pill text-bg-primary flex-shrink-0">未登入</span>
         <span id="caseCountBadge" class="badge rounded-pill text-bg-light border text-dark flex-shrink-0 d-none d-sm-inline">0 筆</span>
       </div>
       <div class="d-flex align-items-center gap-1 gap-md-2 flex-shrink-0">
         <button id="openSelfIntakeBtn" class="btn btn-primary btn-sm px-2">＋ <span class="d-none d-sm-inline">交辦補登</span><span class="d-sm-none">補登</span></button>
-        <a id="openHelperCanvasBtn" href="https://share.gemini.google/yo7YZkFCVzWq" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm px-2" title="AI 研析助手">🧩<span class="d-none d-md-inline ms-1">AI 研析助手</span></a>
-        <button id="openOfficeS2Btn" class="btn btn-outline-warning btn-sm px-2 d-none" title="專案追蹤詞">🎯<span class="d-none d-md-inline ms-1">專案追蹤詞</span></button>
-        <a id="openOfficeS3Btn" href="errand.html" class="btn btn-outline-info btn-sm px-2 d-none" title="原始貼文牆（僅供瀏覽）">📋<span class="d-none d-md-inline ms-1">原始貼文牆</span></a>
-        <button id="refreshBtn" class="btn btn-outline-secondary btn-sm px-2" title="重新整理">🔄<span class="d-none d-md-inline ms-1">重新整理</span></button>
+        <a id="openHelperCanvasBtn" href="https://share.gemini.google/yo7YZkFCVzWq" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm px-2" title="AI 研析助手"><i data-ico="sparkles" data-ico-cls="wr-ico-only"></i><span class="d-none d-md-inline ms-1">AI 研析助手</span></a>
+        <button id="openOfficeS2Btn" class="btn btn-outline-warning btn-sm px-2 d-none" title="專案追蹤詞"><i data-ico="target" data-ico-cls="wr-ico-only"></i><span class="d-none d-md-inline ms-1">專案追蹤詞</span></button>
+        <a id="openOfficeS3Btn" href="errand.html" class="btn btn-outline-info btn-sm px-2 d-none" title="原始貼文牆（僅供瀏覽）"><i data-ico="clipboard" data-ico-cls="wr-ico-only"></i><span class="d-none d-md-inline ms-1">原始貼文牆</span></a>
+        <button id="refreshBtn" class="btn btn-outline-secondary btn-sm px-2" title="重新整理"><i data-ico="refresh" data-ico-cls="wr-ico-only"></i><span class="d-none d-md-inline ms-1">重新整理</span></button>
         <button id="logoutBtn" class="btn btn-link btn-sm text-muted text-decoration-none px-1 px-md-2">登出</button>
       </div>
     </div>
@@ -134,8 +134,8 @@
       <div class="d-flex flex-wrap gap-2">
         <div class="pill-filter-group" id="replyFilterGroup">
           <button type="button" class="btn btn-primary active" data-reply="ALL">全部狀態</button>
-          <button type="button" class="btn btn-outline-primary" data-reply="PENDING">⏳ 待回覆</button>
-          <button type="button" class="btn btn-outline-primary" data-reply="REPLIED">✅ 已回覆</button>
+          <button type="button" class="btn btn-outline-primary" data-reply="PENDING"><i data-ico="clock" data-ico-cls="wr-ico-amber"></i>待回覆</button>
+          <button type="button" class="btn btn-outline-primary" data-reply="REPLIED"><i data-ico="check" data-ico-cls="wr-ico-green"></i>已回覆</button>
         </div>
         <div class="pill-filter-group" id="roleFilterGroup">
           <button type="button" class="btn btn-dark active" data-role="ALL">全部（主辦＋協辦）</button>
@@ -159,7 +159,7 @@
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content" style="border-radius:16px;">
         <div class="modal-header border-bottom-0 pb-1">
-          <h6 class="modal-title fw-bold">🖼️ 案件附圖檢視（私人雲端驗證代理）</h6>
+          <h6 class="modal-title fw-bold"><i data-ico="image"></i>案件附圖檢視（私人雲端驗證代理）</h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body pt-2 text-center" id="imageViewerBody"></div>
@@ -184,13 +184,13 @@
             <div class="col-12 mb-1">
               <div class="p-2 rounded border bg-light">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                  <span class="small fw-semibold">📷 截圖／附圖（最多 3 張，可 Ctrl+V 貼上）</span>
+                  <span class="small fw-semibold"><i data-ico="camera"></i>截圖／附圖（最多 3 張，可 Ctrl+V 貼上）</span>
                   <div class="d-flex gap-1">
                     <label class="btn btn-outline-secondary btn-sm py-0 px-2 mb-0" style="cursor:pointer;">
-                      📷 選擇／拍攝截圖
+                      <i data-ico="camera"></i>選擇／拍攝截圖
                       <input type="file" id="siImageInput" accept="image/*" multiple class="d-none" />
                     </label>
-                    <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 d-none" id="siAiPrefillBtn">✨ AI 讀圖預填</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 d-none" id="siAiPrefillBtn"><i data-ico="sparkles"></i>AI 讀圖預填</button>
                   </div>
                 </div>
                 <div id="siImagePreview" class="d-flex flex-wrap gap-2"></div>
@@ -215,7 +215,7 @@
             </div>
             <div class="col-12 mt-1">
               <button class="btn btn-link p-0 text-decoration-none text-muted small" type="button" data-bs-toggle="collapse" data-bs-target="#siAdvancedCollapse">
-                ⚙️ 進階設定（關聯既有案號／無連結比對關鍵字） ▾
+                <i data-ico="sliders"></i>進階設定（關聯既有案號／無連結比對關鍵字） ▾
               </button>
               <div class="collapse mt-2" id="siAdvancedCollapse">
                 <div class="row g-2 p-2 rounded border bg-light">
@@ -245,7 +245,7 @@
   <div class="modal fade" id="mediaLinksModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content" style="border-radius:16px;">
-        <div class="modal-header border-bottom-0 pb-1"><h6 class="modal-title fw-bold">📡 累計報導媒體清單</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header border-bottom-0 pb-1"><h6 class="modal-title fw-bold"><i data-ico="radio"></i>累計報導媒體清單</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
         <div class="modal-body pt-2" id="mediaLinksModalBody"></div>
         <div class="modal-footer border-top-0"><button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button></div>
       </div>
@@ -258,7 +258,7 @@
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content" style="border-radius:16px;">
         <div class="modal-header border-bottom-0 pb-1">
-          <h6 class="modal-title fw-bold">🎯 專案追蹤詞設定（本科授權有效至 <span id="officeS2ExpText"></span>）</h6>
+          <h6 class="modal-title fw-bold"><i data-ico="target" data-ico-cls="wr-ico-blue"></i>專案追蹤詞設定（本科授權有效至 <span id="officeS2ExpText"></span>）</h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body pt-2 small">
@@ -280,6 +280,7 @@
 
   <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
   <script src="config.js"></script>
+  <script src="icons.js"></script>
   <script>
     const OFFICE_KEY_STORE = 'WARROOM_OFFICE_KEY';
     const VIEW_KEY_STORE = 'WARROOM_VIEW_KEY';
@@ -321,7 +322,7 @@
       btn.addEventListener('click', () => {
         const isPw = inp.type === 'password';
         inp.type = isPw ? 'text' : 'password';
-        btn.textContent = isPw ? '🙈' : '👁️';
+        btn.innerHTML = isPw ? wrIcon('eye-off', 'wr-ico-only') : wrIcon('eye', 'wr-ico-only');
       });
     }
 
@@ -336,7 +337,7 @@
       if (authFailCount <= 2) {
         errEl.textContent = '通行碼不正確，請確認英文大小寫是否一致後重新輸入';
       } else if (authFailCount <= 4) {
-        errEl.textContent = '已連續輸入錯誤，請留意英文大小寫（可點右側 👁️ 檢查），或洽新聞聯絡人';
+        errEl.textContent = '已連續輸入錯誤，請留意英文大小寫（可點右側顯示按鈕檢查），或洽新聞聯絡人';
         waitSec = 10;
       } else {
         errEl.textContent = '錯誤次數過多，請稍候再試，或直接洽新聞聯絡人確認通行碼';
@@ -366,7 +367,7 @@
       const c = allCases.find(x => x.case_id === caseId);
       if (!c) return;
       const links = Array.isArray(c.media_links) && c.media_links.length ? c.media_links : [{ case_id: c.case_id, name: c.source_detail || c.source_type, title: c.title, url: c.url }];
-      document.getElementById('mediaLinksModalBody').innerHTML = `<div class="small text-muted mb-2">案號：${escapeHtml(c.case_id)}</div><div class="list-group list-group-flush">${links.map(m => `<div class="list-group-item px-0 py-2"><div class="d-flex justify-content-between">${m.url ? `<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" class="fw-bold text-decoration-none">🔗 ${escapeHtml(m.name)}</a>` : `<span class="fw-bold">${escapeHtml(m.name)}</span>`}<span class="badge text-bg-light border text-muted">${escapeHtml(m.case_id)}</span></div><div class="small text-muted mt-1">${escapeHtml(m.title)}</div></div>`).join('')}</div>`;
+      document.getElementById('mediaLinksModalBody').innerHTML = `<div class="small text-muted mb-2">案號：${escapeHtml(c.case_id)}</div><div class="list-group list-group-flush">${links.map(m => `<div class="list-group-item px-0 py-2"><div class="d-flex justify-content-between">${m.url ? `<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" class="fw-bold text-decoration-none">${wrIcon("link")} ${escapeHtml(m.name)}</a>` : `<span class="fw-bold">${escapeHtml(m.name)}</span>`}<span class="badge text-bg-light border text-muted">${escapeHtml(m.case_id)}</span></div><div class="small text-muted mt-1">${escapeHtml(m.title)}</div></div>`).join('')}</div>`;
       mediaModal.show();
     }
 
@@ -428,19 +429,19 @@
         const isMain = c.main_unit === currentOffice;
         const flags = String(c.flags || '');
         const cnt = Number(c.media_count) || 1;
-        const heatBadge = cnt >= 3 ? `<button type="button" class="badge rounded-pill badge-heat-hot js-open-media" data-id="${cid}">🔥 擴散升溫 (${cnt}家) ▾</button>` : (cnt === 2 ? `<button type="button" class="badge rounded-pill badge-heat-warm js-open-media" data-id="${cid}">📰 2家媒體 ▾</button>` : '');
-        const obsBadge = c.review_status === '觀察中' ? `<span class="badge rounded-pill text-bg-secondary">👁️ 觀察中</span>` : '';
+        const heatBadge = cnt >= 3 ? `<button type="button" class="badge rounded-pill badge-heat-hot js-open-media" data-id="${cid}">${wrIcon("flame", "wr-ico-red")} 擴散升溫 (${cnt}家) ▾</button>` : (cnt === 2 ? `<button type="button" class="badge rounded-pill badge-heat-warm js-open-media" data-id="${cid}">${wrIcon("newspaper")} 2家媒體 ▾</button>` : '');
+        const obsBadge = c.review_status === '觀察中' ? `<span class="badge rounded-pill text-bg-secondary">${wrIcon("eye")} 觀察中</span>` : '';
         const selfBadge = flags.includes('[科內交辦/待幕僚核]') ? `<span class="badge rounded-pill text-bg-info text-dark">單位補登/待幕僚核</span>` : '';
         const myReview = (c.reviews_by_unit && c.reviews_by_unit[currentOffice]) || null;
         const returnMatch = flags.match(/\[幕僚退回:([^\]]+)\]/);
         const isReturned = Boolean(returnMatch);
         const replyStatusBadge = isReturned
-          ? `<span class="badge rounded-pill text-bg-danger">⚠️ 幕僚退回／需修正</span>`
-          : (myReview ? `<span class="badge rounded-pill ${getActionMeta(myReview.action).cls}">✅ 本單位：${escapeHtml(getActionMeta(myReview.action).label)}</span>` : `<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">⏳ 待本單位回覆</span>`);
+          ? `<span class="badge rounded-pill text-bg-danger">${wrIcon("alert")} 幕僚退回／需修正</span>`
+          : (myReview ? `<span class="badge rounded-pill ${getActionMeta(myReview.action).cls}">${wrIcon("check", "wr-ico-green")} 本單位：${escapeHtml(getActionMeta(myReview.action).label)}</span>` : `<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">${wrIcon("clock", "wr-ico-amber")} 待本單位回覆</span>`);
         const returnedBanner = isReturned
-          ? `<div class="alert alert-danger py-2 px-3 small mb-2"><strong>⚠️ 幕僚退回補件原因：</strong>${escapeHtml(returnMatch[1])}（請修正下方內容後重新送出）</div>`
+          ? `<div class="alert alert-danger py-2 px-3 small mb-2"><strong>${wrIcon("alert")} 幕僚退回修正原因：</strong>${escapeHtml(returnMatch[1])}（請修正下方內容後重新送出）</div>`
           : '';
-        const myLogBanner = myReview ? `<div class="alert alert-light border py-2 px-3 small mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2"><div><span class="badge ${getActionMeta(myReview.action).cls} me-1">${escapeHtml(getActionMeta(myReview.action).label)}</span><span>${escapeHtml(myReview.draft_text || myReview.note || '已填報完成')}</span><span class="text-muted ms-2">${escapeHtml((myReview.updated_at || '').slice(5, 16))}</span></div><button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" data-bs-toggle="collapse" data-bs-target="#form_${cid}">✏️ 修改／補充回報</button></div>` : '';
+        const myLogBanner = myReview ? `<div class="alert alert-light border py-2 px-3 small mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2"><div><span class="badge ${getActionMeta(myReview.action).cls} me-1">${escapeHtml(getActionMeta(myReview.action).label)}</span><span>${escapeHtml(myReview.draft_text || myReview.note || '已填報完成')}</span><span class="text-muted ms-2">${escapeHtml((myReview.updated_at || '').slice(5, 16))}</span></div><button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" data-bs-toggle="collapse" data-bs-target="#form_${cid}">${wrIcon("edit")} 修改／補充回報</button></div>` : '';
         const hasPendingOffice = (c.co_units || '').includes('待確認地所');
         const addCoCandidates = ALL_UNITS.filter(u => u !== '待確認地所' && u !== currentOffice && u !== c.main_unit);
 
@@ -457,7 +458,7 @@
               <span class="small text-muted">收錄：${escapeHtml((c.collected_at || '').slice(5, 16))}</span>
             </div>
             <h5 class="card-title-lg mb-1">${escapeHtml(c.title)}</h5>
-            <div class="small text-muted mb-2">主辦：<strong>${escapeHtml(c.main_unit)}</strong>${c.co_units ? `｜協辦：${escapeHtml(c.co_units)}` : ''}｜行政區：${escapeHtml(c.district || '未指定')}${c.url ? `｜<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener">🔗 原文</a>` : ''}</div>
+            <div class="small text-muted mb-2">主辦：<strong>${escapeHtml(c.main_unit)}</strong>${c.co_units ? `｜協辦：${escapeHtml(c.co_units)}` : ''}｜行政區：${escapeHtml(c.district || '未指定')}${c.url ? `｜<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener">${wrIcon("link")} 原文</a>` : ''}</div>
             <div class="ai-summary-quote mb-2 small"><strong>摘要：</strong>${escapeHtml(c.summary_30 || '')}</div>
             <details class="mb-2"><summary class="small text-primary" style="cursor:pointer;">展開原始內文</summary><div class="mt-2 p-3 rounded bg-light small" style="white-space:pre-wrap;max-height:220px;overflow-y:auto;">${escapeHtml(c.content || '（無內文）')}</div></details>
             ${returnedBanner}${myLogBanner}
@@ -481,14 +482,14 @@
                     <label class="form-check-label small fw-semibold text-dark" for="ci_${cid}">擬對外說明／發澄清稿</label>
                   </div>
                   <button class="btn btn-link p-0 text-decoration-none text-muted small mb-1" type="button" data-bs-toggle="collapse" data-bs-target="#adv_${cid}">
-                    ⚙️ 權責與燈號建議（調燈／改派／協辦／併案） ▾
+                    ${wrIcon("sliders")} 權責與燈號建議（調燈／改派／協辦／併案） ▾
                   </button>
                 </div>
                 <div class="col-12 d-none js-outcome-wrap">
                   <div class="d-flex flex-wrap gap-2 align-items-center p-2 rounded border bg-light">
                     <span class="small text-muted fw-semibold">奉核結果：</span>
-                    <span class="outcome-pill active js-outcome-pill" data-outcome="EXTERNAL">📢 核定對外說明／澄清</span>
-                    <span class="outcome-pill js-outcome-pill" data-outcome="INTERNAL">📁 核定免對外說明（內部存查）</span>
+                    <span class="outcome-pill active js-outcome-pill" data-outcome="EXTERNAL">${wrIcon("megaphone")} 核定對外說明／澄清</span>
+                    <span class="outcome-pill js-outcome-pill" data-outcome="INTERNAL">${wrIcon("folder")} 核定免對外說明（內部存查）</span>
                   </div>
                 </div>
                 <div class="col-12 collapse js-adv-collapse" id="adv_${cid}">
@@ -504,7 +505,7 @@
                 </div>
                 <div class="col-12"><label class="form-label small text-muted mb-1 js-draft-label">回覆內容／澄清要點</label><textarea class="form-control form-control-sm js-draft" rows="2" placeholder="填寫處理情形或回應要點..."></textarea></div>
                 <div class="col-12 col-md-8"><label class="form-label small text-muted mb-1 js-note-label">備註（選填）</label><input type="text" class="form-control form-control-sm js-note" /></div>
-                <div class="col-12 col-md-4 d-flex align-items-end justify-content-end gap-2">${hasPendingOffice ? `<button type="button" class="btn btn-outline-warning text-dark btn-sm js-clear-pending-office" data-id="${cid}">移除待確認地所</button>` : ''}<button type="button" class="btn btn-primary btn-sm js-submit-review" data-id="${cid}">📤 送出回報</button></div>
+                <div class="col-12 col-md-4 d-flex align-items-end justify-content-end gap-2">${hasPendingOffice ? `<button type="button" class="btn btn-outline-warning text-dark btn-sm js-clear-pending-office" data-id="${cid}">移除待確認地所</button>` : ''}<button type="button" class="btn btn-primary btn-sm js-submit-review" data-id="${cid}">${wrIcon("send")} 送出回報</button></div>
               </div>
             </div>
           </div>`;
@@ -638,7 +639,7 @@
       if (!selfIntakeImages.length) return;
       const btn = document.getElementById('siAiPrefillBtn');
       const orig = btn.textContent;
-      btn.disabled = true; btn.textContent = '⏳ 讀圖中...';
+      btn.disabled = true; btn.textContent = '讀圖中...';
       try {
         const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
           method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -653,7 +654,7 @@
         if (!document.getElementById('siTitle').value.trim() && d.title) document.getElementById('siTitle').value = d.title;
         if (!document.getElementById('siContent').value.trim() && d.content) document.getElementById('siContent').value = d.content;
         if (d.light) document.getElementById('siLight').value = d.light;
-        showToast('✨ AI 讀圖預填完成（已保留您原先輸入的欄位）', 'success');
+        showToast('AI 讀圖預填完成（已保留您原先輸入的欄位）', 'success');
       } catch (e) {
         showToast('讀圖預填暫時無法使用，請手動填寫', 'warning');
       } finally {
@@ -709,7 +710,7 @@
       alertBox.classList.add('d-none'); forceBtn.classList.add('d-none');
       ['siTitle','siUrl','siAnchor','siRelatedId','siContent'].forEach(id => document.getElementById(id).value = '');
       selfIntakeModal.hide();
-      showToast(`✅ 已補登單位交辦 ${json.case_id}`, 'success');
+      showToast(`已補登單位交辦 ${json.case_id}`, 'success');
       await fetchOfficeCases(false);
     }
 
@@ -778,7 +779,7 @@
         });
         const json = await res.json();
         if (!json.ok) { showToast(`送出失敗：${json.message}`, 'danger'); btnEl.disabled = false; btnEl.textContent = orig; return; }
-        showToast(`✅ ${caseId} 回報已送出（${getActionMeta(action).label}）`, 'success');
+        showToast(`${caseId} 回報已送出（${getActionMeta(action).label}）`, 'success');
         await fetchOfficeCases(false);
       } catch (err) { showToast(`連線異常：${err.message}`, 'danger'); btnEl.disabled = false; btnEl.textContent = orig; }
     }
@@ -824,7 +825,7 @@
       if (pContent) document.getElementById('siContent').value = pContent;
       if (pUrl) document.getElementById('siUrl').value = pUrl;
       if (['紅燈', '黃燈', '綠燈'].includes(pLight)) document.getElementById('siLight').value = pLight;
-      showToast('🧩 已帶入前置研析資料，確認無誤後即可送出單位補登', 'info');
+      showToast('已帶入前置研析資料，確認無誤後即可送出單位補登', 'info');
       try {
         const cleanUrl = window.location.pathname + window.location.hash;
         window.history.replaceState({}, document.title, cleanUrl);
@@ -894,7 +895,7 @@
         body: JSON.stringify({ action: 'saveTempKeywords', office_key: key, mode, items })
       });
       const json = await res.json();
-      showToast(json.ok ? '✅ 已更新本科盯梢清單' : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
+      showToast(json.ok ? '已更新本科專案追蹤詞清單' : `失敗：${json.message}`, json.ok ? 'success' : 'danger');
       if (json.ok) await loadOfficeS2Data();
     }
 
@@ -904,8 +905,8 @@
       const box = document.getElementById('os2WarnBox');
       if (!kw || !officeS2Hub) { box.classList.add('d-none'); return; }
       const warns = [];
-      if ((officeS2Hub.broad_warn_keywords || []).some(w => w.toLowerCase() === kw)) warns.push('⚠️ 此詞屬過寬詞，建議改用更精準詞組。');
-      if ((officeS2Hub.target_keyword_names || []).some(w => w.toLowerCase() === kw)) warns.push('ℹ️ 此詞已由海巡 1 號例行巡邏中。');
+      if ((officeS2Hub.broad_warn_keywords || []).some(w => w.toLowerCase() === kw)) warns.push('提醒：此詞範圍較廣，建議改用更精準詞組。');
+      if ((officeS2Hub.target_keyword_names || []).some(w => w.toLowerCase() === kw)) warns.push('提示：此詞已由海巡 1 號例行巡邏中。');
       box.textContent = warns.join(' ');
       box.classList.toggle('d-none', warns.length === 0);
     });
