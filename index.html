@@ -112,6 +112,16 @@
     .meta-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; color: #8A837A; }
     .ai-summary-quote { background: #FAF7F0; border-left: 3px solid #D5C8B3; border-radius: 0 10px 10px 0; padding: 0.55rem 0.85rem; }
 
+
+    /* === v4.19-v4 案件歷程時間軸（方案 A）與長官快速下指示 === */
+    .timeline-box { background:#FAF7F0; border:1px solid var(--border-soft); border-radius:12px; padding:0.55rem 0.85rem; }
+    .timeline-toggle-row { cursor:pointer; user-select:none; }
+    .timeline-list { border-left:2px solid #D5C8B3; margin-left:0.45rem; padding-left:0.85rem; margin-top:0.55rem; }
+    .timeline-item { position:relative; padding-bottom:0.5rem; font-size:0.86rem; }
+    .timeline-item:last-child { padding-bottom:0.1rem; }
+    .timeline-item::before { content:""; position:absolute; left:-1.18rem; top:0.35rem; width:8px; height:8px; border-radius:50%; background:#4A6B82; border:2px solid #FAF7F0; }
+    .timeline-item.is-latest::before { background:#146C43; width:9px; height:9px; left:-1.21rem; }
+    .exec-copy-toast { background:#E8F6EE; border:1px solid #B2DEC5; color:#145937; border-radius:10px; padding:0.45rem 0.75rem; font-size:0.84rem; font-weight:600; }
   </style>
 </head>
 <body>
@@ -223,22 +233,45 @@
   <div class="modal fade" id="caseDetailModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content" style="border-radius:16px;">
-        <div class="modal-header border-bottom-0 pb-1"><div class="d-flex align-items-center gap-2 flex-wrap"><span id="modalLightBadge" class="badge"></span><span id="modalHeatBadge" class="badge d-none"></span><span id="modalCaseId" class="text-muted small"></span></div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header border-bottom-0 pb-1">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span id="modalLightBadge" class="badge"></span>
+            <span id="modalStatusBadge" class="badge rounded-pill text-bg-light border text-dark"></span>
+            <span id="modalHeatBadge" class="badge d-none"></span>
+            <span id="modalCaseId" class="meta-mono"></span>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
         <div class="modal-body pt-2">
           <h5 id="modalTitle" class="fw-bold mb-2"></h5>
           <div id="modalMeta" class="small text-muted mb-2"></div>
           <div id="modalMediaSources" class="small text-muted mb-3 d-none"></div>
-          <div id="modalReviewSummary" class="alert alert-light border small py-2 px-3 mb-3 d-none"></div>
+          <div id="modalReviewSummary" class="timeline-box mb-3 d-none"></div>
           <div id="modalPressReleaseBox" class="alert alert-info small py-2 px-3 mb-3 d-none"></div>
           <div id="modalAttachBox" class="mb-3 d-none"></div>
-          <div class="p-3 rounded-3 mb-3" style="background:#FAF7F0; border:1px solid var(--border-soft);"><div class="small fw-bold text-muted mb-1">🤖 AI 預審摘要與分派依據</div><div id="modalSummary" class="fw-semibold mb-1"></div><div id="modalReason" class="small text-muted"></div></div>
+          <div id="modalSummaryBox" class="p-3 rounded-3 mb-3" style="background:#FAF7F0; border:1px solid var(--border-soft);">
+            <div id="modalSummaryHeader" class="small fw-bold text-muted mb-1">🤖 AI 預審摘要與分派依據</div>
+            <div id="modalSummary" class="fw-semibold mb-1"></div>
+            <div id="modalReason" class="small text-muted"></div>
+          </div>
           <div class="mb-2 small fw-bold text-muted">📄 原始內容</div>
           <div id="modalContent" class="p-3 rounded-3 bg-light small" style="white-space:pre-wrap;max-height:300px;overflow-y:auto;"></div>
+          <div id="execCopyToast" class="exec-copy-toast mt-3 d-none"></div>
         </div>
-        <div class="modal-footer border-top-0">
-          <a id="modalUrlBtn" href="#" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm d-none">🔗 開啟原文連結</a>
-          <button id="copyTaipeiOnBtn" type="button" class="btn btn-primary btn-sm">📋 複製 TaipeiON 通報文字</button>
-          <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button>
+        <div class="modal-footer border-top-0 d-flex flex-nowrap justify-content-end gap-2">
+          <a id="modalUrlBtn" href="#" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm text-nowrap d-none">🔗 開啟原文</a>
+          <button id="copyTaipeiOnBtn" type="button" class="btn btn-primary btn-sm text-nowrap">📋 複製 TaipeiON 通報文字</button>
+          <div class="btn-group dropup d-none" id="execDirectiveGroup">
+            <button id="execDirectiveBtn" type="button" class="btn btn-primary btn-sm dropdown-toggle text-nowrap" data-bs-toggle="dropdown" aria-expanded="false">📋 快速下指示</button>
+            <ul class="dropdown-menu dropdown-menu-end small shadow-sm">
+              <li><button type="button" class="dropdown-item js-exec-directive" data-text="請主辦單位查明回報">📌 請主辦單位查明回報</button></li>
+              <li><button type="button" class="dropdown-item js-exec-directive" data-text="請速擬澄清稿／回應說明">📢 請速擬澄清稿／回應說明</button></li>
+              <li><button type="button" class="dropdown-item js-exec-directive" data-text="請持續掌握輿情動態">👁️ 請持續掌握輿情動態</button></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><button type="button" class="dropdown-item js-exec-directive" data-text="">✏️ 僅複製案件資訊（自訂指示）</button></li>
+            </ul>
+          </div>
+          <button id="modalCloseBtn" type="button" class="btn btn-light border btn-sm text-nowrap" data-bs-dismiss="modal">關閉</button>
         </div>
       </div>
     </div>
@@ -681,23 +714,153 @@
       body.innerHTML = htmlParts.join('');
     }
 
+    const ACTION_ZH_MAP = {
+      'ACK_DRAFT': '認領／待辦中',
+      'SUBMITTED_FOR_APPROVAL': '陳核中',
+      'APPROVED_BY_BOSS': '已奉核',
+      'CLARIFIED': '擬澄清',
+      'NO_ACTION_SUGGESTION': '建議免辦',
+      'OBSERVING': '建議列入觀察',
+      'TRANSFER_SUGGESTION': '建議改派主辦',
+      'MERGE_SUGGESTION': '建議併案',
+      'STAFF_APPROVE': '核可派案',
+      'STAFF_UPDATE': '更新分派調整',
+      'ESCALATE_SPOKESPERSON': '轉呈發言人裁示',
+      'SPOKESPERSON_RETURN': '發言人裁示續辦',
+      'CONFIRM_CLARIFIED': '正式標記已澄清',
+      'SET_OBSERVING': '列入觀察中',
+      'CASE_RESOLVED': '核定結案',
+      'STAFF_RETURNED': '退回修正',
+      'STAFF_OVERRIDE': '逕行修正核定'
+    };
+
+    function formatDisplayStatus(st) {
+      if (st === '已解決') return '已結案';
+      if (st === '已初審核可') return '追蹤中';
+      return st || '';
+    }
+
+    function formatShortDateTime(str) {
+      const s = String(str || '').trim().replace('T', ' ');
+      return s.length >= 16 ? s.slice(5, 16).replace('-', '/') : s;
+    }
+
+    function sanitizeAiReason(reason) {
+      const s = String(reason || '').trim();
+      if (!s) return '無';
+      if (/(HTTP\s*\d{3}|Gemini\s*API|timeout|quota|503|500|429)/i.test(s)) {
+        return '由幕僚人工檢視確認';
+      }
+      return s;
+    }
+
+    function buildDetailTimelineEntries(c) {
+      const entries = [];
+      const revs = Array.isArray(c.office_reviews) ? c.office_reviews : [];
+      revs.forEach(r => {
+        const actLabel = ACTION_ZH_MAP[r.action] || r.action || '已更新';
+        const unitLabel = String(r.unit_code || '').replace('幕僚覆蓋', '幕僚').replace('發言人覆蓋', '發言人').replace('幕僚退回', '幕僚').replace('發言人退回', '發言人');
+        const detail = [r.draft_text, r.note].filter(Boolean).join('｜') || '已回報';
+        entries.push({
+          time: formatShortDateTime(r.updated_at),
+          actor: unitLabel,
+          label: actLabel,
+          detail: detail
+        });
+      });
+      entries.reverse();
+      if (c.collected_at) {
+        entries.push({
+          time: formatShortDateTime(c.collected_at),
+          actor: '系統',
+          label: '收錄立案',
+          detail: `${c.source_type || ''}${c.source_detail ? '・' + c.source_detail : ''}`
+        });
+      }
+      return entries;
+    }
+
+    async function safeCopyText(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
     function openDetail(c) {
       currentModalCase = c;
-      const badge = document.getElementById('modalLightBadge'); badge.className = `badge rounded-pill px-2 py-1 ${getLightBadgeClass(c.light)}`; badge.textContent = c.light;
+      const isExec = (roleMode === 'exec');
+      const badge = document.getElementById('modalLightBadge');
+      badge.className = `badge rounded-pill px-2 py-1 ${getLightBadgeClass(c.light)}`;
+      badge.textContent = c.light;
+
+      const stBadge = document.getElementById('modalStatusBadge');
+      if (stBadge) stBadge.textContent = formatDisplayStatus(c.review_status);
+
       const heatBadge = document.getElementById('modalHeatBadge'), cnt = Number(c.media_count) || 1;
-      if (cnt >= 3) { heatBadge.className = 'badge rounded-pill badge-heat-hot'; heatBadge.textContent = `🔥 擴散升溫（${cnt} 家媒體）`; } else if (cnt === 2) { heatBadge.className = 'badge rounded-pill badge-heat-warm'; heatBadge.textContent = '📰 2 家媒體報導'; } else heatBadge.className = 'badge d-none';
-      document.getElementById('modalCaseId').textContent = `${c.case_id}｜${c.review_status || ''}｜${c.sop_category || ''}`;
+      if (cnt >= 3) { heatBadge.className = 'badge rounded-pill badge-heat-hot'; heatBadge.textContent = `🔥 擴散升溫（${cnt} 家媒體）`; }
+      else if (cnt === 2) { heatBadge.className = 'badge rounded-pill badge-heat-warm'; heatBadge.textContent = '📰 2 家媒體報導'; }
+      else heatBadge.className = 'badge d-none';
+
+      document.getElementById('modalCaseId').textContent = c.case_id || '';
       document.getElementById('modalTitle').textContent = c.title || '';
       document.getElementById('modalMeta').textContent = `來源：${c.source_type}（${c.source_detail || '無'}）｜主辦：${formatUnitLabel(c.main_unit)}` + (c.co_units ? `｜協辦：${c.co_units}` : '') + `｜行政區：${c.district || '未指定'}`;
-      const srcBox = document.getElementById('modalMediaSources'); if (cnt >= 2 && c.media_sources) { srcBox.textContent = `📡 累計跟進媒體：${c.media_sources}`; srcBox.classList.remove('d-none'); } else srcBox.classList.add('d-none');
-      const revBox = document.getElementById('modalReviewSummary'), revs = Array.isArray(c.office_reviews) ? c.office_reviews : [];
-      if (revs.length) { revBox.innerHTML = '<strong>🏢 權責單位審視紀錄：</strong>' + revs.slice(-3).map(r => `${escapeHtml(r.unit_code)}（${escapeHtml(r.action)}）：${escapeHtml(r.draft_text || r.note || '已回報')}`).join('；'); revBox.classList.remove('d-none'); } else revBox.classList.add('d-none');
+
+      const srcBox = document.getElementById('modalMediaSources');
+      if (cnt >= 2 && c.media_sources) { srcBox.textContent = `📡 累計跟進媒體：${c.media_sources}`; srcBox.classList.remove('d-none'); }
+      else srcBox.classList.add('d-none');
+
+      // 方案 A：單行最新進度＋原地展開垂直時間軸
+      const revBox = document.getElementById('modalReviewSummary');
+      const timeline = buildDetailTimelineEntries(c);
+      if (timeline.length) {
+        const latest = timeline[0];
+        const latestSummary = `${latest.actor ? latest.actor + '・' : ''}${latest.label}${latest.time ? '（' + latest.time + '）' : ''}`;
+        revBox.innerHTML = `
+          <div class="timeline-toggle-row d-flex justify-content-between align-items-center gap-2 small" data-bs-toggle="collapse" data-bs-target="#modalTimelineCollapse" aria-expanded="false">
+            <div class="text-truncate"><strong>🕒 最新：</strong>${escapeHtml(latestSummary)}</div>
+            <span class="badge rounded-pill text-bg-light border text-dark flex-shrink-0">歷程 ${timeline.length} 筆 ▾</span>
+          </div>
+          <div class="collapse" id="modalTimelineCollapse">
+            <div class="timeline-list">
+              ${timeline.map((it, idx) => `
+                <div class="timeline-item ${idx === 0 ? 'is-latest' : ''}">
+                  <div class="d-flex flex-wrap align-items-center gap-1">
+                    <span class="meta-mono">${escapeHtml(it.time || '')}</span>
+                    <strong>${escapeHtml(it.actor ? it.actor + '・' : '')}${escapeHtml(it.label)}</strong>
+                  </div>
+                  ${it.detail ? `<div class="text-muted small mt-1">${escapeHtml(it.detail)}</div>` : ''}
+                </div>`).join('')}
+            </div>
+          </div>`;
+        revBox.classList.remove('d-none');
+      } else {
+        revBox.classList.add('d-none');
+      }
+
       const prBox = document.getElementById('modalPressReleaseBox'), prs = Array.isArray(c.press_releases) ? c.press_releases : [];
       if (prs.length) {
         prBox.innerHTML = '<strong>📢 已發澄清／新聞稿追蹤：</strong><br>' + prs.map(p => `${escapeHtml(p.title)}（${escapeHtml(p.effect_verdict || p.status)}｜露出 ${Number(p.exposure_count) || 0} 家${p.source_url ? `｜<a href="${escapeHtml(p.source_url)}" target="_blank" rel="noopener">原文</a>` : ''}）`).join('<br>');
         prBox.classList.remove('d-none');
       } else { prBox.classList.add('d-none'); }
-      
+
       const attBox = document.getElementById('modalAttachBox');
       const attIds = String(c.drive_image_ids || '').split(',').map(s => s.trim()).filter(Boolean);
       if (attIds.length) {
@@ -707,10 +870,42 @@
       } else {
         attBox.classList.add('d-none');
       }
-      document.getElementById('modalSummary').textContent = c.summary_30 || '';
-      document.getElementById('modalReason').textContent = `分派依據：${c.ai_reason || '無'}`;
+
+      // 摘要灰框：長官端隱藏分派依據，且摘要與標題重複時直接隱藏整塊
+      const sumBox = document.getElementById('modalSummaryBox');
+      const sumHdr = document.getElementById('modalSummaryHeader');
+      const sumEl = document.getElementById('modalSummary');
+      const reasonEl = document.getElementById('modalReason');
+      const tNorm = String(c.title || '').trim();
+      const sNorm = String(c.summary_30 || '').trim();
+      const isDupSum = (!sNorm || sNorm === tNorm || tNorm.startsWith(sNorm));
+
+      if (isExec) {
+        sumHdr.textContent = '💡 重點摘要';
+        sumEl.textContent = sNorm;
+        reasonEl.classList.add('d-none');
+        sumBox.classList.toggle('d-none', isDupSum);
+      } else {
+        sumHdr.textContent = '🤖 AI 預審摘要與分派依據';
+        sumEl.textContent = sNorm;
+        reasonEl.textContent = `分派依據：${sanitizeAiReason(c.ai_reason)}`;
+        reasonEl.classList.remove('d-none');
+        sumBox.classList.remove('d-none');
+      }
+
       document.getElementById('modalContent').textContent = c.content || '（無內文）';
-      const urlBtn = document.getElementById('modalUrlBtn'); if (c.url) { urlBtn.href = c.url; urlBtn.classList.remove('d-none'); } else urlBtn.classList.add('d-none');
+      const toastEl = document.getElementById('execCopyToast');
+      if (toastEl) toastEl.classList.add('d-none');
+
+      const urlBtn = document.getElementById('modalUrlBtn');
+      if (c.url) { urlBtn.href = c.url; urlBtn.classList.remove('d-none'); }
+      else urlBtn.classList.add('d-none');
+
+      // 底部按鈕分流：長官模式顯示方案 B（快速下指示），隱藏通報與重複關閉鈕
+      document.getElementById('copyTaipeiOnBtn').classList.toggle('d-none', isExec);
+      document.getElementById('execDirectiveGroup').classList.toggle('d-none', !isExec);
+      document.getElementById('modalCloseBtn').classList.toggle('d-none', isExec);
+
       detailModal.show();
     }
 
@@ -780,9 +975,47 @@
       if (!currentModalCase) return;
       const c = currentModalCase, cnt = Number(c.media_count) || 1;
       const msg = [`【${c.light}輿情通報｜${c.source_type}】`, `案號：${c.case_id}`, `標題：${c.title}`, `摘要：${c.summary_30}`, cnt >= 3 ? `擴散熱度：🔥 擴散升溫（累計 ${cnt} 家：${c.media_sources}）` : '', `建議主辦：${formatUnitLabel(c.main_unit)}` + (c.co_units ? `（協辦：${c.co_units}）` : ''), c.url ? `連結：${c.url}` : ''].filter(Boolean).join('\n');
-      await navigator.clipboard.writeText(msg);
-      const btn = document.getElementById('copyTaipeiOnBtn'); btn.textContent = '✅ 已複製通報文字'; setTimeout(() => { btn.textContent = '📋 複製 TaipeiON 通報文字'; }, 1800);
+      const ok = await safeCopyText(msg);
+      const btn = document.getElementById('copyTaipeiOnBtn');
+      btn.textContent = ok ? '✅ 已複製通報文字' : '⚠️ 請手動複製';
+      setTimeout(() => { btn.textContent = '📋 複製 TaipeiON 通報文字'; }, 2000);
     });
+
+    let execToastTimer = null;
+    document.querySelectorAll('.js-exec-directive').forEach(item => item.addEventListener('click', async () => {
+      if (!currentModalCase) return;
+      const c = currentModalCase;
+      const directiveText = item.dataset.text || '';
+      const lines = [
+        '【輿情交辦】',
+        `案件：${c.title}（${c.case_id}）`,
+        `主辦：${formatUnitLabel(c.main_unit)}` + (c.co_units ? `（協辦：${c.co_units}）` : ''),
+        c.url ? `連結：${c.url}` : '',
+        `指示：${directiveText}`
+      ].filter(Boolean);
+      const ok = await safeCopyText(lines.join('\n'));
+      const btn = document.getElementById('execDirectiveBtn');
+      const toastEl = document.getElementById('execCopyToast');
+      if (execToastTimer) clearTimeout(execToastTimer);
+      if (ok) {
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-success');
+        btn.textContent = '✅ 已複製交辦文字';
+        toastEl.textContent = directiveText
+          ? `✅ 已複製「${directiveText}」，可直接貼至 TaipeiON 或 LINE`
+          : '✅ 已複製案件交辦資訊，可直接貼至 TaipeiON 或 LINE 補寫指示';
+        toastEl.classList.remove('d-none');
+        execToastTimer = setTimeout(() => {
+          btn.classList.remove('btn-success');
+          btn.classList.add('btn-primary');
+          btn.textContent = '📋 快速下指示';
+          toastEl.classList.add('d-none');
+        }, 2800);
+      } else {
+        toastEl.textContent = '⚠️ 瀏覽器限制自動複製，請長按上方標題手動複製';
+        toastEl.classList.remove('d-none');
+      }
+    }));
 
     initFilterOptions();
     fetchCases(false);
