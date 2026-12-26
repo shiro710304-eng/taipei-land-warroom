@@ -1124,7 +1124,7 @@
       const newC = allCases.find(x => x.case_id === newCaseId);
       const oldC = allCases.find(x => x.case_id === oldCaseId);
       const side = (label, c) => !c ? `<div class="p-3 bg-light rounded border small text-muted">${label}：找不到 ${escapeHtml(oldCaseId)}</div>` : `<div class="p-3 rounded border bg-white h-100"><div class="d-flex justify-content-between mb-2"><span class="badge text-bg-secondary">${label}</span><span class="small text-muted">${escapeHtml(c.case_id)}</span></div><h6 class="fw-bold">${escapeHtml(c.title)}</h6><div class="small bg-light p-2 rounded mb-2">${escapeHtml(c.summary_30)}</div><div class="small text-muted" style="white-space:pre-wrap;max-height:260px;overflow-y:auto;">${escapeHtml(c.content)}</div></div>`;
-      document.getElementById('compareModalBody').innerHTML = `<div class="row g-3"><div class="col-md-6">${side('🆕 本次新進案件', newC)}</div><div class="col-md-6">${side('${wrIcon('archive')} 系統比對既有案件', oldC)}</div></div>`;
+      document.getElementById('compareModalBody').innerHTML = `<div class="row g-3"><div class="col-md-6">${side(wrIcon('sparkles', 'wr-ico-blue') + ' 本次新進案件', newC)}</div><div class="col-md-6">${side(wrIcon('archive') + ' 系統比對既有案件', oldC)}</div></div>`;
       compareModal.show();
     }
 
@@ -1370,7 +1370,7 @@
       if (rel) {
         const oldC = allCases.find(x => x.case_id === rel.targetId);
         const isNewDev = rel.type.indexOf('新發展') !== -1;
-        relatedHtml = `<div class="related-banner ${isNewDev ? 'has-new-dev' : ''} d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><strong>${isNewDev ? '${wrIcon('alert')} 同案有新發展' : '${wrIcon('link')} 偵測疑似同事件'}：</strong>關聯【${escapeHtml(rel.targetId)}｜${escapeHtml((oldC && oldC.title || '既有案件').slice(0, 26))}】</div><div class="d-flex gap-1"><button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 js-btn-compare" data-new="${cid}" data-old="${escapeHtml(rel.targetId)}">${wrIcon('search')} 比對舊案</button>${!isNewDev && !isLocked ? `<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 js-btn-merge" data-id="${cid}" data-target="${escapeHtml(rel.targetId)}">${wrIcon('archive')} 併入舊案並結案</button>` : ''}</div></div>`;
+        relatedHtml = `<div class="related-banner ${isNewDev ? 'has-new-dev' : ''} d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><strong>${isNewDev ? wrIcon('alert') + ' 同案有新發展' : wrIcon('link') + ' 偵測疑似同事件'}：</strong>關聯【${escapeHtml(rel.targetId)}｜${escapeHtml((oldC && oldC.title || '既有案件').slice(0, 26))}】</div><div class="d-flex gap-1"><button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 js-btn-compare" data-new="${cid}" data-old="${escapeHtml(rel.targetId)}">${wrIcon('search')} 比對舊案</button>${!isNewDev && !isLocked ? `<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 js-btn-merge" data-id="${cid}" data-target="${escapeHtml(rel.targetId)}">${wrIcon('archive')} 併入舊案並結案</button>` : ''}</div></div>`;
       }
 
       const obsAlert = flags.includes('[觀察中升溫]') ? `<div class="alert alert-warning py-1 px-2 small mb-2">${wrIcon('alert')} 觀察中升溫：媒體累計達標或命中高風險條件，建議轉回追蹤或呈報長官。</div>` : '';
@@ -1438,12 +1438,12 @@
             <div class="col-12 d-flex flex-wrap justify-content-end gap-2 mt-3 mobile-action-grid">
               <div class="btn-group"><button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">更多操作</button><ul class="dropdown-menu dropdown-menu-end small">
                 <li><button class="dropdown-item js-btn-open-merge" data-id="${cid}">${wrIcon('link')} 併入其他案件</button></li>
-                <li><button class="dropdown-item js-btn-crawl-topic" data-title="${escapeHtml(c.title || '')}" data-kw="${escapeHtml(keywords.slice(0, 2).join(', '))}">' + wrIcon('search') + ' 即時搜尋此議題</button></li>
+                <li><button class="dropdown-item js-btn-crawl-topic" data-title="${escapeHtml(c.title || '')}" data-kw="${escapeHtml(keywords.slice(0, 2).join(', '))}">${wrIcon('search')} 即時搜尋此議題</button></li>
                 <li><hr class="dropdown-divider"></li>
                 <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="set_observing">${wrIcon('eye')} 列入觀察中（不呈閱長官）</button></li>
                 <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="confirm_clarified">${wrIcon('check', 'wr-ico-green')} 標記為已澄清</button></li>
-                <li><button class="dropdown-item js-btn-open-pr" data-id="${cid}" data-unit="${escapeHtml(c.main_unit || '')}" data-title="${escapeHtml(c.title || '')}">' + wrIcon('megaphone') + ' 登記澄清新聞稿追蹤</button></li>
-                <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="toggle_exec_visible">' + wrIcon('user-tie') + ' ${isExecShown ? '取消呈閱長官' : '呈閱長官看板'}</button></li>
+                <li><button class="dropdown-item js-btn-open-pr" data-id="${cid}" data-unit="${escapeHtml(c.main_unit || '')}" data-title="${escapeHtml(c.title || '')}">${wrIcon('megaphone')} 登記澄清新聞稿追蹤</button></li>
+                <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="toggle_exec_visible">${wrIcon('user-tie')} ${isExecShown ? '取消呈閱長官' : '呈閱長官看板'}</button></li>
                 <li><hr class="dropdown-divider"></li>
                 <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="resolve">${wrIcon('archive')} 免追直接結案</button></li>
                 <li><button class="dropdown-item js-btn-action" data-id="${cid}" data-decision="delete_direct">${wrIcon('eraser')} 單純刪除（不影響 AI）</button></li>
@@ -1453,7 +1453,7 @@
                 ? `<button class="btn btn-primary btn-sm js-btn-action" data-id="${cid}" data-decision="spokesperson_return">↩️ ${currentRoleMode === 'approver' ? '發言人裁示續辦' : '轉錄發言人裁示續辦'}</button>`
                 : (hasAnyUnitReply && c.review_status === '已初審核可'
                   ? `<button class="btn btn-outline-danger btn-sm js-btn-action" data-id="${cid}" data-decision="return_for_revision">↩️ 退回修正</button><button class="btn btn-outline-primary btn-sm js-btn-action" data-id="${cid}" data-decision="override_approve">${wrIcon('edit')} 逕行修正核定（免退科）</button><button class="btn btn-success btn-sm js-btn-action" data-id="${cid}" data-decision="resolve">${wrIcon('check', 'wr-ico-green')} 核定結案</button>`
-                  : `<button class="btn btn-outline-warning text-dark btn-sm js-btn-escalate" data-id="${cid}" data-title="${escapeHtml(c.title)}">${wrIcon('scale')} 請發言人裁示</button><button class="btn btn-success btn-sm js-btn-action" data-id="${cid}" data-decision="approve">${c.review_status === '已初審核可' ? '${wrIcon('save')} 儲存調整' : '${wrIcon('check', 'wr-ico-green')} 核可派案'}</button>`))}
+                  : `<button class="btn btn-outline-warning text-dark btn-sm js-btn-escalate" data-id="${cid}" data-title="${escapeHtml(c.title)}">${wrIcon('scale')} 請發言人裁示</button><button class="btn btn-success btn-sm js-btn-action" data-id="${cid}" data-decision="approve">${c.review_status === '已初審核可' ? wrIcon('save') + ' 儲存調整' : wrIcon('check', 'wr-ico-green') + ' 核可派案'}</button>`))}
             </div>
           </div>
         </div>`;
@@ -1870,11 +1870,11 @@
         return;
       }
       document.getElementById('emptyBox').classList.add('d-none');
-      const rank = { '' + wrIcon('alert') + ' 歪樓/反噬告警': 3, '追蹤中': 2, '已降溫結案': 1 };
+      const rank = { '⚠️ 歪樓/反噬告警': 3, '追蹤中': 2, '已降溫結案': 1 };
       const sorted = allPressReleases.slice().sort((a, b) => (rank[b.status] || 0) - (rank[a.status] || 0));
 
       const buildPrCard = (p) => {
-        const isAlert = p.status === '' + wrIcon('alert') + ' 歪樓/反噬告警';
+        const isAlert = p.status === '⚠️ 歪樓/反噬告警';
         const isClosed = p.status === '已降溫結案';
         const typeBadge = p.pr_type === '澄清新聞稿'
           ? '<span class="badge rounded-pill text-bg-warning text-dark">' + wrIcon('shield', 'wr-ico-green') + ' 澄清稿</span>'
