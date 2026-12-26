@@ -20,6 +20,9 @@
     .kw-chip.active { background:#E3EEF6; color:#1F4158; border-color:#B2CDE0; font-weight:700; }
     .auth-overlay { position:fixed; inset:0; background:rgba(255,253,249,0.96); z-index:2000; display:flex; align-items:center; justify-content:center; padding:1rem; }
     .auth-box { max-width:420px; width:100%; background:#FFFFFF; border:1px solid var(--border-soft); border-radius:16px; padding:2rem; }
+    .kw-rule-hint { font-size:12px; color:#7A746C; }
+    .kw-preview-box { background:#EEF5FA; border:1px solid #C6DAE8; color:#1F4158; border-radius:8px; padding:0.32rem 0.65rem; font-size:12.5px; }
+    .kw-symbol-warn { background:#FEF6E0; border:1px solid #EAD08D; color:#7A5200; border-radius:8px; padding:0.32rem 0.65rem; font-size:12.5px; }
   </style>
 </head>
 <body>
@@ -57,16 +60,19 @@
         <div class="d-flex flex-wrap gap-1">
           <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="eSampleBtn"><i data-ico="download"></i>範例 CSV</button>
           <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="eExportKwBtn"><i data-ico="upload"></i>匯出詞表</button>
-          <label class="btn btn-outline-primary btn-sm py-0 px-2 mb-0" style="cursor:pointer;"><i data-ico="folder"></i>匯入 CSV<input type="file" id="eImportCsv" accept=".csv,text/csv" class="d-none" /></label>
+          <label class="btn btn-outline-primary btn-sm py-0 px-2 mb-0" style="cursor:pointer;"><i data-ico="folder"></i>匯入 CSV<input type="file" id="eImportCsv" accept=".csv,.tsv,.txt,text/csv" class="d-none" /></label>
           <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 d-none" id="eClearAllKwBtn"><i data-ico="eraser"></i>清空清單（暫停監測）</button>
         </div>
       </div>
-      <div class="row g-2 align-items-end mb-2 small">
-        <div class="col-12 col-md-4"><label class="form-label text-muted mb-1">新增追蹤關鍵字（至少 2 字）</label><input type="text" id="eKwInput" class="form-control form-control-sm" placeholder="例如：房仲糾紛、外縣市社宅" /></div>
+      <div class="row g-2 align-items-end mb-1 small">
+        <div class="col-12 col-md-4"><label class="form-label text-muted mb-1">新增追蹤關鍵字（至少 2 字）</label><input type="text" id="eKwInput" class="form-control form-control-sm" placeholder="例如：預售屋 交屋" /></div>
         <div class="col-6 col-md-2"><label class="form-label text-muted mb-1">追蹤時數</label><select id="eTtlSel" class="form-select form-select-sm"><option value="12">12 小時</option><option value="24" selected>24 小時</option><option value="48">48 小時</option><option value="72">72 小時</option><option value="168">7 天</option></select></div>
         <div class="col-6 col-md-4"><label class="form-label text-muted mb-1">備註（選填）</label><input type="text" id="eNoteInput" class="form-control form-control-sm" placeholder="議題風向觀察" /></div>
         <div class="col-12 col-md-2"><button type="button" class="btn btn-primary btn-sm w-100" id="eAddBtn">＋ 新增</button></div>
       </div>
+      <div class="kw-rule-hint mb-2">輸入規則：單一詞直接輸入（如 <code>房仲糾紛</code>）；<strong>兩詞同時符合請用「空格」隔開</strong>（如 <code>預售屋 交屋</code>）。</div>
+      <div id="eAndPreview" class="kw-preview-box mb-2 d-none"></div>
+      <div id="eSymbolWarn" class="kw-symbol-warn mb-2 d-none"></div>
       <div id="eCsvPreview" class="border rounded p-2 bg-light small mb-2 d-none"></div>
       <div id="eKwList" class="d-flex flex-wrap gap-2 small"></div>
     </div>
@@ -111,12 +117,55 @@
       return null;
     }
     function downloadCsvWithBom(filename, rows) {
-      const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const tsv = rows.map(r => r.map(c => {
+        const s = String(c ?? '').replace(/\r?\n/g, ' ');
+        return (s.includes('\t') || s.includes('"')) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }).join('\t')).join('\r\n');
+      const buf = new ArrayBuffer(2 + tsv.length * 2);
+      const view = new DataView(buf);
+      view.setUint8(0, 0xFF);
+      view.setUint8(1, 0xFE);
+      for (let i = 0; i < tsv.length; i++) view.setUint16(2 + i * 2, tsv.charCodeAt(i), true);
+      const blob = new Blob([buf], { type: 'text/csv;charset=utf-16le;' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
     function parseCsv(text) {
-      return String(text || '').replace(/^\uFEFF/,'').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => l.split(',').map(c => c.replace(/^"|"$/g,'').trim()));
+      const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return [];
+      const delim = lines[0].includes('\t') ? '\t' : ',';
+      return lines.map(line => {
+        const cols = [];
+        let cur = '', inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+          } else if (ch === delim && !inQ) { cols.push(cur.trim()); cur = ''; }
+          else { cur += ch; }
+        }
+        cols.push(cur.trim());
+        return cols;
+      });
+    }
+    function readCsvFileSmart(file, callback) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const bytes = new Uint8Array(reader.result);
+        let text = '';
+        if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) text = new TextDecoder('utf-16le').decode(bytes.subarray(2));
+        else if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) text = new TextDecoder('utf-16be').decode(bytes.subarray(2));
+        else if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) text = new TextDecoder('utf-8').decode(bytes.subarray(3));
+        else {
+          const utf8 = new TextDecoder('utf-8').decode(bytes);
+          if (utf8.includes('\uFFFD')) {
+            try { text = new TextDecoder('big5').decode(bytes); } catch (e) { text = utf8; }
+          } else text = utf8;
+        }
+        callback(parseCsv(text));
+      };
+      reader.readAsArrayBuffer(file);
     }
 
     async function loadErrandData(manualKey = '') {
@@ -232,27 +281,51 @@
     document.getElementById('refreshBtn').addEventListener('click', () => loadErrandData());
     document.getElementById('feedSearchInput').addEventListener('input', renderFeed);
     document.getElementById('feedUnitFilter').addEventListener('change', renderFeed);
+    document.getElementById('eKwInput').addEventListener('input', () => {
+      const inp = document.getElementById('eKwInput');
+      const pv = document.getElementById('eAndPreview');
+      const sw = document.getElementById('eSymbolWarn');
+      const raw = inp.value.replace(/\u3000/g, ' ').trim();
+      if (/[&+＋＆]/.test(raw)) {
+        const fixed = raw.replace(/\s*[&+＋＆]+\s*/g, ' ').replace(/\s+/g, ' ').trim();
+        sw.innerHTML = `<div class="d-flex flex-wrap align-items-center justify-content-between gap-2"><span>${wrIcon('alert')} 兩詞同時查詢請改用「空格」隔開（如：<strong>${escapeHtml(fixed)}</strong>），勿使用 &amp; 或 +。</span><button type="button" class="btn btn-outline-warning btn-sm py-0 px-2" id="eFixSymBtn">一鍵轉為空格</button></div>`;
+        sw.classList.remove('d-none');
+        document.getElementById('eFixSymBtn').addEventListener('click', () => { inp.value = fixed; inp.dispatchEvent(new Event('input')); inp.focus(); });
+        pv.classList.add('d-none');
+      } else {
+        sw.classList.add('d-none');
+        const tokens = raw.split(/\s+/).filter(Boolean);
+        if (tokens.length >= 2) {
+          pv.innerHTML = `${wrIcon('bulb', 'wr-ico-blue')} 系統解讀：將同時比對包含 ${tokens.map(t => `<strong>「${escapeHtml(t)}」</strong>`).join(' 且包含 ')} 的貼文`;
+          pv.classList.remove('d-none');
+        } else pv.classList.add('d-none');
+      }
+    });
     document.getElementById('eAddBtn').addEventListener('click', () => {
-      const kw = document.getElementById('eKwInput').value.trim();
+      const kw = document.getElementById('eKwInput').value.replace(/\u3000/g, ' ').replace(/\s+/g, ' ').trim();
       if (kw.length < 2) { showToast('關鍵字至少需 2 個字', 'warning'); return; }
+      if (/[&+＋＆]/.test(kw)) { showToast('兩詞同時查詢請改用「空格」隔開，勿使用 & 或 +', 'warning'); return; }
       saveErrandKw('append', [{ keyword: kw, ttl_hours: Number(document.getElementById('eTtlSel').value) || 24, note: document.getElementById('eNoteInput').value.trim() }]);
       document.getElementById('eKwInput').value = '';
       document.getElementById('eNoteInput').value = '';
+      document.getElementById('eAndPreview').classList.add('d-none');
+      document.getElementById('eSymbolWarn').classList.add('d-none');
     });
-    document.getElementById('eClearAllKwBtn').addEventListener('click', () => saveErrandKw('clear_all', []));
+    document.getElementById('eClearAllKwBtn').addEventListener('click', () => {
+      if (!window.confirm('確定要清空全部追蹤關鍵字清單並暫停監測嗎？')) return;
+      saveErrandKw('clear_all', []);
+    });
     document.getElementById('eSampleBtn').addEventListener('click', () => {
-      downloadCsvWithBom('哨兵3號跑腿清單_範例.csv', [['keyword','ttl_hours','note'],['房仲糾紛','24','風向觀察'],['預售屋交屋','48','跨縣市參考']]);
+      downloadCsvWithBom('原始貼文牆追蹤詞_範例.csv', [['keyword','ttl_hours','note'],['預售屋 交屋','48','空格＝同時包含兩詞'],['房仲糾紛','24','單一關鍵字']]);
     });
     document.getElementById('eExportKwBtn').addEventListener('click', () => {
-      downloadCsvWithBom('哨兵3號跑腿清單.csv', [['keyword','ttl_hours','note']].concat((errandState.keywords||[]).map(k => [k.keyword, k.remain_hours, k.note])));
+      downloadCsvWithBom('原始貼文牆追蹤詞.csv', [['keyword','ttl_hours','note']].concat((errandState.keywords||[]).map(k => [k.keyword, k.remain_hours, k.note])));
     });
     document.getElementById('eImportCsv').addEventListener('change', (e) => {
       const file = e.target.files[0]; e.target.value = ''; if (!file) return;
-      const r = new FileReader();
-      r.onload = () => {
-        const rows = parseCsv(r.result);
+      readCsvFileSmart(file, (rows) => {
         const start = (rows[0] && rows[0][0] && rows[0][0].toLowerCase() === 'keyword') ? 1 : 0;
-        pendingCsv = rows.slice(start).filter(x => x[0] && x[0].length >= 2).map(x => ({ keyword: x[0], ttl_hours: Number(x[1]) || 24, note: x[2] || '' }));
+        pendingCsv = rows.slice(start).filter(x => x[0] && x[0].length >= 2).map(x => ({ keyword: x[0].replace(/\u3000/g, ' ').replace(/\s+/g, ' ').trim(), ttl_hours: Number(x[1]) || 24, note: x[2] || '' }));
         const box = document.getElementById('eCsvPreview');
         const isStaff = (errandState.role === 'staff' || errandState.role === 'approver');
         box.innerHTML = `<div class="mb-2">已解析 <strong>${pendingCsv.length}</strong> 筆：${pendingCsv.map(x => escapeHtml(x.keyword)).join('、')}</div>
@@ -261,16 +334,16 @@
         document.getElementById('eCsvApp').addEventListener('click', () => { box.classList.add('d-none'); saveErrandKw('append', pendingCsv); });
         const rep = document.getElementById('eCsvRep'); if (rep) rep.addEventListener('click', () => { box.classList.add('d-none'); saveErrandKw('replace', pendingCsv); });
         document.getElementById('eCsvCan').addEventListener('click', () => box.classList.add('d-none'));
-      };
-      r.readAsText(file, 'utf-8');
+      });
     });
     document.getElementById('exportFeedCsvBtn').addEventListener('click', () => {
       const rows = [['collected_at','keyword','requested_by','platform','author','title','content','url','published_at']].concat(
         getFilteredFeed().map(f => [f.collected_at, f.keyword, f.requested_by, f.platform, f.author, f.title, f.content, f.url, f.published_at])
       );
-      downloadCsvWithBom('跑腿3號原始牆匯出.csv', rows);
+      downloadCsvWithBom('原始貼文牆匯出.csv', rows);
     });
     document.getElementById('clearFeedBtn').addEventListener('click', async () => {
+      if (!window.confirm('確定要清空全部原始貼文牆資料嗎？')) return;
       const auth = getAuthParams(); if (!auth) return;
       const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
         method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },

@@ -91,6 +91,9 @@
     .outcome-pill { cursor:pointer; user-select:none; border:1px solid var(--border-soft); background:#FAF7F0; color:#4A4640; border-radius:999px; padding:0.25rem 0.7rem; font-size:0.83rem; font-weight:500; }
     .outcome-pill.active { background:#E3EEF6; color:#1F4158; border-color:#A8C6DC; font-weight:700; }
     .req-star { color:#B42318; font-weight:700; margin-left:2px; }
+    .kw-rule-hint { font-size:12px; color:#7A746C; }
+    .kw-preview-box { background:#EEF5FA; border:1px solid #C6DAE8; color:#1F4158; border-radius:8px; padding:0.32rem 0.65rem; font-size:12.5px; }
+    .kw-symbol-warn { background:#FEF6E0; border:1px solid #EAD08D; color:#7A5200; border-radius:8px; padding:0.32rem 0.65rem; font-size:12.5px; }
   </style>
 </head>
 <body>
@@ -263,11 +266,14 @@
         </div>
         <div class="modal-body pt-2 small">
           <div class="alert alert-light border py-2 px-3 mb-2">本科同時生效上限 <strong>3 組</strong>（預設 24h），僅可追加或刪除本單位關鍵字；抓回資料將自動進入戰情室 AI 初審。</div>
-          <div class="row g-2 align-items-end mb-2">
-            <div class="col-12 col-md-5"><label class="form-label text-muted mb-1">新增關鍵字（至少 2 字）</label><input type="text" id="os2KwInput" class="form-control form-control-sm" /></div>
+          <div class="row g-2 align-items-end mb-1">
+            <div class="col-12 col-md-5"><label class="form-label text-muted mb-1">新增關鍵字（至少 2 字）</label><input type="text" id="os2KwInput" class="form-control form-control-sm" placeholder="例如：預售屋 紅單" /></div>
             <div class="col-6 col-md-3"><label class="form-label text-muted mb-1">追蹤時數</label><select id="os2TtlSel" class="form-select form-select-sm"><option value="12">12 小時</option><option value="24" selected>24 小時</option><option value="48">48 小時</option><option value="72">72 小時</option></select></div>
             <div class="col-6 col-md-4"><button type="button" class="btn btn-primary btn-sm w-100" id="os2AddBtn">＋ 新增追蹤詞</button></div>
           </div>
+          <div class="kw-rule-hint mb-2">輸入規則：單一詞直接輸入；<strong>兩詞同時符合請用「空格」隔開</strong>（如 <code>社子島 補償費</code>）。</div>
+          <div id="os2AndPreview" class="kw-preview-box mb-2 d-none"></div>
+          <div id="os2SymbolWarn" class="kw-symbol-warn mb-2 d-none"></div>
           <div id="os2WarnBox" class="alert alert-warning py-1 px-2 small d-none mb-2"></div>
           <div id="os2ListBox"></div>
         </div>
@@ -884,7 +890,7 @@
               <div><strong>${escapeHtml(k.keyword)}</strong> <span class="badge rounded-pill text-bg-light border text-dark ms-1">剩 ${k.remain_hours}h</span></div>
               <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 js-os2-del" data-kw="${escapeHtml(k.keyword)}">移除本科</button>
             </div>`).join('')}</div>`
-        : '<div class="text-muted py-2">本單位目前尚無生效中之盯梢詞。</div>';
+        : '<div class="text-muted py-2">本單位目前尚無生效中之專案追蹤詞。</div>';
       box.querySelectorAll('.js-os2-del').forEach(b => b.addEventListener('click', () => saveOfficeS2('delete_one', [{ keyword: b.dataset.kw }])));
     }
 
@@ -901,21 +907,47 @@
 
     document.getElementById('openOfficeS2Btn').addEventListener('click', () => { officeS2Modal.show(); loadOfficeS2Data(); });
     document.getElementById('os2KwInput').addEventListener('input', () => {
-      const kw = (document.getElementById('os2KwInput').value || '').trim().toLowerCase();
+      const inp = document.getElementById('os2KwInput');
+      const pv = document.getElementById('os2AndPreview');
+      const sw = document.getElementById('os2SymbolWarn');
       const box = document.getElementById('os2WarnBox');
-      if (!kw || !officeS2Hub) { box.classList.add('d-none'); return; }
+      const raw = (inp.value || '').replace(/\u3000/g, ' ').trim();
+      if (/[&+＋＆]/.test(raw)) {
+        const fixed = raw.replace(/\s*[&+＋＆]+\s*/g, ' ').replace(/\s+/g, ' ').trim();
+        sw.innerHTML = `<div class="d-flex flex-wrap align-items-center justify-content-between gap-2"><span>${wrIcon('alert')} 兩詞同時查詢請改用「空格」隔開（如：<strong>${escapeHtml(fixed)}</strong>），勿使用 &amp; 或 +。</span><button type="button" class="btn btn-outline-warning btn-sm py-0 px-2" id="os2FixSymBtn">一鍵轉為空格</button></div>`;
+        sw.classList.remove('d-none');
+        document.getElementById('os2FixSymBtn').addEventListener('click', () => { inp.value = fixed; inp.dispatchEvent(new Event('input')); inp.focus(); });
+        pv.classList.add('d-none');
+      } else {
+        sw.classList.add('d-none');
+        const tokens = raw.split(/\s+/).filter(Boolean);
+        if (tokens.length >= 2) {
+          pv.innerHTML = `${wrIcon('bulb', 'wr-ico-blue')} 系統解讀：將同時比對包含 ${tokens.map(t => `<strong>「${escapeHtml(t)}」</strong>`).join(' 且包含 ')} 的貼文`;
+          pv.classList.remove('d-none');
+        } else pv.classList.add('d-none');
+      }
+
+      const normKw = raw.replace(/臺/g, '台').replace(/\s+/g, ' ').toLowerCase();
+      if (!normKw || !officeS2Hub) { box.classList.add('d-none'); return; }
       const warns = [];
-      if ((officeS2Hub.broad_warn_keywords || []).some(w => w.toLowerCase() === kw)) warns.push('提醒：此詞範圍較廣，建議改用更精準詞組。');
-      if ((officeS2Hub.target_keyword_names || []).some(w => w.toLowerCase() === kw)) warns.push('提示：此詞已由海巡 1 號例行巡邏中。');
+      const broadSet = new Set((officeS2Hub.broad_warn_keywords || []).map(w => String(w || '').replace(/臺/g, '台').trim().toLowerCase()));
+      const normTokens = normKw.split(' ').filter(Boolean);
+      if (broadSet.has(normKw) || (normTokens.length >= 2 && normTokens.every(t => broadSet.has(t)))) {
+        warns.push('提醒：此詞範圍較廣，建議搭配具體業務名詞以空格隔開。');
+      }
+      if ((officeS2Hub.target_keyword_names || []).some(w => String(w || '').replace(/臺/g, '台').trim().toLowerCase() === normKw)) {
+        warns.push('提示：此詞已於常駐監測詞巡邏中。');
+      }
       box.textContent = warns.join(' ');
       box.classList.toggle('d-none', warns.length === 0);
     });
     document.getElementById('os2AddBtn').addEventListener('click', () => {
-      const kw = document.getElementById('os2KwInput').value.trim();
+      const kw = document.getElementById('os2KwInput').value.replace(/\u3000/g, ' ').replace(/\s+/g, ' ').trim();
       if (kw.length < 2) { showToast('關鍵字至少需 2 個字', 'warning'); return; }
+      if (/[&+＋＆]/.test(kw)) { showToast('兩詞同時查詢請改用「空格」隔開，勿使用 & 或 +', 'warning'); return; }
       saveOfficeS2('append', [{ keyword: kw, ttl_hours: Number(document.getElementById('os2TtlSel').value) || 24 }]);
       document.getElementById('os2KwInput').value = '';
-      document.getElementById('os2WarnBox').classList.add('d-none');
+      ['os2WarnBox', 'os2AndPreview', 'os2SymbolWarn'].forEach(id => document.getElementById(id).classList.add('d-none'));
     });
 
     initHelperCanvasLinks();
