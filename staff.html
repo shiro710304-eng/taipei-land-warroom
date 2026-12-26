@@ -147,18 +147,79 @@
     .badge-overdue-blue { background:#E6F2FA; color:#1E4E6E; border:1px solid #B7D4E8; font-weight:600; }
     .badge-overdue-purple { background:#F2EEFA; color:#4C3575; border:1px solid #D4C6EB; font-weight:600; }
 
-    /* === v4.20 立即收案駐留卡片、雙關鍵字預覽與監測設定優化 === */
-    .ingest-result-card { background:#FFFFFF; border:1px solid #C6DAE8; border-left:4px solid #4A6B82; border-radius:14px; padding:0.85rem 1rem; box-shadow:0 3px 10px rgba(31,65,88,0.06); }
-    .ingest-result-card.is-loading { background:#FAF7F0; border-color:#E5DEC9; border-left-color:#9A6700; }
-    .ingest-result-card.is-error { background:#FFF7F7; border-color:#F0B8B5; border-left-color:#B42318; }
-    .ingest-item-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.4rem; padding:0.32rem 0; border-bottom:1px dashed #ECE6DB; font-size:0.88rem; }
-    .ingest-item-row:last-child { border-bottom:none; padding-bottom:0; }
+    /* === v4.20b 立即收案駐留卡片（方案 1：響應式 4 欄／2×2 微型摘要格）、雙關鍵字預覽與監測設定 === */
+    .ingest-result-card { background:#FFFFFF; border:1px solid #C6DAE8; border-radius:14px; padding:0.8rem 0.95rem 0.85rem 1.15rem; box-shadow:inset 4px 0 0 #4A6B82, 0 3px 10px rgba(31,65,88,0.06); overflow:hidden; }
+    .ingest-result-card.is-loading { background:#FAF7F0; border-color:#E5DEC9; box-shadow:inset 4px 0 0 #9A6700, 0 3px 10px rgba(154,103,0,0.05); }
+    .ingest-result-card.is-error { background:#FFF7F7; border-color:#F0B8B5; box-shadow:inset 4px 0 0 #B42318, 0 3px 10px rgba(180,35,24,0.06); }
+    .ingest-card-title { font-size:15px; font-weight:700; line-height:1.35; }
+    .ingest-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0.55rem; }
+    .ingest-grid[data-cols="1"] { grid-template-columns:1fr; }
+    .ingest-tile { background:#FAF7F0; border:1px solid #EAE3D5; border-radius:11px; padding:0.6rem 0.72rem; display:flex; flex-direction:column; gap:0.3rem; min-width:0; }
+    .ingest-tile.is-new { background:#EEF8F2; border-color:#B5DEC7; }
+    .ingest-tile.is-err { background:#FFF3F3; border-color:#F2BBBA; }
+    .ingest-tile-head { display:flex; align-items:center; justify-content:space-between; gap:0.35rem; flex-wrap:wrap; }
+    .ingest-tile-name { font-size:14px; font-weight:700; color:#262523; line-height:1.35; }
+    .ingest-tile-note { font-size:12.5px; color:#6E6860; line-height:1.35; word-break:break-word; }
+    @media (min-width: 576px) and (max-width: 991.98px) {
+      .ingest-result-card { padding:0.85rem 1.05rem 0.9rem 1.25rem; }
+      .ingest-card-title { font-size:16px; }
+      .ingest-grid { gap:0.65rem; }
+      .ingest-tile { padding:0.65rem 0.8rem; }
+      .ingest-tile-name { font-size:14.5px; }
+      .ingest-tile-note { font-size:13px; }
+    }
+    @media (min-width: 992px) {
+      .ingest-result-card { padding:0.9rem 1.15rem 0.95rem 1.35rem; }
+      .ingest-card-title { font-size:17px; }
+      .ingest-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); gap:0.75rem; }
+      .ingest-grid[data-cols="2"] { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+      .ingest-grid[data-cols="3"] { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+      .ingest-tile { padding:0.7rem 0.85rem; }
+      .ingest-tile-name { font-size:15.5px; }
+      .ingest-tile-note { font-size:13.5px; }
+    }
     .kw-rule-hint { font-size:12px; color:#7A746C; }
     .kw-preview-box { background:#EEF5FA; border:1px solid #C6DAE8; color:#1F4158; border-radius:8px; padding:0.32rem 0.65rem; font-size:12.5px; }
     .kw-symbol-warn { background:#FEF6E0; border:1px solid #EAD08D; color:#7A5200; border-radius:8px; padding:0.32rem 0.65rem; font-size:12.5px; }
     .sh-sub-pills { display:inline-flex; gap:0.25rem; background:#FAF7F0; border:1px solid var(--border-soft); border-radius:999px; padding:0.18rem; }
     .sh-sub-pills .btn { border-radius:999px !important; border:1px solid transparent; padding:0.16rem 0.65rem; font-size:0.8rem; background:transparent; color:#5A544C; }
     .sh-sub-pills .btn.active { background:#FFFFFF !important; border-color:#C6DAE8 !important; color:#1F4158 !important; font-weight:700; box-shadow:0 1px 2px rgba(31,65,88,0.08); }
+
+    /* === v4.20b 全站三段響應式字級（手機 <576px｜平板 576–991px｜電腦 ≥992px） === */
+    body { font-size: 14.5px; }
+    .card-title-lg, .mobile-card-title { font-size: 15.5px; line-height: 1.45; }
+    .section-title { font-size: 14px; }
+    .small, small { font-size: 12.5px; }
+    .badge { font-size: 11.5px; }
+    .meta-mono { font-size: 11.5px; }
+    .btn-sm { font-size: 13px; }
+    .form-control-sm, .form-select-sm { font-size: 13.5px; }
+    .status-tabs-scroll .nav-link { font-size: 13.5px; padding: 0.34rem 0.7rem; }
+
+    @media (min-width: 576px) and (max-width: 991.98px) {
+      body { font-size: 15.5px; }
+      .card-title-lg, .mobile-card-title { font-size: 16.5px; line-height: 1.46; }
+      .section-title { font-size: 15px; }
+      .small, small { font-size: 13px; }
+      .badge { font-size: 12px; }
+      .meta-mono { font-size: 12px; }
+      .btn-sm { font-size: 13.5px; }
+      .form-control-sm, .form-select-sm { font-size: 14px; }
+      .status-tabs-scroll .nav-link { font-size: 14px; padding: 0.38rem 0.78rem; }
+    }
+
+    @media (min-width: 992px) {
+      body { font-size: 16px; }
+      .card-title-lg { font-size: 17px; line-height: 1.48; }
+      .section-title { font-size: 15.5px; }
+      .small, small { font-size: 13.5px; }
+      .badge { font-size: 12.5px; }
+      .meta-mono { font-size: 12.5px; }
+      .btn-sm { font-size: 14px; }
+      .form-control-sm, .form-select-sm { font-size: 14.5px; }
+      .status-tabs-scroll .nav-link { font-size: 14.5px; padding: 0.42rem 0.85rem; }
+      table.table { font-size: 15px; }
+    }
   </style>
 </head>
 <body>
@@ -264,7 +325,7 @@
         <div class="col-12 col-md-4">
           <div class="input-group input-group-sm">
             <span class="input-group-text bg-white border-end-0 text-muted"><i data-ico="search" data-ico-cls="wr-ico-only"></i></span>
-            <input type="text" id="globalSearchInput" class="form-control border-start-0" placeholder="搜尋標題、案號、單位或回覆（空格可查多詞）" />
+            <input type="text" id="globalSearchInput" class="form-control border-start-0" placeholder="搜尋標題、案號、單位或回覆（空格多詞）" />
             <button type="button" id="globalSearchClearBtn" class="btn btn-outline-secondary d-none" title="清除搜尋">&times;</button>
           </div>
         </div>
@@ -2388,60 +2449,68 @@
 
       if (d.word) {
         if (d.word.error) {
-          rows.push({ name: '每日輿情 Word', badge: '異常', badgeCls: 'text-bg-danger', note: d.word.error });
+          rows.push({ icon: 'file-text', name: '每日輿情 Word', badge: '異常', badgeCls: 'text-bg-danger', tileCls: 'is-err', note: d.word.error });
         } else {
           const ins = Number(d.word.inserted) || 0;
           const files = Number(d.word.processed_files) || 0;
           totalNewCases += ins;
           rows.push({
+            icon: 'file-text',
             name: '每日輿情 Word',
             badge: ins > 0 ? `新增 ${ins} 筆` : '無新增',
             badgeCls: ins > 0 ? 'text-bg-success' : 'text-bg-light border text-muted',
+            tileCls: ins > 0 ? 'is-new' : '',
             note: `處理 ${files} 檔`
           });
         }
       }
       if (d.txt) {
         if (d.txt.error) {
-          rows.push({ name: 'LINE 對話紀錄', badge: '異常', badgeCls: 'text-bg-danger', note: d.txt.error });
+          rows.push({ icon: 'message', name: 'LINE 對話紀錄', badge: '異常', badgeCls: 'text-bg-danger', tileCls: 'is-err', note: d.txt.error });
         } else {
           const ins = Number(d.txt.inserted) || 0;
           const dup = Number(d.txt.skipped_dup) || 0;
           const files = Number(d.txt.processed_files) || 0;
           totalNewCases += ins;
           rows.push({
+            icon: 'message',
             name: 'LINE 對話紀錄',
             badge: ins > 0 ? `新增 ${ins} 筆` : '無新增',
             badgeCls: ins > 0 ? 'text-bg-success' : 'text-bg-light border text-muted',
+            tileCls: ins > 0 ? 'is-new' : '',
             note: `處理 ${files} 檔${dup > 0 ? '・略過重複 ' + dup + ' 筆' : ''}`
           });
         }
       }
       if (d.muse) {
         if (d.muse.error) {
-          rows.push({ name: '社群監測資料', badge: '異常', badgeCls: 'text-bg-danger', note: d.muse.error });
+          rows.push({ icon: 'radio', name: '社群監測資料', badge: '異常', badgeCls: 'text-bg-danger', tileCls: 'is-err', note: d.muse.error });
         } else {
           const ins = Number(d.muse.inserted) || 0;
           const pulled = Number(d.muse.pulled) || 0;
           totalNewCases += ins;
           rows.push({
+            icon: 'radio',
             name: '社群監測資料',
             badge: ins > 0 ? `新增 ${ins} 筆` : '無新增',
             badgeCls: ins > 0 ? 'text-bg-success' : 'text-bg-light border text-muted',
-            note: pulled > 0 ? `自中繼表匯入 ${pulled} 筆` : '目前無待匯入貼文'
+            tileCls: ins > 0 ? 'is-new' : '',
+            note: pulled > 0 ? `自中繼表匯入 ${pulled} 筆` : '無待匯入貼文'
           });
         }
       }
       if (d.press) {
         if (d.press.error) {
-          rows.push({ name: '官網新聞稿', badge: '異常', badgeCls: 'text-bg-danger', note: d.press.error });
+          rows.push({ icon: 'newspaper', name: '官網新聞稿', badge: '異常', badgeCls: 'text-bg-danger', tileCls: 'is-err', note: d.press.error });
         } else {
           const ins = Number(d.press.inserted) || 0;
           const upd = Number(d.press.updated_url) || 0;
           rows.push({
+            icon: 'newspaper',
             name: '官網新聞稿',
             badge: ins > 0 ? `新增 ${ins} 篇` : '無新增',
             badgeCls: ins > 0 ? 'text-bg-success' : 'text-bg-light border text-muted',
+            tileCls: ins > 0 ? 'is-new' : '',
             note: upd > 0 ? `補齊官網連結 ${upd} 篇` : '已是最新'
           });
         }
@@ -2449,30 +2518,31 @@
       if (!rows.length && json.summary) {
         String(json.summary).split(/[｜|]/).map(s => s.trim()).filter(Boolean).forEach(part => {
           const isErr = /(異常|失敗|錯誤)/.test(part);
-          rows.push({ name: part, badge: isErr ? '異常' : '完成', badgeCls: isErr ? 'text-bg-danger' : 'text-bg-light border text-muted', note: '' });
+          rows.push({ icon: 'bolt', name: part, badge: isErr ? '異常' : '完成', badgeCls: isErr ? 'text-bg-danger' : 'text-bg-light border text-muted', tileCls: isErr ? 'is-err' : '', note: '' });
         });
       }
 
       const hasError = rows.some(r => r.badge === '異常');
+      const gridCols = Math.max(1, Math.min(4, rows.length));
       banner.className = `ingest-result-card ${hasError ? 'is-error' : ''} mb-3`;
       banner.innerHTML = `
         <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-          <div class="fw-bold d-flex align-items-center gap-1" style="color:${hasError ? '#A62117' : '#1F4158'};">
+          <div class="ingest-card-title d-flex align-items-center flex-wrap gap-1" style="color:${hasError ? '#A62117' : '#1F4158'};">
             ${hasError ? wrIcon('alert', 'wr-ico-red') : wrIcon('check', 'wr-ico-green')}
             <span>立即收案完成</span>
             <span class="badge rounded-pill text-bg-light border text-muted fw-normal ms-1">${escapeHtml(nowTime)}</span>
             ${totalNewCases > 0 ? `<span class="badge rounded-pill text-bg-success ms-1">共新增 ${totalNewCases} 筆待初審</span>` : ''}
           </div>
-          <button type="button" class="btn-close btn-sm" id="closeIngestBannerBtn" aria-label="關閉"></button>
+          <button type="button" class="btn-close btn-sm flex-shrink-0" id="closeIngestBannerBtn" aria-label="關閉"></button>
         </div>
-        <div>
+        <div class="ingest-grid" data-cols="${gridCols}">
           ${rows.map(r => `
-            <div class="ingest-item-row">
-              <div class="d-flex align-items-center gap-2 flex-wrap">
-                <strong class="text-dark">${escapeHtml(r.name)}</strong>
-                <span class="badge rounded-pill ${r.badgeCls}">${escapeHtml(r.badge)}</span>
+            <div class="ingest-tile ${r.tileCls || ''}">
+              <div class="ingest-tile-head">
+                <span class="ingest-tile-name">${wrIcon(r.icon || 'bolt', r.tileCls === 'is-err' ? 'wr-ico-red' : (r.tileCls === 'is-new' ? 'wr-ico-green' : 'wr-ico-muted'))}${escapeHtml(r.name)}</span>
               </div>
-              ${r.note ? `<span class="small text-muted">${escapeHtml(r.note)}</span>` : ''}
+              <div><span class="badge rounded-pill ${r.badgeCls}">${escapeHtml(r.badge)}</span></div>
+              ${r.note ? `<div class="ingest-tile-note">${escapeHtml(r.note)}</div>` : ''}
             </div>`).join('')}
         </div>
         ${totalNewCases > 0 ? `
