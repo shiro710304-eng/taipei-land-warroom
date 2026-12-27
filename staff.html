@@ -271,7 +271,7 @@
             <li><a class="dropdown-item" href="errand.html"><i data-ico="clipboard"></i>原始貼文牆（僅供瀏覽）</a></li>
           </ul>
         </div>
-        <a id="openHelperCanvasBtn" href="https://share.gemini.google/yo7YZkFCVzWq" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm"><i data-ico="sparkles" data-ico-cls="wr-ico-blue"></i>AI 研析助手</a>
+        <a id="openHelperCanvasBtn" href="https://share.gemini.google/RoROt3FiDy9z" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm"><i data-ico="sparkles" data-ico-cls="wr-ico-blue"></i>AI 研析助手</a>
         <button id="openGuideTopBtn" class="btn btn-outline-info btn-sm"><i data-ico="help"></i>分工速查</button>
         <button id="refreshBtn" class="btn btn-outline-secondary btn-sm"><i data-ico="refresh"></i>重新整理</button>
         <a href="index.html" class="btn btn-outline-dark btn-sm"><i data-ico="dashboard"></i>總覽看板</a>
@@ -288,7 +288,7 @@
             <li><a class="dropdown-item" href="index.html"><i data-ico="dashboard"></i>總覽看板</a></li>
             <li><button class="dropdown-item fw-semibold text-primary" id="openSentinelHubBtnMobile"><i data-ico="shield" data-ico-cls="wr-ico-blue"></i>監測設定（關鍵字與授權）</button></li>
             <li><a class="dropdown-item" href="errand.html"><i data-ico="clipboard"></i>原始貼文牆（僅供瀏覽）</a></li>
-            <li><a class="dropdown-item fw-semibold text-primary" id="openHelperCanvasBtnMobile" href="https://share.gemini.google/yo7YZkFCVzWq" target="_blank" rel="noopener"><i data-ico="sparkles" data-ico-cls="wr-ico-blue"></i>AI 研析助手</a></li>
+            <li><a class="dropdown-item fw-semibold text-primary" id="openHelperCanvasBtnMobile" href="https://share.gemini.google/RoROt3FiDy9z" target="_blank" rel="noopener"><i data-ico="sparkles" data-ico-cls="wr-ico-blue"></i>AI 研析助手</a></li>
             <li><button class="dropdown-item" id="openGuideTopBtnMobile"><i data-ico="help"></i>分工速查</button></li>
             <li><hr class="dropdown-divider"></li>
             <li><h6 class="dropdown-header py-1"><i data-ico="bolt" data-ico-cls="wr-ico-amber"></i>立即收案</h6></li>
@@ -2301,8 +2301,7 @@
       if (inp) inp.value = firstKw;
       if (daysSel) daysSel.value = '7';
       showToast(`已切換至「${firstKw}」近 7 天案件並重新載入最新資料`, 'info');
-      initHelperCanvasLinks();
-    fetchCases(false);
+      fetchCases(false);
     }
 
     async function fetchUrgentCrawlLogs() {
@@ -2635,7 +2634,7 @@
       fetchCases(true);
     }
 
-    const HELPER_CANVAS_FALLBACK = 'https://share.gemini.google/yo7YZkFCVzWq';
+    const HELPER_CANVAS_FALLBACK = 'https://share.gemini.google/RoROt3FiDy9z';
     let hasAppliedUrlPrefill = false;
 
     function initHelperCanvasLinks() {
@@ -2788,6 +2787,7 @@
       renderCards();
     }));
     document.getElementById('allSearchInput').addEventListener('input', renderCards);
+    initHelperCanvasLinks();
     fetchCases(false);
 
 

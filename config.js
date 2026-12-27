@@ -6,7 +6,7 @@ window.WARROOM_CONFIG = {
   GAS_API_URL: 'https://script.google.com/macros/s/AKfycbxjUnDNNgP_YmYCPZcepWWzXrRW39JjYfPnkAhRb8RR2_GW5t1X4wcBpBPh3KJs0k75FQ/exec',
 
   // 三合一前置研析小幫手（Canvas 免 Key 外掛版）固定分享網址
-  HELPER_CANVAS_URL: 'https://share.gemini.google/yo7YZkFCVzWq',
+  HELPER_CANVAS_URL: 'https://share.gemini.google/RoROt3FiDy9z',
 
   // 局本部與開發總隊
   CORE_UNITS: [
