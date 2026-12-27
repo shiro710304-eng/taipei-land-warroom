@@ -38,6 +38,62 @@
     .wr-dot-red { background: #D9534F; box-shadow: 0 0 0 2px rgba(217, 83, 79, 0.18); }
     .wr-dot-yellow { background: #E0A800; box-shadow: 0 0 0 2px rgba(224, 168, 0, 0.2); }
     .wr-dot-green { background: #2E8B57; box-shadow: 0 0 0 2px rgba(46, 139, 87, 0.18); }
+
+    /* === v4.22 三段字級切換（A / A+ / A++・跨頁記憶・鎖定標題列） === */
+    :root { --wr-fs-delta: 0px; }
+    html[data-font-scale="1"] { --wr-fs-delta: 1.5px; }
+    html[data-font-scale="2"] { --wr-fs-delta: 3px; }
+    .wr-fs-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.35rem;
+      padding-left: 0.42rem;
+      padding-right: 0.42rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .wr-fs-btn-compact {
+      min-width: 2.1rem;
+      padding-left: 0.3rem;
+      padding-right: 0.3rem;
+    }
+    .wr-fs-btn.is-scaled {
+      background-color: #E3EEF6 !important;
+      border-color: #A8C6DC !important;
+      color: #1F4158 !important;
+      font-weight: 700;
+    }
+    .wr-fs-btn.is-scaled-max {
+      background-color: #D2E4F1 !important;
+      border-color: #8FB6D4 !important;
+      color: #153145 !important;
+      font-weight: 700;
+    }
+    .wr-fs-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(8px);
+      z-index: 2100;
+      background: rgba(47, 46, 44, 0.92);
+      color: #FFFDF9;
+      padding: 0.42rem 0.95rem;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      white-space: nowrap;
+    }
+    .wr-fs-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   `;
   document.head.appendChild(style);
 
@@ -116,10 +172,82 @@ window.wrHydrateIcons = function (root) {
     });
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { window.wrHydrateIcons(document); });
-  } else {
+  // === v4.22 全站三段字級切換控制器（A → A+ → A++・localStorage 跨頁記憶） ===
+  const FS_STORAGE_KEY = 'WARROOM_FONT_SCALE';
+  const FS_LEVELS = [
+    { code: '0', btnText: 'A',   label: '標準（A）' },
+    { code: '1', btnText: 'A+',  label: '大字（A+）' },
+    { code: '2', btnText: 'A++', label: '特大（A++）' }
+  ];
+  let fsToastTimer = null;
+
+  function readFontScaleLevel() {
+    try {
+      const v = localStorage.getItem(FS_STORAGE_KEY);
+      return (v === '1' || v === '2') ? Number(v) : 0;
+    } catch (e) { return 0; }
+  }
+
+  function showFontScaleToast(text) {
+    let el = document.getElementById('wrFontScaleToast');
+    if (!el && document.body) {
+      el = document.createElement('div');
+      el.id = 'wrFontScaleToast';
+      el.className = 'wr-fs-toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+    }
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('show');
+    if (fsToastTimer) clearTimeout(fsToastTimer);
+    fsToastTimer = setTimeout(function () { el.classList.remove('show'); }, 1250);
+  }
+
+  function applyFontScaleLevel(level, notify) {
+    const idx = (level === 1 || level === 2) ? level : 0;
+    const info = FS_LEVELS[idx];
+    document.documentElement.setAttribute('data-font-scale', info.code);
+    try { localStorage.setItem(FS_STORAGE_KEY, info.code); } catch (e) {}
+    document.querySelectorAll('[data-font-scale-btn]').forEach(function (btn) {
+      btn.textContent = info.btnText;
+      btn.classList.toggle('is-scaled', idx === 1);
+      btn.classList.toggle('is-scaled-max', idx === 2);
+      btn.setAttribute('aria-label', '切換字級，目前為' + info.label);
+      btn.title = '字級：' + info.label + '（點擊切換 A／A+／A++）';
+    });
+    if (notify) showFontScaleToast('字級已切換：' + info.label);
+  }
+
+  function initFontScaleControls() {
+    applyFontScaleLevel(readFontScaleLevel(), false);
+    document.querySelectorAll('[data-font-scale-btn]').forEach(function (btn) {
+      if (btn.dataset.fsBound === '1') return;
+      btn.dataset.fsBound = '1';
+      btn.addEventListener('click', function () {
+        const next = (readFontScaleLevel() + 1) % FS_LEVELS.length;
+        applyFontScaleLevel(next, true);
+      });
+    });
+  }
+
+  // 立即套用字級屬性，避免頁面初次繪製時字級閃動
+  document.documentElement.setAttribute('data-font-scale', String(readFontScaleLevel()));
+  window.addEventListener('storage', function (e) {
+    if (e.key === FS_STORAGE_KEY) applyFontScaleLevel(readFontScaleLevel(), false);
+  });
+  window.wrSetFontScale = function (lvl) { applyFontScaleLevel(Number(lvl) || 0, true); };
+
+  function bootWrCommon() {
     window.wrHydrateIcons(document);
+    initFontScaleControls();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootWrCommon);
+  } else {
+    bootWrCommon();
   }
 })();
 

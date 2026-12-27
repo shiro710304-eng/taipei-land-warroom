@@ -35,40 +35,63 @@
     .metric-pill { background:#FAF7F0; color:#5A544C; border:1px solid #E5DED1; border-radius:999px; padding:0.14rem 0.55rem; font-size:0.8em; font-weight:600; display:inline-flex; align-items:center; gap:0.28rem; }
     .metric-pill-hot { background:#FFF3E8; color:#9A3412; border-color:#F7C9A2; }
     .metric-sep { opacity:0.4; }
-    /* === v4.20b 全站三段響應式字級（手機 <576px｜平板 576–991px｜電腦 ≥992px） === */
-    body { font-size: 14.5px; }
-    .card-title-lg, .mobile-card-title { font-size: 15.5px; line-height: 1.45; }
-    .section-title { font-size: 14px; }
-    .small, small { font-size: 12.5px; }
-    .badge { font-size: 11.5px; }
-    .meta-mono { font-size: 11.5px; }
-    .btn-sm { font-size: 13px; }
-    .form-control-sm, .form-select-sm { font-size: 13.5px; }
-    .status-tabs-scroll .nav-link { font-size: 13.5px; padding: 0.34rem 0.7rem; }
+    .kw-toggle-btn[aria-expanded="true"] .kw-lbl-open { display:none; }
+    .kw-toggle-btn[aria-expanded="false"] .kw-lbl-close,
+    .kw-toggle-btn:not([aria-expanded="true"]) .kw-lbl-close { display:none; }
+    .feed-ctrl-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem; max-width:100%; }
+    .sh-sub-pills { max-width:100%; }
+    .sh-sub-pills .btn { white-space:nowrap; }
+    /* === v4.22 全站三段響應式字級（舒適閱讀版＋A/A+/A++ 三段動態放大｜標題列鎖定防爆版） === */
+    body { font-size: calc(15.5px + var(--wr-fs-delta, 0px)); }
+    .card-title-lg, .mobile-card-title { font-size: calc(17px + var(--wr-fs-delta, 0px)); line-height: 1.45; }
+    .section-title { font-size: calc(15px + var(--wr-fs-delta, 0px)); }
+    .small, small { font-size: calc(14px + var(--wr-fs-delta, 0px)); }
+    .badge { font-size: calc(12.5px + var(--wr-fs-delta, 0px)); }
+    .meta-mono { font-size: calc(12.5px + var(--wr-fs-delta, 0px)); }
+    .btn-sm { font-size: calc(14px + var(--wr-fs-delta, 0px)); }
+    .form-control-sm, .form-select-sm { font-size: calc(16px + var(--wr-fs-delta, 0px)); }
+    .status-tabs-scroll .nav-link { font-size: calc(14.5px + var(--wr-fs-delta, 0px)); padding: 0.36rem 0.72rem; }
+    .mobile-card-summary { font-size: calc(14px + var(--wr-fs-delta, 0px)); }
+    .mobile-pill-btn { font-size: calc(14px + var(--wr-fs-delta, 0px)); }
+    .co-chip, .office-toggle-btn, .add-co-chip { font-size: calc(13px + var(--wr-fs-delta, 0px)); }
+    .pill-filter-group .btn { font-size: calc(13.5px + var(--wr-fs-delta, 0px)); }
+    .dropdown-menu { font-size: calc(14.5px + var(--wr-fs-delta, 0px)); }
+
+    /* 鎖定頂部標題列字級不隨 A+/A++ 膨脹，避免手機單行工具列擠壓爆版 */
+    .navbar-soft { --wr-fs-delta: 0px; font-size: 15px; }
+    .navbar-soft .btn-sm { font-size: 13px; }
+    .navbar-soft .badge { font-size: 12px; }
+    .navbar-soft .dropdown-menu { font-size: 14.5px; }
+
+    @media (max-width: 767.98px) {
+      .mobile-action-grid .btn { padding-left: 0.5rem; padding-right: 0.5rem; }
+    }
 
     @media (min-width: 576px) and (max-width: 991.98px) {
-      body { font-size: 15.5px; }
-      .card-title-lg, .mobile-card-title { font-size: 16.5px; line-height: 1.46; }
-      .section-title { font-size: 15px; }
-      .small, small { font-size: 13px; }
-      .badge { font-size: 12px; }
-      .meta-mono { font-size: 12px; }
-      .btn-sm { font-size: 13.5px; }
-      .form-control-sm, .form-select-sm { font-size: 14px; }
-      .status-tabs-scroll .nav-link { font-size: 14px; padding: 0.38rem 0.78rem; }
+      body { font-size: calc(16px + var(--wr-fs-delta, 0px)); }
+      .card-title-lg, .mobile-card-title { font-size: calc(17.5px + var(--wr-fs-delta, 0px)); line-height: 1.46; }
+      .section-title { font-size: calc(15.5px + var(--wr-fs-delta, 0px)); }
+      .small, small { font-size: calc(14px + var(--wr-fs-delta, 0px)); }
+      .badge { font-size: calc(12.5px + var(--wr-fs-delta, 0px)); }
+      .meta-mono { font-size: calc(12.5px + var(--wr-fs-delta, 0px)); }
+      .btn-sm { font-size: calc(14px + var(--wr-fs-delta, 0px)); }
+      .form-control-sm, .form-select-sm { font-size: calc(15px + var(--wr-fs-delta, 0px)); }
+      .status-tabs-scroll .nav-link { font-size: calc(14.5px + var(--wr-fs-delta, 0px)); padding: 0.38rem 0.78rem; }
+      .navbar-soft .btn-sm { font-size: 13.5px; }
     }
 
     @media (min-width: 992px) {
-      body { font-size: 16px; }
-      .card-title-lg { font-size: 17px; line-height: 1.48; }
-      .section-title { font-size: 15.5px; }
-      .small, small { font-size: 13.5px; }
-      .badge { font-size: 12.5px; }
-      .meta-mono { font-size: 12.5px; }
-      .btn-sm { font-size: 14px; }
-      .form-control-sm, .form-select-sm { font-size: 14.5px; }
-      .status-tabs-scroll .nav-link { font-size: 14.5px; padding: 0.42rem 0.85rem; }
-      table.table { font-size: 15px; }
+      body { font-size: calc(16px + var(--wr-fs-delta, 0px)); }
+      .card-title-lg { font-size: calc(17.5px + var(--wr-fs-delta, 0px)); line-height: 1.48; }
+      .section-title { font-size: calc(15.5px + var(--wr-fs-delta, 0px)); }
+      .small, small { font-size: calc(14px + var(--wr-fs-delta, 0px)); }
+      .badge { font-size: calc(12.5px + var(--wr-fs-delta, 0px)); }
+      .meta-mono { font-size: calc(12.5px + var(--wr-fs-delta, 0px)); }
+      .btn-sm { font-size: calc(14px + var(--wr-fs-delta, 0px)); }
+      .form-control-sm, .form-select-sm { font-size: calc(14.5px + var(--wr-fs-delta, 0px)); }
+      .status-tabs-scroll .nav-link { font-size: calc(14.5px + var(--wr-fs-delta, 0px)); padding: 0.42rem 0.85rem; }
+      table.table { font-size: calc(15.5px + var(--wr-fs-delta, 0px)); }
+      .navbar-soft .btn-sm { font-size: 14px; }
     }
   </style>
 </head>
@@ -84,15 +107,16 @@
   </div>
 
   <nav class="navbar navbar-soft sticky-top py-2">
-    <div class="container-fluid px-3 px-md-4 flex-nowrap">
-      <div class="d-flex align-items-center gap-2 min-w-0">
-        <span class="fw-bold fs-6" style="color:var(--accent-soft);"><i data-ico="clipboard" data-ico-cls="wr-ico-blue"></i>原始貼文牆</span>
-        <span id="roleBadge" class="badge rounded-pill text-bg-light border text-dark">載入中</span>
-        <span class="badge rounded-pill bg-success-subtle text-success-emphasis border border-success-subtle d-none d-sm-inline">僅供瀏覽・不列入正式案件</span>
+    <div class="container-fluid px-3 px-md-4 flex-nowrap gap-2">
+      <div class="d-flex align-items-center gap-1 gap-md-2 min-w-0">
+        <span class="fw-bold fs-6 text-nowrap flex-shrink-0" style="color:var(--accent-soft);"><i data-ico="clipboard" data-ico-cls="wr-ico-blue"></i>原始貼文牆</span>
+        <span id="roleBadge" class="badge rounded-pill text-bg-light border text-dark text-truncate">載入中</span>
+        <span class="badge rounded-pill bg-success-subtle text-success-emphasis border border-success-subtle d-none d-lg-inline flex-shrink-0">僅供瀏覽・不列入正式案件</span>
       </div>
-      <div class="d-flex align-items-center gap-2 flex-shrink-0">
-        <button id="refreshBtn" class="btn btn-outline-secondary btn-sm"><i data-ico="refresh"></i>重新整理</button>
-        <a id="backBtn" href="staff.html" class="btn btn-outline-primary btn-sm"><i data-ico="return"></i>返回戰情室</a>
+      <div class="d-flex align-items-center gap-1 gap-md-2 flex-shrink-0">
+        <button type="button" class="btn btn-outline-secondary btn-sm wr-fs-btn wr-fs-btn-compact" data-font-scale-btn title="字級：標準（點擊切換 A／A+／A++）">A</button>
+        <button id="refreshBtn" class="btn btn-outline-secondary btn-sm px-2 text-nowrap" title="重新整理"><i data-ico="refresh" data-ico-cls="wr-ico-only"></i><span class="d-none d-md-inline ms-1">重新整理</span></button>
+        <a id="backBtn" href="staff.html" class="btn btn-outline-primary btn-sm px-2 text-nowrap"><i data-ico="return"></i><span class="d-none d-sm-inline">返回戰情室</span><span class="d-sm-none">返回</span></a>
       </div>
     </div>
   </nav>
@@ -100,52 +124,74 @@
   <main class="container py-3 py-md-4" style="max-width:1040px;">
     <div id="toastArea"></div>
 
-    <!-- 上半部：跑腿 3 號詞表下令區 -->
+    <!-- 上半部：跑腿 3 號詞表下令區（手機預設收合新增表單，第一屏優先呈現貼文牆） -->
     <div class="panel-card">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-        <h6 class="fw-bold mb-0"><i data-ico="clipboard"></i>追蹤關鍵字清單（生效中，無詞時自動暫停監測）</h6>
-        <div class="d-flex flex-wrap gap-1">
-          <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="eSampleBtn"><i data-ico="download"></i>範例 CSV</button>
-          <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="eExportKwBtn"><i data-ico="upload"></i>匯出詞表</button>
-          <label class="btn btn-outline-primary btn-sm py-0 px-2 mb-0" style="cursor:pointer;"><i data-ico="folder"></i>匯入 CSV<input type="file" id="eImportCsv" accept=".csv,.tsv,.txt,text/csv" class="d-none" /></label>
-          <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 d-none" id="eClearAllKwBtn"><i data-ico="eraser"></i>清空清單（暫停監測）</button>
+      <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+        <div class="d-flex align-items-center flex-wrap gap-1 min-w-0">
+          <h6 class="fw-bold mb-0 text-nowrap"><i data-ico="clipboard"></i>追蹤關鍵字</h6>
+          <span id="eKwCountBadge" class="badge rounded-pill text-bg-light border text-dark">0 組</span>
+          <span class="small text-muted d-none d-md-inline ms-1">無詞時自動暫停監測</span>
+        </div>
+        <div class="d-flex align-items-center gap-1 flex-shrink-0">
+          <div class="btn-group">
+            <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle text-nowrap px-2" data-bs-toggle="dropdown" aria-expanded="false"><i data-ico="sliders"></i><span class="d-none d-sm-inline">詞表管理</span><span class="d-sm-none">詞表</span></button>
+            <ul class="dropdown-menu dropdown-menu-end small shadow-sm">
+              <li><button type="button" class="dropdown-item" id="eSampleBtn"><i data-ico="download"></i>下載範例 CSV</button></li>
+              <li><button type="button" class="dropdown-item" id="eExportKwBtn"><i data-ico="upload"></i>匯出目前詞表</button></li>
+              <li><button type="button" class="dropdown-item text-primary fw-semibold" id="eImportCsvBtn"><i data-ico="folder" data-ico-cls="wr-ico-blue"></i>匯入 CSV 詞表</button></li>
+              <li id="eClearAllDivider" class="d-none"><hr class="dropdown-divider"></li>
+              <li id="eClearAllItem" class="d-none"><button type="button" class="dropdown-item text-danger" id="eClearAllKwBtn"><i data-ico="eraser" data-ico-cls="wr-ico-red"></i>清空清單（暫停監測）</button></li>
+            </ul>
+          </div>
+          <input type="file" id="eImportCsv" accept=".csv,.tsv,.txt,text/csv" class="d-none" />
+          <button type="button" class="btn btn-primary btn-sm text-nowrap px-2 d-md-none kw-toggle-btn" id="eKwEditorToggleBtn" data-bs-toggle="collapse" data-bs-target="#eKwEditorCollapse" aria-expanded="false">
+            <span class="kw-lbl-open">＋ 新增 ▾</span><span class="kw-lbl-close">收合 ▴</span>
+          </button>
         </div>
       </div>
-      <div class="row g-2 align-items-end mb-1 small">
-        <div class="col-12 col-md-4"><label class="form-label text-muted mb-1">新增追蹤關鍵字（至少 2 字）</label><input type="text" id="eKwInput" class="form-control form-control-sm" placeholder="例如：預售屋 交屋" /></div>
-        <div class="col-6 col-md-2"><label class="form-label text-muted mb-1">抓取排序</label><select id="eSortSel" class="form-select form-select-sm"><option value="RECENT" selected>最新（48h）</option><option value="TOP">熱門 TOP（7天）</option><option value="BOTH">雙軌（熱門＋最新）</option></select></div>
-        <div class="col-6 col-md-2"><label class="form-label text-muted mb-1">追蹤時數</label><select id="eTtlSel" class="form-select form-select-sm"><option value="12">12 小時</option><option value="24" selected>24 小時</option><option value="48">48 小時</option><option value="72">72 小時</option><option value="168">7 天</option></select></div>
-        <div class="col-8 col-md-2"><label class="form-label text-muted mb-1">備註（選填）</label><input type="text" id="eNoteInput" class="form-control form-control-sm" placeholder="議題風向觀察" /></div>
-        <div class="col-4 col-md-2"><button type="button" class="btn btn-primary btn-sm w-100" id="eAddBtn">＋ 新增</button></div>
-      </div>
-      <div class="kw-rule-hint mb-2">輸入規則：兩詞同時符合請用「空格」隔開（如 <code>預售屋 交屋</code>）；預設抓「最新（48h）」，亦可逐詞選「熱門 TOP（近 7 天・門檻：讚≥10／留≥5／轉≥3）」或「雙軌」，點選下方詞卡排序標籤可即時切換。</div>
-      <div id="eAndPreview" class="kw-preview-box mb-2 d-none"></div>
-      <div id="eSymbolWarn" class="kw-symbol-warn mb-2 d-none"></div>
-      <div id="eCsvPreview" class="border rounded p-2 bg-light small mb-2 d-none"></div>
+
+      <!-- 生效中詞卡（永遠可見，點擊排序徽章可直接切換） -->
       <div id="eKwList" class="d-flex flex-wrap gap-2 small"></div>
+      <div id="eCsvPreview" class="border rounded p-2 bg-light small mt-2 d-none"></div>
+
+      <!-- 新增詞表單（手機預設收合、電腦固定展開） -->
+      <div class="collapse d-md-block mt-2 pt-2 border-top" id="eKwEditorCollapse">
+        <div class="row g-2 align-items-end mb-1 small">
+          <div class="col-12 col-md-4"><label class="form-label text-muted mb-1">新增追蹤關鍵字（至少 2 字）</label><input type="text" id="eKwInput" class="form-control form-control-sm" placeholder="例如：預售屋 交屋" /></div>
+          <div class="col-6 col-md-2"><label class="form-label text-muted mb-1">抓取排序</label><select id="eSortSel" class="form-select form-select-sm"><option value="RECENT" selected>最新（48h）</option><option value="TOP">熱門 TOP（7天）</option><option value="BOTH">雙軌（熱門＋最新）</option></select></div>
+          <div class="col-6 col-md-2"><label class="form-label text-muted mb-1">追蹤時數</label><select id="eTtlSel" class="form-select form-select-sm"><option value="12">12 小時</option><option value="24" selected>24 小時</option><option value="48">48 小時</option><option value="72">72 小時</option><option value="168">7 天</option></select></div>
+          <div class="col-8 col-md-2"><label class="form-label text-muted mb-1">備註（選填）</label><input type="text" id="eNoteInput" class="form-control form-control-sm" placeholder="議題風向觀察" /></div>
+          <div class="col-4 col-md-2"><button type="button" class="btn btn-primary btn-sm w-100 text-nowrap" id="eAddBtn">＋ 新增</button></div>
+        </div>
+        <div class="kw-rule-hint mb-1">輸入規則：兩詞同時符合請用「空格」隔開（如 <code>預售屋 交屋</code>）；預設抓「最新（48h）」，亦可選「熱門 TOP（近 7 天・門檻：讚≥10／留≥5／轉≥3）」或「雙軌」，點選上方詞卡排序標籤可即時切換。</div>
+        <div id="eAndPreview" class="kw-preview-box mt-2 d-none"></div>
+        <div id="eSymbolWarn" class="kw-symbol-warn mt-2 d-none"></div>
+      </div>
     </div>
 
     <!-- 下半部：原始資料瀏覽牆 -->
     <div class="panel-card">
       <div class="row g-2 align-items-center mb-3">
         <div class="col-12 col-md-5"><input type="text" id="feedSearchInput" class="form-control form-control-sm" placeholder="搜尋標題、內文、作者..." /></div>
-        <div class="col-6 col-md-3" id="unitFilterWrap"><select id="feedUnitFilter" class="form-select form-select-sm"><option value="">全部下令單位</option></select></div>
-        <div class="col-6 col-md-4 d-flex justify-content-end gap-1">
-          <button type="button" class="btn btn-outline-secondary btn-sm" id="exportFeedCsvBtn"><i data-ico="upload"></i>匯出貼文 CSV</button>
-          <button type="button" class="btn btn-outline-danger btn-sm d-none" id="clearFeedBtn"><i data-ico="trash"></i>清空貼文牆</button>
+        <div class="col-12 col-md-7 d-flex align-items-center gap-2">
+          <div class="flex-grow-1 min-w-0" id="unitFilterWrap"><select id="feedUnitFilter" class="form-select form-select-sm"><option value="">全部下令單位</option></select></div>
+          <div class="d-flex align-items-center gap-1 flex-shrink-0 ms-auto">
+            <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap px-2" id="exportFeedCsvBtn"><i data-ico="upload"></i><span class="d-none d-sm-inline">匯出貼文 CSV</span><span class="d-sm-none">匯出</span></button>
+            <button type="button" class="btn btn-outline-danger btn-sm text-nowrap px-2 d-none" id="clearFeedBtn"><i data-ico="trash"></i><span class="d-none d-sm-inline">清空貼文牆</span><span class="d-sm-none">清空</span></button>
+          </div>
         </div>
       </div>
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div id="feedKwChips" class="d-flex flex-wrap gap-1"></div>
-        <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+        <div class="feed-ctrl-wrap">
           <div class="sh-sub-pills" id="feedSortFilterGroup" title="依收錄來源篩選">
-            <button type="button" class="btn active" data-sort="">全部來源</button>
-            <button type="button" class="btn" data-sort="TOP"><i data-ico="flame" data-ico-cls="wr-ico-red"></i>熱門 TOP</button>
+            <button type="button" class="btn active" data-sort=""><span class="d-none d-sm-inline">全部來源</span><span class="d-sm-none">全部</span></button>
+            <button type="button" class="btn" data-sort="TOP"><i data-ico="flame" data-ico-cls="wr-ico-red"></i><span class="d-none d-sm-inline">熱門 TOP</span><span class="d-sm-none">熱門</span></button>
             <button type="button" class="btn" data-sort="RECENT"><i data-ico="clock" data-ico-cls="wr-ico-blue"></i>最新</button>
           </div>
           <div class="sh-sub-pills" id="feedOrderGroup" title="切換貼文排列方式">
-            <button type="button" class="btn active" data-order="TIME"><i data-ico="clock" data-ico-cls="wr-ico-muted"></i>時間最新</button>
-            <button type="button" class="btn" data-order="HEAT"><i data-ico="flame" data-ico-cls="wr-ico-amber"></i>依熱度排序</button>
+            <button type="button" class="btn active" data-order="TIME"><i data-ico="clock" data-ico-cls="wr-ico-muted"></i><span class="d-none d-sm-inline">時間最新</span><span class="d-sm-none">時間</span></button>
+            <button type="button" class="btn" data-order="HEAT"><i data-ico="flame" data-ico-cls="wr-ico-amber"></i><span class="d-none d-sm-inline">依熱度排序</span><span class="d-sm-none">熱度</span></button>
           </div>
         </div>
       </div>
@@ -298,9 +344,10 @@
         document.getElementById('authOverlay').classList.add('d-none');
         errandState = json;
         const isStaff = (json.role === 'staff' || json.role === 'approver');
-        document.getElementById('roleBadge').textContent = isStaff ? `${json.unit}（全部可見）` : `${json.unit}（僅本科分流）`;
+        document.getElementById('roleBadge').innerHTML = `${escapeHtml(json.unit)}<span class="d-none d-md-inline">${isStaff ? '（全部可見）' : '（僅本科分流）'}</span>`;
         document.getElementById('backBtn').href = isStaff ? 'staff.html' : 'review.html';
-        document.getElementById('eClearAllKwBtn').classList.toggle('d-none', !isStaff);
+        document.getElementById('eClearAllItem').classList.toggle('d-none', !isStaff);
+        document.getElementById('eClearAllDivider').classList.toggle('d-none', !isStaff);
         document.getElementById('clearFeedBtn').classList.toggle('d-none', !isStaff);
         document.getElementById('unitFilterWrap').classList.toggle('d-none', !isStaff);
 
@@ -319,7 +366,9 @@
     function renderKeywords() {
       const box = document.getElementById('eKwList');
       const list = errandState.keywords || [];
-      if (!list.length) { box.innerHTML = '<span class="text-muted">目前 0 組生效中（已自動暫停監測）。</span>'; return; }
+      const cntBadge = document.getElementById('eKwCountBadge');
+      if (cntBadge) cntBadge.textContent = `${list.length} 組`;
+      if (!list.length) { box.innerHTML = '<span class="text-muted">目前 0 組生效中（無詞時自動暫停監測）。</span>'; return; }
       box.innerHTML = list.map(k => {
         const sm = normSortMode(k.sort_mode);
         const meta = SORT_META[sm] || SORT_META.RECENT;
@@ -480,6 +529,7 @@
     document.getElementById('eExportKwBtn').addEventListener('click', () => {
       downloadCsvWithBom('原始貼文牆追蹤詞.csv', [['keyword','ttl_hours','note','sort_mode']].concat((errandState.keywords||[]).map(k => [k.keyword, k.remain_hours, k.note, normSortMode(k.sort_mode)])));
     });
+    document.getElementById('eImportCsvBtn').addEventListener('click', () => document.getElementById('eImportCsv').click());
     document.getElementById('eImportCsv').addEventListener('change', (e) => {
       const file = e.target.files[0]; e.target.value = ''; if (!file) return;
       readCsvFileSmart(file, (rows) => {

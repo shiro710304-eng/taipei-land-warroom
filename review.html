@@ -95,40 +95,57 @@
     .kw-preview-box { background:#EEF5FA; border:1px solid #C6DAE8; color:#1F4158; border-radius:8px; padding:0.32rem 0.65rem; font-size:12.5px; }
     .kw-symbol-warn { background:#FEF6E0; border:1px solid #EAD08D; color:#7A5200; border-radius:8px; padding:0.32rem 0.65rem; font-size:12.5px; }
 
-    /* === v4.20b 全站三段響應式字級（手機 <576px｜平板 576–991px｜電腦 ≥992px） === */
-    body { font-size: 14.5px; }
-    .card-title-lg, .mobile-card-title { font-size: 15.5px; line-height: 1.45; }
-    .section-title { font-size: 14px; }
-    .small, small { font-size: 12.5px; }
-    .badge { font-size: 11.5px; }
-    .meta-mono { font-size: 11.5px; }
-    .btn-sm { font-size: 13px; }
-    .form-control-sm, .form-select-sm { font-size: 13.5px; }
-    .status-tabs-scroll .nav-link { font-size: 13.5px; padding: 0.34rem 0.7rem; }
+    /* === v4.22 全站三段響應式字級（舒適閱讀版＋A/A+/A++ 三段動態放大｜標題列鎖定防爆版） === */
+    body { font-size: calc(15.5px + var(--wr-fs-delta, 0px)); }
+    .card-title-lg, .mobile-card-title { font-size: calc(17px + var(--wr-fs-delta, 0px)); line-height: 1.45; }
+    .section-title { font-size: calc(15px + var(--wr-fs-delta, 0px)); }
+    .small, small { font-size: calc(14px + var(--wr-fs-delta, 0px)); }
+    .badge { font-size: calc(12.5px + var(--wr-fs-delta, 0px)); }
+    .meta-mono { font-size: calc(12.5px + var(--wr-fs-delta, 0px)); }
+    .btn-sm { font-size: calc(14px + var(--wr-fs-delta, 0px)); }
+    .form-control-sm, .form-select-sm { font-size: calc(16px + var(--wr-fs-delta, 0px)); }
+    .status-tabs-scroll .nav-link { font-size: calc(14.5px + var(--wr-fs-delta, 0px)); padding: 0.36rem 0.72rem; }
+    .mobile-card-summary { font-size: calc(14px + var(--wr-fs-delta, 0px)); }
+    .mobile-pill-btn { font-size: calc(14px + var(--wr-fs-delta, 0px)); }
+    .co-chip, .office-toggle-btn, .add-co-chip { font-size: calc(13px + var(--wr-fs-delta, 0px)); }
+    .pill-filter-group .btn { font-size: calc(13.5px + var(--wr-fs-delta, 0px)); }
+    .dropdown-menu { font-size: calc(14.5px + var(--wr-fs-delta, 0px)); }
+
+    /* 鎖定頂部標題列字級不隨 A+/A++ 膨脹，避免手機單行工具列擠壓爆版 */
+    .navbar-soft { --wr-fs-delta: 0px; font-size: 15px; }
+    .navbar-soft .btn-sm { font-size: 13px; }
+    .navbar-soft .badge { font-size: 12px; }
+    .navbar-soft .dropdown-menu { font-size: 14.5px; }
+
+    @media (max-width: 767.98px) {
+      .mobile-action-grid .btn { padding-left: 0.5rem; padding-right: 0.5rem; }
+    }
 
     @media (min-width: 576px) and (max-width: 991.98px) {
-      body { font-size: 15.5px; }
-      .card-title-lg, .mobile-card-title { font-size: 16.5px; line-height: 1.46; }
-      .section-title { font-size: 15px; }
-      .small, small { font-size: 13px; }
-      .badge { font-size: 12px; }
-      .meta-mono { font-size: 12px; }
-      .btn-sm { font-size: 13.5px; }
-      .form-control-sm, .form-select-sm { font-size: 14px; }
-      .status-tabs-scroll .nav-link { font-size: 14px; padding: 0.38rem 0.78rem; }
+      body { font-size: calc(16px + var(--wr-fs-delta, 0px)); }
+      .card-title-lg, .mobile-card-title { font-size: calc(17.5px + var(--wr-fs-delta, 0px)); line-height: 1.46; }
+      .section-title { font-size: calc(15.5px + var(--wr-fs-delta, 0px)); }
+      .small, small { font-size: calc(14px + var(--wr-fs-delta, 0px)); }
+      .badge { font-size: calc(12.5px + var(--wr-fs-delta, 0px)); }
+      .meta-mono { font-size: calc(12.5px + var(--wr-fs-delta, 0px)); }
+      .btn-sm { font-size: calc(14px + var(--wr-fs-delta, 0px)); }
+      .form-control-sm, .form-select-sm { font-size: calc(15px + var(--wr-fs-delta, 0px)); }
+      .status-tabs-scroll .nav-link { font-size: calc(14.5px + var(--wr-fs-delta, 0px)); padding: 0.38rem 0.78rem; }
+      .navbar-soft .btn-sm { font-size: 13.5px; }
     }
 
     @media (min-width: 992px) {
-      body { font-size: 16px; }
-      .card-title-lg { font-size: 17px; line-height: 1.48; }
-      .section-title { font-size: 15.5px; }
-      .small, small { font-size: 13.5px; }
-      .badge { font-size: 12.5px; }
-      .meta-mono { font-size: 12.5px; }
-      .btn-sm { font-size: 14px; }
-      .form-control-sm, .form-select-sm { font-size: 14.5px; }
-      .status-tabs-scroll .nav-link { font-size: 14.5px; padding: 0.42rem 0.85rem; }
-      table.table { font-size: 15px; }
+      body { font-size: calc(16px + var(--wr-fs-delta, 0px)); }
+      .card-title-lg { font-size: calc(17.5px + var(--wr-fs-delta, 0px)); line-height: 1.48; }
+      .section-title { font-size: calc(15.5px + var(--wr-fs-delta, 0px)); }
+      .small, small { font-size: calc(14px + var(--wr-fs-delta, 0px)); }
+      .badge { font-size: calc(12.5px + var(--wr-fs-delta, 0px)); }
+      .meta-mono { font-size: calc(12.5px + var(--wr-fs-delta, 0px)); }
+      .btn-sm { font-size: calc(14px + var(--wr-fs-delta, 0px)); }
+      .form-control-sm, .form-select-sm { font-size: calc(14.5px + var(--wr-fs-delta, 0px)); }
+      .status-tabs-scroll .nav-link { font-size: calc(14.5px + var(--wr-fs-delta, 0px)); padding: 0.42rem 0.85rem; }
+      table.table { font-size: calc(15.5px + var(--wr-fs-delta, 0px)); }
+      .navbar-soft .btn-sm { font-size: 14px; }
     }
   </style>
 </head>
@@ -162,6 +179,7 @@
         <a id="openHelperCanvasBtn" href="https://share.gemini.google/RoROt3FiDy9z" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm px-2" title="AI 研析助手"><i data-ico="sparkles" data-ico-cls="wr-ico-only"></i><span class="d-none d-md-inline ms-1">AI 研析助手</span></a>
         <button id="openOfficeS2Btn" class="btn btn-outline-warning btn-sm px-2 d-none" title="專案追蹤詞"><i data-ico="target" data-ico-cls="wr-ico-only"></i><span class="d-none d-md-inline ms-1">專案追蹤詞</span></button>
         <a id="openOfficeS3Btn" href="errand.html" class="btn btn-outline-info btn-sm px-2 d-none" title="原始貼文牆（僅供瀏覽）"><i data-ico="clipboard" data-ico-cls="wr-ico-only"></i><span class="d-none d-md-inline ms-1">原始貼文牆</span></a>
+        <button type="button" class="btn btn-outline-secondary btn-sm wr-fs-btn d-none d-md-inline-flex" data-font-scale-btn title="字級：標準（點擊切換 A／A+／A++）">A</button>
         <button id="refreshBtn" class="btn btn-outline-secondary btn-sm px-2" title="重新整理"><i data-ico="refresh" data-ico-cls="wr-ico-only"></i><span class="d-none d-md-inline ms-1">重新整理</span></button>
         <button id="logoutBtn" class="btn btn-link btn-sm text-muted text-decoration-none px-1 px-md-2">登出</button>
       </div>
@@ -170,7 +188,7 @@
 
   <main class="container py-3 py-md-4" style="max-width:980px;">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-      <div class="d-flex flex-wrap gap-2">
+      <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
         <div class="pill-filter-group" id="replyFilterGroup">
           <button type="button" class="btn btn-primary active" data-reply="ALL">全部狀態</button>
           <button type="button" class="btn btn-outline-primary" data-reply="PENDING"><i data-ico="clock" data-ico-cls="wr-ico-amber"></i>待回覆</button>
@@ -181,6 +199,7 @@
           <button type="button" class="btn btn-outline-dark" data-role="MAIN">僅主辦</button>
           <button type="button" class="btn btn-outline-dark" data-role="CO">僅協辦</button>
         </div>
+        <button type="button" class="btn btn-outline-secondary btn-sm wr-fs-btn d-inline-flex d-md-none ms-auto" data-font-scale-btn title="字級：標準（點擊切換 A／A+／A++）">A</button>
       </div>
       <div class="small text-muted">顯示「追蹤中」、「觀察中」及本單位補登之交辦案。</div>
     </div>
