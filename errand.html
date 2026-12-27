@@ -24,6 +24,14 @@
     .kw-preview-box { background:#EEF5FA; border:1px solid #C6DAE8; color:#1F4158; border-radius:8px; padding:0.32rem 0.65rem; font-size:12.5px; }
     .kw-symbol-warn { background:#FEF6E0; border:1px solid #EAD08D; color:#7A5200; border-radius:8px; padding:0.32rem 0.65rem; font-size:12.5px; }
     .card-title-lg { font-weight: 700; color: #262523; }
+    .sort-pill { cursor:pointer; user-select:none; border-radius:999px; padding:0.12rem 0.5rem; font-size:0.78em; font-weight:600; transition:filter 0.12s; }
+    .sort-pill:hover { filter:brightness(0.95); }
+    .sort-pill-recent { background:#EEF5FA; color:#1F4158; border:1px solid #C4D9E8; }
+    .sort-pill-top { background:#FFF0E6; color:#C2410C; border:1px solid #FDBA74; }
+    .sort-pill-both { background:#F2EEFA; color:#4C3575; border:1px solid #D4C6EB; }
+    .sh-sub-pills { display:inline-flex; gap:0.25rem; background:#FAF7F0; border:1px solid var(--border-soft); border-radius:999px; padding:0.18rem; }
+    .sh-sub-pills .btn { border-radius:999px !important; border:1px solid transparent; padding:0.16rem 0.65rem; font-size:0.82rem; background:transparent; color:#5A544C; }
+    .sh-sub-pills .btn.active { background:#FFFFFF !important; border-color:#C6DAE8 !important; color:#1F4158 !important; font-weight:700; box-shadow:0 1px 2px rgba(31,65,88,0.08); }
     /* === v4.20b 全站三段響應式字級（手機 <576px｜平板 576–991px｜電腦 ≥992px） === */
     body { font-size: 14.5px; }
     .card-title-lg, .mobile-card-title { font-size: 15.5px; line-height: 1.45; }
@@ -102,11 +110,12 @@
       </div>
       <div class="row g-2 align-items-end mb-1 small">
         <div class="col-12 col-md-4"><label class="form-label text-muted mb-1">新增追蹤關鍵字（至少 2 字）</label><input type="text" id="eKwInput" class="form-control form-control-sm" placeholder="例如：預售屋 交屋" /></div>
+        <div class="col-6 col-md-2"><label class="form-label text-muted mb-1">抓取排序</label><select id="eSortSel" class="form-select form-select-sm"><option value="RECENT" selected>最新（48h）</option><option value="TOP">熱門 TOP（7天）</option><option value="BOTH">雙軌（熱門＋最新）</option></select></div>
         <div class="col-6 col-md-2"><label class="form-label text-muted mb-1">追蹤時數</label><select id="eTtlSel" class="form-select form-select-sm"><option value="12">12 小時</option><option value="24" selected>24 小時</option><option value="48">48 小時</option><option value="72">72 小時</option><option value="168">7 天</option></select></div>
-        <div class="col-6 col-md-4"><label class="form-label text-muted mb-1">備註（選填）</label><input type="text" id="eNoteInput" class="form-control form-control-sm" placeholder="議題風向觀察" /></div>
-        <div class="col-12 col-md-2"><button type="button" class="btn btn-primary btn-sm w-100" id="eAddBtn">＋ 新增</button></div>
+        <div class="col-8 col-md-2"><label class="form-label text-muted mb-1">備註（選填）</label><input type="text" id="eNoteInput" class="form-control form-control-sm" placeholder="議題風向觀察" /></div>
+        <div class="col-4 col-md-2"><button type="button" class="btn btn-primary btn-sm w-100" id="eAddBtn">＋ 新增</button></div>
       </div>
-      <div class="kw-rule-hint mb-2">輸入規則：單一詞直接輸入（如 <code>房仲糾紛</code>）；<strong>兩詞同時符合請用「空格」隔開</strong>（如 <code>預售屋 交屋</code>）。</div>
+      <div class="kw-rule-hint mb-2">輸入規則：兩詞同時符合請用「空格」隔開（如 <code>預售屋 交屋</code>）；預設抓「最新（48h）」，亦可逐詞選「熱門 TOP（近 7 天高互動）」或「雙軌」，點選下方詞卡排序標籤可即時切換。</div>
       <div id="eAndPreview" class="kw-preview-box mb-2 d-none"></div>
       <div id="eSymbolWarn" class="kw-symbol-warn mb-2 d-none"></div>
       <div id="eCsvPreview" class="border rounded p-2 bg-light small mb-2 d-none"></div>
@@ -123,7 +132,14 @@
           <button type="button" class="btn btn-outline-danger btn-sm d-none" id="clearFeedBtn"><i data-ico="trash"></i>清空貼文牆</button>
         </div>
       </div>
-      <div id="feedKwChips" class="d-flex flex-wrap gap-1 mb-3"></div>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div id="feedKwChips" class="d-flex flex-wrap gap-1"></div>
+        <div class="sh-sub-pills flex-shrink-0" id="feedSortFilterGroup">
+          <button type="button" class="btn active" data-sort="">全部排序</button>
+          <button type="button" class="btn" data-sort="TOP"><i data-ico="flame" data-ico-cls="wr-ico-red"></i>熱門 TOP</button>
+          <button type="button" class="btn" data-sort="RECENT"><i data-ico="clock" data-ico-cls="wr-ico-blue"></i>最新</button>
+        </div>
+      </div>
       <div id="feedList"></div>
     </div>
   </main>
@@ -137,7 +153,27 @@
     const OFFICE_KEY_STORE = 'WARROOM_OFFICE_KEY';
     let errandState = { role: '', unit: '', keywords: [], feed: [] };
     let activeKwFilter = '';
+    let activeSortFilter = '';
     let pendingCsv = [];
+
+    const SORT_META = {
+      'RECENT': { label: '最新', cls: 'sort-pill-recent', icon: 'clock', icoCls: 'wr-ico-blue', next: 'TOP' },
+      'TOP':    { label: '熱門TOP', cls: 'sort-pill-top', icon: 'flame', icoCls: 'wr-ico-red', next: 'BOTH' },
+      'BOTH':   { label: '雙軌', cls: 'sort-pill-both', icon: 'sparkles', icoCls: 'wr-ico-blue', next: 'RECENT' }
+    };
+    function normSortMode(v) {
+      const s = String(v || '').trim().toUpperCase();
+      if (s === 'TOP' || s.includes('熱門')) return (s.includes('最新') || s.includes('雙軌')) ? 'BOTH' : 'TOP';
+      if (s === 'BOTH' || s.includes('雙軌')) return 'BOTH';
+      return 'RECENT';
+    }
+    function detectFeedSortTag(f) {
+      if (f.sort_tag === 'TOP' || f.sort_tag === 'RECENT') return f.sort_tag;
+      const n = String(f.note || '');
+      if (/熱門|\bTOP\b/i.test(n)) return 'TOP';
+      if (/最新|\bRECENT\b/i.test(n)) return 'RECENT';
+      return '';
+    }
 
     function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function showToast(msg, type='success') {
@@ -247,12 +283,20 @@
       const box = document.getElementById('eKwList');
       const list = errandState.keywords || [];
       if (!list.length) { box.innerHTML = '<span class="text-muted">目前 0 組生效中（已自動暫停監測）。</span>'; return; }
-      box.innerHTML = list.map(k => `
+      box.innerHTML = list.map(k => {
+        const sm = normSortMode(k.sort_mode);
+        const meta = SORT_META[sm] || SORT_META.RECENT;
+        return `
         <span class="badge rounded-pill text-bg-light border text-dark py-2 px-3 d-inline-flex align-items-center gap-2">
           <strong>${escapeHtml(k.keyword)}</strong>
+          <span class="sort-pill ${meta.cls} js-ek-sort" data-kw="${escapeHtml(k.keyword)}" data-next="${meta.next}" title="點擊切換排序（最新 → 熱門TOP → 雙軌）">${wrIcon(meta.icon, meta.icoCls)}${meta.label}</span>
           <span class="text-muted">剩 ${k.remain_hours}h｜${escapeHtml(k.created_by)}</span>
           <span class="text-danger js-ek-del" data-kw="${escapeHtml(k.keyword)}" style="cursor:pointer;" title="刪除">×</span>
-        </span>`).join('');
+        </span>`;
+      }).join('');
+      box.querySelectorAll('.js-ek-sort').forEach(sp => sp.addEventListener('click', () => {
+        saveErrandKw('update_sort', [{ keyword: sp.dataset.kw, sort_mode: sp.dataset.next }]);
+      }));
       box.querySelectorAll('.js-ek-del').forEach(sp => sp.addEventListener('click', () => saveErrandKw('delete_one', [{ keyword: sp.dataset.kw }])));
     }
 
@@ -261,6 +305,7 @@
       const unit = document.getElementById('feedUnitFilter').value || '';
       return (errandState.feed || []).filter(f => {
         if (activeKwFilter && f.keyword !== activeKwFilter) return false;
+        if (activeSortFilter && detectFeedSortTag(f) !== activeSortFilter) return false;
         if (unit && !f.requested_by.split(',').map(s => s.trim()).includes(unit)) return false;
         if (q && !(`${f.title} ${f.content} ${f.author} ${f.keyword}`).toLowerCase().includes(q)) return false;
         return true;
@@ -282,11 +327,16 @@
 
       box.innerHTML = list.map(f => {
         const prefillUrl = `${targetPage}?prefill_title=${encodeURIComponent(f.title || f.content.slice(0, 30))}&prefill_content=${encodeURIComponent(f.content)}&prefill_url=${encodeURIComponent(f.url)}&prefill_light=${encodeURIComponent('黃燈')}`;
+        const st = detectFeedSortTag(f);
+        const sortBadge = st === 'TOP'
+          ? `<span class="badge rounded-pill sort-pill-top">${wrIcon('flame', 'wr-ico-red')} 熱門 TOP</span>`
+          : (st === 'RECENT' ? `<span class="badge rounded-pill sort-pill-recent">${wrIcon('clock', 'wr-ico-blue')} 最新</span>` : '');
         return `
           <div class="border rounded-3 p-3 mb-2 bg-white">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1 small">
               <div class="d-flex flex-wrap gap-1 align-items-center">
                 <span class="badge rounded-pill text-bg-warning"># ${escapeHtml(f.keyword)}</span>
+                ${sortBadge}
                 <span class="badge rounded-pill text-bg-light border text-dark">${wrIcon("pin")} ${escapeHtml(f.requested_by)}</span>
                 <span class="badge text-bg-light border text-muted">${escapeHtml(f.platform)}｜${escapeHtml(f.author || '匿名')}</span>
               </div>
@@ -337,11 +387,22 @@
         } else pv.classList.add('d-none');
       }
     });
+    document.querySelectorAll('#feedSortFilterGroup button').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('#feedSortFilterGroup button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeSortFilter = btn.dataset.sort;
+      renderFeed();
+    }));
     document.getElementById('eAddBtn').addEventListener('click', () => {
       const kw = document.getElementById('eKwInput').value.replace(/\u3000/g, ' ').replace(/\s+/g, ' ').trim();
       if (kw.length < 2) { showToast('關鍵字至少需 2 個字', 'warning'); return; }
       if (/[&+＋＆]/.test(kw)) { showToast('兩詞同時查詢請改用「空格」隔開，勿使用 & 或 +', 'warning'); return; }
-      saveErrandKw('append', [{ keyword: kw, ttl_hours: Number(document.getElementById('eTtlSel').value) || 24, note: document.getElementById('eNoteInput').value.trim() }]);
+      saveErrandKw('append', [{
+        keyword: kw,
+        ttl_hours: Number(document.getElementById('eTtlSel').value) || 24,
+        note: document.getElementById('eNoteInput').value.trim(),
+        sort_mode: document.getElementById('eSortSel').value || 'RECENT'
+      }]);
       document.getElementById('eKwInput').value = '';
       document.getElementById('eNoteInput').value = '';
       document.getElementById('eAndPreview').classList.add('d-none');
@@ -352,19 +413,29 @@
       saveErrandKw('clear_all', []);
     });
     document.getElementById('eSampleBtn').addEventListener('click', () => {
-      downloadCsvWithBom('原始貼文牆追蹤詞_範例.csv', [['keyword','ttl_hours','note'],['預售屋 交屋','48','空格＝同時包含兩詞'],['房仲糾紛','24','單一關鍵字']]);
+      downloadCsvWithBom('原始貼文牆追蹤詞_範例.csv', [
+        ['keyword','ttl_hours','note','sort_mode'],
+        ['預售屋 交屋','48','空格＝同時包含兩詞（雙軌）','BOTH'],
+        ['社子島','24','高互動風向（熱門TOP）','TOP'],
+        ['房仲糾紛','24','即時監看（最新）','RECENT']
+      ]);
     });
     document.getElementById('eExportKwBtn').addEventListener('click', () => {
-      downloadCsvWithBom('原始貼文牆追蹤詞.csv', [['keyword','ttl_hours','note']].concat((errandState.keywords||[]).map(k => [k.keyword, k.remain_hours, k.note])));
+      downloadCsvWithBom('原始貼文牆追蹤詞.csv', [['keyword','ttl_hours','note','sort_mode']].concat((errandState.keywords||[]).map(k => [k.keyword, k.remain_hours, k.note, normSortMode(k.sort_mode)])));
     });
     document.getElementById('eImportCsv').addEventListener('change', (e) => {
       const file = e.target.files[0]; e.target.value = ''; if (!file) return;
       readCsvFileSmart(file, (rows) => {
         const start = (rows[0] && rows[0][0] && rows[0][0].toLowerCase() === 'keyword') ? 1 : 0;
-        pendingCsv = rows.slice(start).filter(x => x[0] && x[0].length >= 2).map(x => ({ keyword: x[0].replace(/\u3000/g, ' ').replace(/\s+/g, ' ').trim(), ttl_hours: Number(x[1]) || 24, note: x[2] || '' }));
+        pendingCsv = rows.slice(start).filter(x => x[0] && x[0].length >= 2).map(x => ({
+          keyword: x[0].replace(/\u3000/g, ' ').replace(/\s+/g, ' ').trim(),
+          ttl_hours: Number(x[1]) || 24,
+          note: x[2] || '',
+          sort_mode: normSortMode(x[3])
+        }));
         const box = document.getElementById('eCsvPreview');
         const isStaff = (errandState.role === 'staff' || errandState.role === 'approver');
-        box.innerHTML = `<div class="mb-2">已解析 <strong>${pendingCsv.length}</strong> 筆：${pendingCsv.map(x => escapeHtml(x.keyword)).join('、')}</div>
+        box.innerHTML = `<div class="mb-2">已解析 <strong>${pendingCsv.length}</strong> 筆：${pendingCsv.map(x => escapeHtml(x.keyword) + '（' + (SORT_META[x.sort_mode]?.label || '最新') + '）').join('、')}</div>
           <div class="d-flex gap-2"><button class="btn btn-primary btn-sm py-0 px-2" id="eCsvApp">追加合併</button>${isStaff ? '<button class="btn btn-outline-danger btn-sm py-0 px-2" id="eCsvRep">取代現有清單</button>' : ''}<button class="btn btn-light border btn-sm py-0 px-2" id="eCsvCan">取消</button></div>`;
         box.classList.remove('d-none');
         document.getElementById('eCsvApp').addEventListener('click', () => { box.classList.add('d-none'); saveErrandKw('append', pendingCsv); });
@@ -373,8 +444,8 @@
       });
     });
     document.getElementById('exportFeedCsvBtn').addEventListener('click', () => {
-      const rows = [['collected_at','keyword','requested_by','platform','author','title','content','url','published_at']].concat(
-        getFilteredFeed().map(f => [f.collected_at, f.keyword, f.requested_by, f.platform, f.author, f.title, f.content, f.url, f.published_at])
+      const rows = [['collected_at','keyword','sort_tag','requested_by','platform','author','title','content','url','published_at','note']].concat(
+        getFilteredFeed().map(f => [f.collected_at, f.keyword, detectFeedSortTag(f) || 'RECENT', f.requested_by, f.platform, f.author, f.title, f.content, f.url, f.published_at, f.note || ''])
       );
       downloadCsvWithBom('原始貼文牆匯出.csv', rows);
     });
