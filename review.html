@@ -117,6 +117,21 @@
     .navbar-soft .badge { font-size: 12px; }
     .navbar-soft .dropdown-menu { font-size: 14.5px; }
 
+    /* === v4.22c 操作說明速查視窗與手機篩選列精簡 === */
+    .filter-util-wrap { --wr-fs-delta: 0px; }
+    .filter-util-wrap .btn-sm { font-size: 13px; padding: 0.24rem 0.5rem; }
+    .help-sec-title { font-size: calc(14.5px + var(--wr-fs-delta, 0px)); font-weight: 700; color: #2B5470; margin-bottom: 0.45rem; display: flex; align-items: center; }
+    .help-step-box { background: #FAF7F0; border: 1px solid var(--border-soft); border-radius: 12px; padding: 0.65rem 0.85rem; }
+    .help-step-num { display: inline-flex; align-items: center; justify-content: center; width: 1.35em; height: 1.35em; border-radius: 50%; background: #E3EEF6; color: #1F4158; font-weight: 700; font-size: 0.85em; margin-right: 0.35rem; flex-shrink: 0; }
+    .help-table { font-size: calc(13.5px + var(--wr-fs-delta, 0px)); margin-bottom: 0; }
+    .help-table th { background: #FAF7F0; color: #4A4640; font-weight: 700; white-space: nowrap; }
+    .help-table td { vertical-align: top; }
+    .help-tip-list li { margin-bottom: 0.3rem; }
+    .help-tip-list li:last-child { margin-bottom: 0; }
+
+    @media (max-width: 575.98px) {
+      .pill-filter-group .btn { padding: 0.22rem 0.5rem; }
+    }
     @media (max-width: 767.98px) {
       .mobile-action-grid .btn { padding-left: 0.5rem; padding-right: 0.5rem; }
     }
@@ -180,6 +195,7 @@
         <button id="openOfficeS2Btn" class="btn btn-outline-warning btn-sm px-2 d-none" title="專案追蹤詞"><i data-ico="target" data-ico-cls="wr-ico-only"></i><span class="d-none d-md-inline ms-1">專案追蹤詞</span></button>
         <a id="openOfficeS3Btn" href="errand.html" class="btn btn-outline-info btn-sm px-2 d-none" title="原始貼文牆（僅供瀏覽）"><i data-ico="clipboard" data-ico-cls="wr-ico-only"></i><span class="d-none d-md-inline ms-1">原始貼文牆</span></a>
         <button type="button" class="btn btn-outline-secondary btn-sm wr-fs-btn d-none d-md-inline-flex" data-font-scale-btn title="字級：標準（點擊切換 A／A+／A++）">A</button>
+        <button type="button" class="btn btn-outline-info btn-sm px-2 d-none d-md-inline-flex align-items-center text-nowrap" id="openHelpBtn" data-bs-toggle="modal" data-bs-target="#officeHelpModal" title="操作說明"><i data-ico="help" data-ico-cls="wr-ico-only"></i><span class="ms-1">操作說明</span></button>
         <button id="refreshBtn" class="btn btn-outline-secondary btn-sm px-2" title="重新整理"><i data-ico="refresh" data-ico-cls="wr-ico-only"></i><span class="d-none d-md-inline ms-1">重新整理</span></button>
         <button id="logoutBtn" class="btn btn-link btn-sm text-muted text-decoration-none px-1 px-md-2">登出</button>
       </div>
@@ -189,17 +205,20 @@
   <main class="container py-3 py-md-4" style="max-width:980px;">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
-        <div class="pill-filter-group" id="replyFilterGroup">
+        <div class="pill-filter-group order-1" id="replyFilterGroup">
           <button type="button" class="btn btn-primary active" data-reply="ALL">全部狀態</button>
           <button type="button" class="btn btn-outline-primary" data-reply="PENDING"><i data-ico="clock" data-ico-cls="wr-ico-amber"></i>待回覆</button>
           <button type="button" class="btn btn-outline-primary" data-reply="REPLIED"><i data-ico="check" data-ico-cls="wr-ico-green"></i>已回覆</button>
         </div>
-        <div class="pill-filter-group" id="roleFilterGroup">
+        <div class="d-inline-flex d-md-none align-items-center gap-1 ms-auto flex-shrink-0 order-2 filter-util-wrap">
+          <button type="button" class="btn btn-outline-info btn-sm d-inline-flex align-items-center text-nowrap" id="openHelpBtnMobile" data-bs-toggle="modal" data-bs-target="#officeHelpModal" title="操作說明"><i data-ico="help"></i>說明</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm wr-fs-btn wr-fs-btn-compact" data-font-scale-btn title="字級：標準（點擊切換 A／A+／A++）">A</button>
+        </div>
+        <div class="pill-filter-group order-3 order-md-2" id="roleFilterGroup">
           <button type="button" class="btn btn-dark active" data-role="ALL">全部（主辦＋協辦）</button>
           <button type="button" class="btn btn-outline-dark" data-role="MAIN">僅主辦</button>
           <button type="button" class="btn btn-outline-dark" data-role="CO">僅協辦</button>
         </div>
-        <button type="button" class="btn btn-outline-secondary btn-sm wr-fs-btn d-inline-flex d-md-none ms-auto" data-font-scale-btn title="字級：標準（點擊切換 A／A+／A++）">A</button>
       </div>
       <div class="small text-muted">顯示「追蹤中」、「觀察中」及本單位補登之交辦案。</div>
     </div>
@@ -334,6 +353,107 @@
         </div>
         <div class="modal-footer border-top-0">
           <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v4.22c 權責單位操作說明速查 Modal -->
+  <div class="modal fade" id="officeHelpModal" tabindex="-1" aria-labelledby="officeHelpModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content" style="border-radius:16px;">
+        <div class="modal-header border-bottom-0 pb-2">
+          <h5 class="modal-title fw-bold" id="officeHelpModalTitle"><i data-ico="help" data-ico-cls="wr-ico-blue"></i>權責單位操作說明</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+        </div>
+        <div class="modal-body pt-0 small">
+          <!-- 區塊 1：3 步驟快速上手 -->
+          <div class="help-sec-title"><i data-ico="check" data-ico-cls="wr-ico-green"></i>三步驟快速上手</div>
+          <div class="help-step-box mb-3">
+            <div class="d-flex align-items-start mb-2">
+              <span class="help-step-num">1</span>
+              <div><strong>篩選待辦案件：</strong>點上方「<strong>待回覆</strong>」快速找出本單位尚未回報的案件；也可用「僅主辦／僅協辦」切換檢視。</div>
+            </div>
+            <div class="d-flex align-items-start mb-2">
+              <span class="help-step-num">2</span>
+              <div><strong>檢視內容並選進度：</strong>展開原始內文確認詳情後，於「<strong>處理進度</strong>」下拉選擇目前狀態、填寫重點並按「<strong>送出回報</strong>」。</div>
+            </div>
+            <div class="d-flex align-items-start">
+              <span class="help-step-num">3</span>
+              <div><strong>後續更新或修正：</strong>送出後隨時可點「<strong>修改／補充回報</strong>」更新進度；若被幕僚退回，卡片頂部會以紅框註明原因，依提示修正重送即可。</div>
+            </div>
+          </div>
+
+          <!-- 區塊 2：7 種處理進度情境對照 -->
+          <div class="help-sec-title"><i data-ico="clipboard" data-ico-cls="wr-ico-blue"></i>處理進度怎麼選？（標 <span class="req-star">*</span> 為必填）</div>
+          <div class="table-responsive border rounded-3 mb-3">
+            <table class="table table-sm table-bordered help-table">
+              <thead>
+                <tr>
+                  <th style="width:128px;">處理進度</th>
+                  <th>適用情境與填寫提醒</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="fw-semibold">認領／待辦中</td>
+                  <td>剛看到派案、正查證資料中；可先簡單備註或留空送出，讓幕僚掌握本單位已接手。</td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">陳核中</td>
+                  <td>回應稿或處理情形正在陳核；若預計對外說明，請保持勾選「擬對外說明／發澄清稿」。</td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">已奉核</td>
+                  <td>長官已批定。需選擇「<strong>核定對外說明／澄清</strong>」或「<strong>核定免對外說明（內部存查）</strong>」，並填寫澄清要點或免對外理由<span class="req-star">*</span>。</td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">建議免辦</td>
+                  <td>純市場感嘆或無具體指摘事項，需填寫「建議免辦理由」<span class="req-star">*</span>供幕僚覆核。</td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">建議列入觀察</td>
+                  <td>暫無須回應，建議先列入觀察持續掌握後續風向。</td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">建議改派主辦</td>
+                  <td>非本單位權責。系統會自動展開權責建議區，請選「建議改派主辦」單位<span class="req-star">*</span>並於「備註」填理由<span class="req-star">*</span>。</td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">建議併案</td>
+                  <td>與本單位其他案件屬同一事件。系統會自動展開欄位，請選要併入的案件<span class="req-star">*</span>。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="text-muted mb-3">
+            <i data-ico="sliders"></i>點選卡片內「<strong>權責與燈號建議 ▾</strong>」，另可建議調整燈號或複選增列協辦單位；若協辦欄含「待確認地所」，可按「移除待確認地所」帶入建議。
+          </div>
+
+          <!-- 區塊 3：交辦補登與 AI 讀圖 -->
+          <div class="help-sec-title"><i data-ico="camera" data-ico-cls="wr-ico-blue"></i>＋ 交辦補登（支援截圖 AI 讀圖）</div>
+          <div class="help-step-box mb-3">
+            <ul class="ps-3 mb-0 help-tip-list">
+              <li>長官直接交辦但系統尚未收錄時，點右上角「<strong>＋ 交辦補登</strong>」（主辦已自動鎖定為本單位）。</li>
+              <li>支援選擇／拍攝截圖或按 <code>Ctrl+V</code> 貼上（單案最多 <strong>3 張</strong>），圖片存於內部雲端，僅限驗證檢視。</li>
+              <li>上傳截圖後可按「<strong>AI 讀圖預填</strong>」自動帶入標題、摘要與燈號（不會覆蓋已填寫的文字）。</li>
+              <li>送出後會標記為「單位補登／待幕僚核」，供幕僚統一納管追蹤。</li>
+            </ul>
+          </div>
+
+          <!-- 區塊 4：實用小技巧 -->
+          <div class="help-sec-title"><i data-ico="bulb" data-ico-cls="wr-ico-amber"></i>常用小技巧</div>
+          <div class="help-step-box">
+            <ul class="ps-3 mb-0 help-tip-list">
+              <li><strong>單一入口免記網址：</strong>平常可從總覽頁輸入單位通行碼，系統會自動導向單位回覆台；忘記通行碼請洽新聞聯絡人。</li>
+              <li><strong>加入手機桌面：</strong>用瀏覽器「加入主畫面」，桌面會存成「輿情回覆」捷徑，下次一點即開。</li>
+              <li><strong>字級放大：</strong>點擊 <code>A</code> 按鈕可循環切換 <code>A → A+ → A++</code>，並跨頁自動記憶。</li>
+              <li><strong>臨時授權功能：</strong>若本單位有獲幕僚臨時開啟授權，標題列會自動出現「專案追蹤詞」或「原始貼文牆」按鈕，到期自動收回。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0">
+          <button type="button" class="btn btn-primary btn-sm px-3" data-bs-dismiss="modal">我知道了</button>
         </div>
       </div>
     </div>
