@@ -32,6 +32,9 @@
     .sh-sub-pills { display:inline-flex; gap:0.25rem; background:#FAF7F0; border:1px solid var(--border-soft); border-radius:999px; padding:0.18rem; }
     .sh-sub-pills .btn { border-radius:999px !important; border:1px solid transparent; padding:0.16rem 0.65rem; font-size:0.82rem; background:transparent; color:#5A544C; }
     .sh-sub-pills .btn.active { background:#FFFFFF !important; border-color:#C6DAE8 !important; color:#1F4158 !important; font-weight:700; box-shadow:0 1px 2px rgba(31,65,88,0.08); }
+    .metric-pill { background:#FAF7F0; color:#5A544C; border:1px solid #E5DED1; border-radius:999px; padding:0.14rem 0.55rem; font-size:0.8em; font-weight:600; display:inline-flex; align-items:center; gap:0.28rem; }
+    .metric-pill-hot { background:#FFF3E8; color:#9A3412; border-color:#F7C9A2; }
+    .metric-sep { opacity:0.4; }
     /* === v4.20b 全站三段響應式字級（手機 <576px｜平板 576–991px｜電腦 ≥992px） === */
     body { font-size: 14.5px; }
     .card-title-lg, .mobile-card-title { font-size: 15.5px; line-height: 1.45; }
@@ -115,7 +118,7 @@
         <div class="col-8 col-md-2"><label class="form-label text-muted mb-1">備註（選填）</label><input type="text" id="eNoteInput" class="form-control form-control-sm" placeholder="議題風向觀察" /></div>
         <div class="col-4 col-md-2"><button type="button" class="btn btn-primary btn-sm w-100" id="eAddBtn">＋ 新增</button></div>
       </div>
-      <div class="kw-rule-hint mb-2">輸入規則：兩詞同時符合請用「空格」隔開（如 <code>預售屋 交屋</code>）；預設抓「最新（48h）」，亦可逐詞選「熱門 TOP（近 7 天高互動）」或「雙軌」，點選下方詞卡排序標籤可即時切換。</div>
+      <div class="kw-rule-hint mb-2">輸入規則：兩詞同時符合請用「空格」隔開（如 <code>預售屋 交屋</code>）；預設抓「最新（48h）」，亦可逐詞選「熱門 TOP（近 7 天・門檻：讚≥10／留≥5／轉≥3）」或「雙軌」，點選下方詞卡排序標籤可即時切換。</div>
       <div id="eAndPreview" class="kw-preview-box mb-2 d-none"></div>
       <div id="eSymbolWarn" class="kw-symbol-warn mb-2 d-none"></div>
       <div id="eCsvPreview" class="border rounded p-2 bg-light small mb-2 d-none"></div>
@@ -134,10 +137,16 @@
       </div>
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div id="feedKwChips" class="d-flex flex-wrap gap-1"></div>
-        <div class="sh-sub-pills flex-shrink-0" id="feedSortFilterGroup">
-          <button type="button" class="btn active" data-sort="">全部排序</button>
-          <button type="button" class="btn" data-sort="TOP"><i data-ico="flame" data-ico-cls="wr-ico-red"></i>熱門 TOP</button>
-          <button type="button" class="btn" data-sort="RECENT"><i data-ico="clock" data-ico-cls="wr-ico-blue"></i>最新</button>
+        <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+          <div class="sh-sub-pills" id="feedSortFilterGroup" title="依收錄來源篩選">
+            <button type="button" class="btn active" data-sort="">全部來源</button>
+            <button type="button" class="btn" data-sort="TOP"><i data-ico="flame" data-ico-cls="wr-ico-red"></i>熱門 TOP</button>
+            <button type="button" class="btn" data-sort="RECENT"><i data-ico="clock" data-ico-cls="wr-ico-blue"></i>最新</button>
+          </div>
+          <div class="sh-sub-pills" id="feedOrderGroup" title="切換貼文排列方式">
+            <button type="button" class="btn active" data-order="TIME"><i data-ico="clock" data-ico-cls="wr-ico-muted"></i>時間最新</button>
+            <button type="button" class="btn" data-order="HEAT"><i data-ico="flame" data-ico-cls="wr-ico-amber"></i>依熱度排序</button>
+          </div>
         </div>
       </div>
       <div id="feedList"></div>
@@ -154,6 +163,7 @@
     let errandState = { role: '', unit: '', keywords: [], feed: [] };
     let activeKwFilter = '';
     let activeSortFilter = '';
+    let activeOrderMode = 'TIME';
     let pendingCsv = [];
 
     const SORT_META = {
@@ -173,6 +183,33 @@
       if (/熱門|\bTOP\b/i.test(n)) return 'TOP';
       if (/最新|\bRECENT\b/i.test(n)) return 'RECENT';
       return '';
+    }
+    function parseMetricNum(numStr, unit) {
+      const base = parseFloat(String(numStr || '').replace(/,/g, ''));
+      if (isNaN(base)) return null;
+      const u = String(unit || '').toLowerCase();
+      if (u === 'k') return Math.round(base * 1000);
+      if (u === 'w' || u === '萬') return Math.round(base * 10000);
+      return Math.round(base);
+    }
+    function parseFeedMetrics(f) {
+      const n = String((f && f.note) || '');
+      const mLike = n.match(/(?:讚|愛心|likes?)[:：\s]*([\d,.]+)\s*([kKwW萬])?/i);
+      const mReply = n.match(/(?:留(?:言)?|回覆|comments?|replies?)[:：\s]*([\d,.]+)\s*([kKwW萬])?/i);
+      const mRepost = n.match(/(?:轉(?:發|貼)?|分享|引用|reposts?|shares?)[:：\s]*([\d,.]+)\s*([kKwW萬])?/i);
+      const likes = mLike ? parseMetricNum(mLike[1], mLike[2]) : null;
+      const replies = mReply ? parseMetricNum(mReply[1], mReply[2]) : null;
+      const reposts = mRepost ? parseMetricNum(mRepost[1], mRepost[2]) : null;
+      const hasMetrics = (likes !== null || replies !== null || reposts !== null);
+      const l = likes || 0, r = replies || 0, t = reposts || 0;
+      const isHot = hasMetrics && (l >= 10 || r >= 5 || t >= 3);
+      const score = hasMetrics ? (l + r * 2 + t * 3) : -1;
+      return { likes, replies, reposts, hasMetrics, isHot, score };
+    }
+    function formatMetricNum(n) {
+      if (n === null || n === undefined) return '0';
+      if (n >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, '') + '萬';
+      return Number(n).toLocaleString('en-US');
     }
 
     function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -303,13 +340,22 @@
     function getFilteredFeed() {
       const q = (document.getElementById('feedSearchInput').value || '').trim().toLowerCase();
       const unit = document.getElementById('feedUnitFilter').value || '';
-      return (errandState.feed || []).filter(f => {
+      const filtered = (errandState.feed || []).filter(f => {
         if (activeKwFilter && f.keyword !== activeKwFilter) return false;
         if (activeSortFilter && detectFeedSortTag(f) !== activeSortFilter) return false;
         if (unit && !f.requested_by.split(',').map(s => s.trim()).includes(unit)) return false;
-        if (q && !(`${f.title} ${f.content} ${f.author} ${f.keyword}`).toLowerCase().includes(q)) return false;
+        if (q && !(`${f.title} ${f.content} ${f.author} ${f.keyword} ${f.note || ''}`).toLowerCase().includes(q)) return false;
         return true;
       });
+      if (activeOrderMode === 'HEAT') {
+        return filtered.slice().sort((a, b) => {
+          const ma = parseFeedMetrics(a), mb = parseFeedMetrics(b);
+          if (mb.score !== ma.score) return mb.score - ma.score;
+          if ((mb.likes || 0) !== (ma.likes || 0)) return (mb.likes || 0) - (ma.likes || 0);
+          return String(b.published_at || b.collected_at || '').localeCompare(String(a.published_at || a.collected_at || ''));
+        });
+      }
+      return filtered;
     }
 
     function renderFeed() {
@@ -331,12 +377,17 @@
         const sortBadge = st === 'TOP'
           ? `<span class="badge rounded-pill sort-pill-top">${wrIcon('flame', 'wr-ico-red')} 熱門 TOP</span>`
           : (st === 'RECENT' ? `<span class="badge rounded-pill sort-pill-recent">${wrIcon('clock', 'wr-ico-blue')} 最新</span>` : '');
+        const mt = parseFeedMetrics(f);
+        const metricBadge = mt.hasMetrics
+          ? `<span class="metric-pill ${mt.isHot ? 'metric-pill-hot' : ''}" title="互動指標（熱度分數：${mt.score}）">${mt.isHot ? wrIcon('bolt', 'wr-ico-amber') : ''}<span>讚 ${formatMetricNum(mt.likes)}</span><span class="metric-sep">·</span><span>留 ${formatMetricNum(mt.replies)}</span><span class="metric-sep">·</span><span>轉 ${formatMetricNum(mt.reposts)}</span></span>`
+          : '';
         return `
           <div class="border rounded-3 p-3 mb-2 bg-white">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1 small">
               <div class="d-flex flex-wrap gap-1 align-items-center">
                 <span class="badge rounded-pill text-bg-warning"># ${escapeHtml(f.keyword)}</span>
                 ${sortBadge}
+                ${metricBadge}
                 <span class="badge rounded-pill text-bg-light border text-dark">${wrIcon("pin")} ${escapeHtml(f.requested_by)}</span>
                 <span class="badge text-bg-light border text-muted">${escapeHtml(f.platform)}｜${escapeHtml(f.author || '匿名')}</span>
               </div>
@@ -393,6 +444,12 @@
       activeSortFilter = btn.dataset.sort;
       renderFeed();
     }));
+    document.querySelectorAll('#feedOrderGroup button').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('#feedOrderGroup button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeOrderMode = btn.dataset.order;
+      renderFeed();
+    }));
     document.getElementById('eAddBtn').addEventListener('click', () => {
       const kw = document.getElementById('eKwInput').value.replace(/\u3000/g, ' ').replace(/\s+/g, ' ').trim();
       if (kw.length < 2) { showToast('關鍵字至少需 2 個字', 'warning'); return; }
@@ -444,8 +501,17 @@
       });
     });
     document.getElementById('exportFeedCsvBtn').addEventListener('click', () => {
-      const rows = [['collected_at','keyword','sort_tag','requested_by','platform','author','title','content','url','published_at','note']].concat(
-        getFilteredFeed().map(f => [f.collected_at, f.keyword, detectFeedSortTag(f) || 'RECENT', f.requested_by, f.platform, f.author, f.title, f.content, f.url, f.published_at, f.note || ''])
+      const rows = [['collected_at','keyword','sort_tag','likes','replies','reposts','requested_by','platform','author','title','content','url','published_at','note']].concat(
+        getFilteredFeed().map(f => {
+          const mt = parseFeedMetrics(f);
+          return [
+            f.collected_at, f.keyword, detectFeedSortTag(f) || 'RECENT',
+            mt.hasMetrics ? (mt.likes ?? 0) : '',
+            mt.hasMetrics ? (mt.replies ?? 0) : '',
+            mt.hasMetrics ? (mt.reposts ?? 0) : '',
+            f.requested_by, f.platform, f.author, f.title, f.content, f.url, f.published_at, f.note || ''
+          ];
+        })
       );
       downloadCsvWithBom('原始貼文牆匯出.csv', rows);
     });
