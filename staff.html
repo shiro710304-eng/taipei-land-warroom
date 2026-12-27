@@ -207,6 +207,16 @@
     .navbar-soft .badge { font-size: 12px; }
     .navbar-soft .dropdown-menu { font-size: 14.5px; }
 
+    /* === v4.22c 幕僚操作說明速查視窗樣式 === */
+    .help-sec-title { font-size: calc(14.5px + var(--wr-fs-delta, 0px)); font-weight: 700; color: #2B5470; margin-bottom: 0.45rem; display: flex; align-items: center; }
+    .help-step-box { background: #FAF7F0; border: 1px solid var(--border-soft); border-radius: 12px; padding: 0.65rem 0.85rem; }
+    .help-step-num { display: inline-flex; align-items: center; justify-content: center; width: 1.35em; height: 1.35em; border-radius: 50%; background: #E3EEF6; color: #1F4158; font-weight: 700; font-size: 0.85em; margin-right: 0.35rem; flex-shrink: 0; }
+    .help-table { font-size: calc(13.5px + var(--wr-fs-delta, 0px)); margin-bottom: 0; }
+    .help-table th { background: #FAF7F0; color: #4A4640; font-weight: 700; white-space: nowrap; }
+    .help-table td { vertical-align: top; }
+    .help-tip-list li { margin-bottom: 0.3rem; }
+    .help-tip-list li:last-child { margin-bottom: 0; }
+
     @media (max-width: 767.98px) {
       .mobile-action-grid .btn { padding-left: 0.5rem; padding-right: 0.5rem; }
     }
@@ -289,7 +299,7 @@
           </ul>
         </div>
         <a id="openHelperCanvasBtn" href="https://share.gemini.google/RoROt3FiDy9z" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm"><i data-ico="sparkles" data-ico-cls="wr-ico-blue"></i>AI 研析助手</a>
-        <button id="openGuideTopBtn" class="btn btn-outline-info btn-sm"><i data-ico="help"></i>分工速查</button>
+        <button id="openGuideTopBtn" class="btn btn-outline-info btn-sm" title="幕僚操作說明與局內分工速查"><i data-ico="help"></i>操作與分工</button>
         <button type="button" class="btn btn-outline-secondary btn-sm wr-fs-btn" data-font-scale-btn title="字級：標準（點擊切換 A／A+／A++）">A</button>
         <button id="refreshBtn" class="btn btn-outline-secondary btn-sm"><i data-ico="refresh"></i>重新整理</button>
         <a href="index.html" class="btn btn-outline-dark btn-sm"><i data-ico="dashboard"></i>總覽看板</a>
@@ -308,7 +318,8 @@
             <li><button class="dropdown-item fw-semibold text-primary" id="openSentinelHubBtnMobile"><i data-ico="shield" data-ico-cls="wr-ico-blue"></i>監測設定（關鍵字與授權）</button></li>
             <li><a class="dropdown-item" href="errand.html"><i data-ico="clipboard"></i>原始貼文牆（僅供瀏覽）</a></li>
             <li><a class="dropdown-item fw-semibold text-primary" id="openHelperCanvasBtnMobile" href="https://share.gemini.google/RoROt3FiDy9z" target="_blank" rel="noopener"><i data-ico="sparkles" data-ico-cls="wr-ico-blue"></i>AI 研析助手</a></li>
-            <li><button class="dropdown-item" id="openGuideTopBtnMobile"><i data-ico="help"></i>分工速查</button></li>
+            <li><button class="dropdown-item" id="openStaffHelpBtnMobile"><i data-ico="help" data-ico-cls="wr-ico-blue"></i>幕僚操作說明</button></li>
+            <li><button class="dropdown-item" id="openGuideTopBtnMobile"><i data-ico="book"></i>局內分工速查</button></li>
             <li><hr class="dropdown-divider"></li>
             <li><h6 class="dropdown-header py-1"><i data-ico="bolt" data-ico-cls="wr-ico-amber"></i>立即收案</h6></li>
             <li><button class="dropdown-item js-ingest-trigger" data-target="all"><i data-ico="bolt" data-ico-cls="wr-ico-amber"></i>立即更新全部來源</button></li>
@@ -593,29 +604,125 @@
     </div>
   </div>
 
-  <div class="modal fade" id="guideModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+  <!-- v4.22c 幕僚操作說明與權責分工速查（雙分頁整合 Modal） -->
+  <div class="modal fade" id="guideModal" tabindex="-1" aria-labelledby="guideModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content" style="border-radius:16px;">
-        <div class="modal-header border-bottom-0 pb-1"><h5 class="modal-title fw-bold"><i data-ico="book" data-ico-cls="wr-ico-blue"></i>局內權責分工速查</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-        <div class="modal-body pt-2 small">
-          <table class="table table-sm table-bordered"><tbody id="guideMainUnitBody">
-            <tr data-unit="測繪科"><td class="fw-bold" style="width:130px;">測繪科</td><td>地籍測量、重測、鑑界、圖資。</td></tr>
-            <tr data-unit="登記科"><td class="fw-bold">登記科</td><td>登記、過戶、繼承、地籍異動即時通、防詐。</td></tr>
-            <tr data-unit="地價科"><td class="fw-bold">地價科</td><td>實價登錄、公告土地現值／地價、房市指標。</td></tr>
-            <tr data-unit="交易科"><td class="fw-bold">交易科</td><td>預售屋紅單／契約、房仲／地政士、包租代管、租賃糾紛。</td></tr>
-            <tr data-unit="地用科"><td class="fw-bold">地用科</td><td>土地徵收、補償費、三七五減租、非都編定。</td></tr>
-            <tr data-unit="開發科"><td class="fw-bold">開發科</td><td>市地重劃與區段徵收政策規劃與督導。</td></tr>
-            <tr data-unit="開發總隊"><td class="fw-bold">開發總隊</td><td>社子島、北士科等開發實務與工程。</td></tr>
-            <tr data-unit="免派案（趨勢參考）"><td class="fw-bold">免派案</td><td>純市場房價感嘆、市政動態或無具體指摘之趨勢參考。</td></tr>
-            <tr data-unit="松山地政"><td class="fw-bold">松山地政</td><td>轄區：松山區、信義區、南港區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
-            <tr data-unit="古亭地政"><td class="fw-bold">古亭地政</td><td>轄區：中正區（部分）、文山區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
-            <tr data-unit="建成地政"><td class="fw-bold">建成地政</td><td>轄區：中正區（部分）、大同區、萬華區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
-            <tr data-unit="士林地政"><td class="fw-bold">士林地政</td><td>轄區：士林區、北投區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
-            <tr data-unit="中山地政"><td class="fw-bold">中山地政</td><td>轄區：中山區、內湖區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
-            <tr data-unit="大安地政"><td class="fw-bold">大安地政</td><td>轄區：大安區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
-          </tbody></table>
+        <div class="modal-header border-bottom-0 pb-1">
+          <h5 class="modal-title fw-bold" id="guideModalTitle"><i data-ico="help" data-ico-cls="wr-ico-blue"></i>幕僚操作說明與權責分工</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
         </div>
-        <div class="modal-footer border-top-0"><button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button></div>
+        <div class="modal-body pt-1 small">
+          <ul class="nav nav-tabs mb-3" id="guideModalTabs" role="tablist">
+            <li class="nav-item"><button class="nav-link active fw-semibold" id="guideTabHelpBtn" data-bs-toggle="tab" data-bs-target="#guideTabHelp" type="button"><i data-ico="help" data-ico-cls="wr-ico-blue"></i>幕僚操作說明</button></li>
+            <li class="nav-item"><button class="nav-link fw-semibold" id="guideTabDivisionBtn" data-bs-toggle="tab" data-bs-target="#guideTabDivision" type="button"><i data-ico="book" data-ico-cls="wr-ico-blue"></i>局內權責分工速查</button></li>
+          </ul>
+          <div class="tab-content">
+            <!-- Tab 1: 幕僚操作說明 -->
+            <div class="tab-pane fade show active" id="guideTabHelp">
+              <div class="help-sec-title"><i data-ico="check" data-ico-cls="wr-ico-green"></i>日常初審四步驟</div>
+              <div class="help-step-box mb-3">
+                <div class="d-flex align-items-start mb-2">
+                  <span class="help-step-num">1</span>
+                  <div><strong>檢視「待幕僚初審」：</strong>紅燈急件會完整展開，黃／綠燈採摺疊卡片；頁面底部的「免派案／趨勢參考簡易表」可勾選批次歸檔。</div>
+                </div>
+                <div class="d-flex align-items-start mb-2">
+                  <span class="help-step-num">2</span>
+                  <div><strong>校正分派並訓練 AI：</strong>確認或修正燈號、主辦、協辦（點「地所 ▾」可選地政事務所）與行政區後點「<strong>核可派案</strong>」，系統會自動記錄校正回饋；若權責不明或具爭議，點「<strong>請發言人裁示</strong>」（具二次確認並自動複製通報文字）。</div>
+                </div>
+                <div class="d-flex align-items-start mb-2">
+                  <span class="help-step-num">3</span>
+                  <div><strong>產製 TaipeiON 批次通知：</strong>切至「<strong>追蹤中（已派案）</strong>」，使用快選鈕（全選／僅未回報／紅黃燈）勾選案件，點底部浮動列「<strong>產製 TaipeiON 通知</strong>」，可切換詳細版（依單位列案名）或簡單版（純權管點名）一鍵複製。</div>
+                </div>
+                <div class="d-flex align-items-start">
+                  <span class="help-step-num">4</span>
+                  <div><strong>複核單位回報與結案：</strong>單位回報後，依內容執行「<strong>核定結案</strong>」、「<strong>退回修正</strong>」（卡片將自動標紅提示單位重送）或「<strong>逕行修正核定（免退科）</strong>」。</div>
+                </div>
+              </div>
+
+              <div class="help-sec-title"><i data-ico="sliders" data-ico-cls="wr-ico-blue"></i>「更多操作」與特殊處置怎麼選？</div>
+              <div class="table-responsive border rounded-3 mb-3">
+                <table class="table table-sm table-bordered help-table">
+                  <thead>
+                    <tr>
+                      <th style="width:142px;">操作項目</th>
+                      <th>適用時機與系統效果</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="fw-semibold">單純刪除 vs 判定誤抓</td>
+                      <td>重複文或測試資料選「<strong>單純刪除（不影響 AI）</strong>」；AI 誤判成地政案的外縣市或無關文才選「<strong>判定誤抓（教 AI 避開）</strong>」，會寫入 AI 校正記憶。</td>
+                    </tr>
+                    <tr>
+                      <td class="fw-semibold">併入其他案件／解除併案</td>
+                      <td>同事件多篇報導可併入既有母案並累計媒體家數（達 3 家自動標記「擴散升溫」）；若誤併，可點母案媒體清單或已結案區「已併案歸檔」一鍵解除併案。</td>
+                    </tr>
+                    <tr>
+                      <td class="fw-semibold">列入觀察中</td>
+                      <td>暫不派發單位、不呈閱長官；若後續媒體擴散達標，系統會自動標示「觀察中升溫」提醒。</td>
+                    </tr>
+                    <tr>
+                      <td class="fw-semibold">呈閱長官看板</td>
+                      <td>手動將重要案件推送至長官重點看板（待發言人裁示與重要已澄清案則會自動呈現）。</td>
+                    </tr>
+                    <tr>
+                      <td class="fw-semibold">已澄清／新聞稿追蹤</td>
+                      <td>對外發稿澄清後可「<strong>標記為已澄清</strong>」並點「<strong>登記澄清新聞稿追蹤</strong>」；新聞稿分頁同步追蹤軌道 A（官網例行稿・7 天）與軌道 B（澄清稿・72 小時反噬告警）。</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="help-sec-title"><i data-ico="shield" data-ico-cls="wr-ico-blue"></i>立即收案、急爬與監測設定</div>
+              <div class="help-step-box mb-3">
+                <ul class="ps-3 mb-0 help-tip-list">
+                  <li><strong>立即收案 ▾：</strong>隨時手動巡檢（全部來源／Word／LINE 對話近 3 天／社群監測／官網新聞稿），結果會以摘要卡片駐留呈現，有新案可直接點按鈕前往待初審。</li>
+                  <li><strong>關鍵字即時搜尋（急爬）：</strong>從「立即收案」或案件更多操作「即時搜尋此議題」可立即搜新聞＋Threads（上限 5 組詞、同詞冷卻 15 分鐘）；亦可於 LINE 小群輸入 <code>#急爬 關鍵字</code>。</li>
+                  <li><strong>監測設定（三詞庫與授權）：</strong>
+                    <br>・<strong>專案追蹤詞（上限 10 組）：</strong>特勤 2 號每小時 <code>:45</code> 巡邏，抓回進戰情室跑 AI。
+                    <br>・<strong>常駐監測詞（上限 25 組）：</strong>海巡 1 號整點巡邏，支援暫停與同步補入主庫核心詞。
+                    <br>・<strong>主庫核心詞：</strong>核心收錄詞限<strong>發言人</strong>異動；雜訊排除詞與海巡同步詞開放幕僚維護。
+                    <br>・<strong>業務科臨時借用授權：</strong>可限時（24／48／72h）授權特定單位使用「原始貼文牆（僅瀏覽）」或「專案追蹤詞（單科限 3 組）」，到期自動收回。</li>
+                  <li><strong>空格多詞與 CSV：</strong>兩詞同時符合請用「<strong>空格</strong>」隔開（如 <code>社子島 補償費</code>），勿用 <code>&amp;</code> 或 <code>+</code>，系統自動相容「台／臺」；CSV 匯出與匯入皆支援 Excel 直接開啟不亂碼。</li>
+                </ul>
+              </div>
+
+              <div class="help-sec-title"><i data-ico="bulb" data-ico-cls="wr-ico-amber"></i>發言人權限與實用技巧</div>
+              <div class="help-step-box">
+                <ul class="ps-3 mb-0 help-tip-list">
+                  <li><strong>發言人視角差異：</strong>以發言人通行碼登入時，若有「待發言人裁示」案件會自動切換至該分頁；另具備編輯主庫「核心收錄詞」及開關「幕僚代授權業務科」權限。</li>
+                  <li><strong>全域跨狀態搜尋：</strong>搜尋列輸入多詞（空格隔開）可跨待初審、追蹤中、觀察中、已結案與已併案一次查出。</li>
+                  <li><strong>逾 1 日柔和提醒：</strong>案件逾 24 小時未推動時，卡片會依卡關階段自動顯示提醒徽章（待初審／未回報／待辦中／陳核中／待結案）。</li>
+                  <li><strong>＋ 交辦立案與字級：</strong>新增交辦支援上傳或 <code>Ctrl+V</code> 貼上最多 3 張截圖並執行「AI 讀圖預填」；點標題列 <code>A</code> 可切換 <code>A → A+ → A++</code> 三段字級並跨頁記憶。</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Tab 2: 局內權責分工速查 -->
+            <div class="tab-pane fade" id="guideTabDivision">
+              <div class="table-responsive">
+                <table class="table table-sm table-bordered help-table"><tbody id="guideMainUnitBody">
+                  <tr data-unit="測繪科"><td class="fw-bold" style="width:130px;">測繪科</td><td>地籍測量、重測、鑑界、圖資。</td></tr>
+                  <tr data-unit="登記科"><td class="fw-bold">登記科</td><td>登記、過戶、繼承、地籍異動即時通、防詐。</td></tr>
+                  <tr data-unit="地價科"><td class="fw-bold">地價科</td><td>實價登錄、公告土地現值／地價、房市指標。</td></tr>
+                  <tr data-unit="交易科"><td class="fw-bold">交易科</td><td>預售屋紅單／契約、房仲／地政士、包租代管、租賃糾紛。</td></tr>
+                  <tr data-unit="地用科"><td class="fw-bold">地用科</td><td>土地徵收、補償費、三七五減租、非都編定。</td></tr>
+                  <tr data-unit="開發科"><td class="fw-bold">開發科</td><td>市地重劃與區段徵收政策規劃與督導。</td></tr>
+                  <tr data-unit="開發總隊"><td class="fw-bold">開發總隊</td><td>社子島、北士科等開發實務與工程。</td></tr>
+                  <tr data-unit="免派案（趨勢參考）"><td class="fw-bold">免派案</td><td>純市場房價感嘆、市政動態或無具體指摘之趨勢參考。</td></tr>
+                  <tr data-unit="松山地政"><td class="fw-bold">松山地政</td><td>轄區：松山區、信義區、南港區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
+                  <tr data-unit="古亭地政"><td class="fw-bold">古亭地政</td><td>轄區：中正區（部分）、文山區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
+                  <tr data-unit="建成地政"><td class="fw-bold">建成地政</td><td>轄區：中正區（部分）、大同區、萬華區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
+                  <tr data-unit="士林地政"><td class="fw-bold">士林地政</td><td>轄區：士林區、北投區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
+                  <tr data-unit="中山地政"><td class="fw-bold">中山地政</td><td>轄區：中山區、內湖區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
+                  <tr data-unit="大安地政"><td class="fw-bold">大安地政</td><td>轄區：大安區（臨櫃／現場個案主辦，業務科協辦）。</td></tr>
+                </tbody></table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0"><button type="button" class="btn btn-primary btn-sm px-3" data-bs-dismiss="modal">我知道了</button></div>
       </div>
     </div>
   </div>
@@ -1234,8 +1341,13 @@
         if (btnEl) { btnEl.disabled = false; btnEl.textContent = orig; }
       }
     }
-    function openGuideModal(highlightUnit) {
+    function openGuideModal(highlightUnit, targetTab = 'division') {
       document.querySelectorAll('#guideMainUnitBody tr').forEach(tr => tr.classList.toggle('guide-row-active', Boolean(highlightUnit && tr.dataset.unit === highlightUnit)));
+      const tabBtnId = (targetTab === 'help') ? 'guideTabHelpBtn' : 'guideTabDivisionBtn';
+      const tabBtn = document.getElementById(tabBtnId);
+      if (tabBtn && window.bootstrap && bootstrap.Tab) {
+        bootstrap.Tab.getOrCreateInstance(tabBtn).show();
+      }
       guideModal.show();
     }
     function openCompareModal(newCaseId, oldCaseId) {
@@ -2736,8 +2848,9 @@
     }));
     document.getElementById('tempCrawlSubmitBtn').addEventListener('click', submitTempKeywordCrawl);
     document.querySelectorAll('.js-ingest-trigger').forEach(btn => btn.addEventListener('click', () => triggerIngestNow(btn.dataset.target)));
-    document.getElementById('openGuideTopBtn').addEventListener('click', () => openGuideModal(''));
-    document.getElementById('openGuideTopBtnMobile').addEventListener('click', () => openGuideModal(''));
+    document.getElementById('openGuideTopBtn').addEventListener('click', () => openGuideModal('', 'help'));
+    document.getElementById('openStaffHelpBtnMobile').addEventListener('click', () => openGuideModal('', 'help'));
+    document.getElementById('openGuideTopBtnMobile').addEventListener('click', () => openGuideModal('', 'division'));
     document.getElementById('authSubmitBtn').addEventListener('click', submitAuth);
     document.getElementById('keyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAuth(); });
     document.getElementById('logoutBtn').addEventListener('click', doLogout);
