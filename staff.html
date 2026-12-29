@@ -2141,6 +2141,80 @@
       return 'bg-info-subtle text-info-emphasis border border-info-subtle';
     }
 
+    function getSelectedPrExposureIndices() {
+      const box = document.getElementById('prExpListBox');
+      if (!box) return [];
+      return Array.from(box.querySelectorAll('.js-pr-exp-chk:checked'))
+        .map(el => Number(el.dataset.idx))
+        .filter(n => !isNaN(n));
+    }
+
+    function updatePrExpCopyBtnState() {
+      const p = allPressReleases.find(x => x.pr_id === currentPrExpId);
+      const items = (p && Array.isArray(p.exposure_items)) ? p.exposure_items : [];
+      const total = items.length;
+      const selIdx = getSelectedPrExposureIndices();
+      const selCnt = selIdx.length;
+      const countEl = document.getElementById('prExpSelCount');
+      if (countEl) countEl.textContent = `已勾選 ${selCnt} / ${total} 家`;
+      const btn = document.getElementById('prExpCopyBtn');
+      if (!btn) return;
+      if (total === 0) {
+        btn.disabled = !(p && p.exposure_sources);
+        btn.innerHTML = `${wrIcon('clipboard')} 複製曝光清單`;
+      } else if (selCnt === 0) {
+        btn.disabled = true;
+        btn.innerHTML = `${wrIcon('clipboard')} 請至少勾選 1 家`;
+      } else if (selCnt === total) {
+        btn.disabled = false;
+        btn.innerHTML = `${wrIcon('clipboard')} 複製曝光清單（全部 ${total} 家）`;
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = `${wrIcon('clipboard')} 複製已選曝光（${selCnt} 家）`;
+      }
+    }
+
+    async function removePrExposureItem(prId, idx, btnEl) {
+      const p = allPressReleases.find(x => x.pr_id === prId);
+      if (!p || !Array.isArray(p.exposure_items) || !p.exposure_items[idx]) return;
+      const it = p.exposure_items[idx];
+      const label = `【${it.source || '媒體'}】${decodeEntitiesText(it.title || '').slice(0, 32)}`;
+      if (!window.confirm(`確定要刪除這則誤抓露出嗎？\n\n${label}\n\n（刪除後將加入排除清單，未來自動專搜不會再抓回，並自動重算露出家數與告警狀態）`)) {
+        return;
+      }
+      const orig = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '刪除中...'; }
+      try {
+        const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'removePressExposure',
+            staff_key: getAuthKey(),
+            pr_id: prId,
+            item_index: idx,
+            url: it.url || '',
+            title: it.title || '',
+            case_id: it.case_id || ''
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          showToast(`刪除失敗：${json.message}`, 'danger');
+          if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = orig; }
+          return;
+        }
+        const extraTip = json.cleaned_case_id ? `（同步排除待審誤報案 ${json.cleaned_case_id}）` : '';
+        showToast(`已刪除誤抓並加入排除清單${extraTip}`, 'success');
+        await fetchPressReleases();
+        if (json.cleaned_case_id) {
+          await fetchCases(false);
+        }
+      } catch (e) {
+        showToast(`刪除連線異常：${e.message}`, 'danger');
+        if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = orig; }
+      }
+    }
+
     function renderPrExposureModalBody(prId) {
       const p = allPressReleases.find(x => x.pr_id === prId);
       if (!p) return;
@@ -2164,23 +2238,48 @@
       if (!items.length) {
         box.innerHTML = `<div class="text-center py-4 text-muted border rounded-3 bg-light">尚無收錄媒體露出；可微調上方專搜關鍵字後點擊「儲存並重掃」。</div>`;
       } else {
-        box.innerHTML = `<div class="list-group list-group-flush border rounded-3">${items.map((it, idx) => `
+        box.innerHTML = `
+          <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+            <span class="text-muted" id="prExpSelCount">已勾選 ${items.length} / ${items.length} 家</span>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="prExpSelectAllBtn">全選</button>
+              <span class="text-muted opacity-50">|</span>
+              <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-muted" id="prExpSelectNoneBtn">取消全選</button>
+            </div>
+          </div>
+          <div class="list-group list-group-flush border rounded-3">${items.map((it, idx) => `
           <div class="list-group-item py-2 px-3">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
-              <div class="d-flex flex-wrap align-items-center gap-1">
-                <span class="badge rounded-pill text-bg-dark">${idx + 1}. ${escapeHtml(it.source || '媒體')}</span>
-                <span class="badge rounded-pill ${getPrVerdictBadgeCls(it.verdict)}">${escapeHtml(it.verdict || '正面露出')}</span>
-                ${it.via ? `<span class="badge text-bg-light border text-muted">${escapeHtml(it.via)}</span>` : ''}
-                ${it.case_id ? `<span class="meta-mono">${escapeHtml(it.case_id)}</span>` : ''}
+            <div class="d-flex align-items-start gap-2">
+              <input type="checkbox" class="form-check-input mt-1 flex-shrink-0 js-pr-exp-chk" data-idx="${idx}" checked aria-label="勾選複製" />
+              <div class="flex-grow-1 min-w-0">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
+                  <div class="d-flex flex-wrap align-items-center gap-1">
+                    <span class="badge rounded-pill text-bg-dark">${idx + 1}. ${escapeHtml(it.source || '媒體')}</span>
+                    <span class="badge rounded-pill ${getPrVerdictBadgeCls(it.verdict)}">${escapeHtml(it.verdict || '正面露出')}</span>
+                    ${it.via ? `<span class="badge text-bg-light border text-muted">${escapeHtml(it.via)}</span>` : ''}
+                    ${it.case_id ? `<span class="meta-mono">${escapeHtml(it.case_id)}</span>` : ''}
+                  </div>
+                  <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <span class="text-muted" style="font-size:12px;">${escapeHtml((it.published_at || '').slice(5, 16))}</span>
+                    <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 js-pr-exp-del" data-idx="${idx}" style="font-size:12px; line-height:1.4;" title="刪除此則誤抓並加入排除清單">✕ 誤抓</button>
+                  </div>
+                </div>
+                <div class="fw-semibold">
+                  ${it.url ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener" class="text-decoration-none">${escapeHtml(it.title || it.source)} ${wrIcon('link')}</a>` : escapeHtml(it.title || it.source)}
+                </div>
+                ${it.note ? `<div class="text-muted mt-1" style="font-size:12.5px;">${escapeHtml(it.note)}</div>` : ''}
               </div>
-              <span class="text-muted" style="font-size:12px;">${escapeHtml((it.published_at || '').slice(5, 16))}</span>
             </div>
-            <div class="fw-semibold">
-              ${it.url ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener" class="text-decoration-none">${escapeHtml(it.title || it.source)} ${wrIcon('link')}</a>` : escapeHtml(it.title || it.source)}
-            </div>
-            ${it.note ? `<div class="text-muted mt-1" style="font-size:12.5px;">${escapeHtml(it.note)}</div>` : ''}
           </div>`).join('')}</div>`;
+
+        box.querySelectorAll('.js-pr-exp-chk').forEach(chk => chk.addEventListener('change', updatePrExpCopyBtnState));
+        box.querySelectorAll('.js-pr-exp-del').forEach(btn => btn.addEventListener('click', () => removePrExposureItem(prId, Number(btn.dataset.idx), btn)));
+        const selAllBtn = document.getElementById('prExpSelectAllBtn');
+        const selNoneBtn = document.getElementById('prExpSelectNoneBtn');
+        if (selAllBtn) selAllBtn.addEventListener('click', () => { box.querySelectorAll('.js-pr-exp-chk').forEach(c => { c.checked = true; }); updatePrExpCopyBtnState(); });
+        if (selNoneBtn) selNoneBtn.addEventListener('click', () => { box.querySelectorAll('.js-pr-exp-chk').forEach(c => { c.checked = false; }); updatePrExpCopyBtnState(); });
       }
+      updatePrExpCopyBtnState();
     }
 
     function openPrExposureModal(prId) {
@@ -2191,22 +2290,31 @@
     function buildPrExposureCopyText(prId) {
       const p = allPressReleases.find(x => x.pr_id === prId);
       if (!p) return '';
-      const items = Array.isArray(p.exposure_items) ? p.exposure_items : [];
-      const cnt = Math.max(Number(p.exposure_count) || 0, items.length);
+      const allItems = Array.isArray(p.exposure_items) ? p.exposure_items : [];
+      const selIdx = getSelectedPrExposureIndices();
+      const chosen = allItems.length
+        ? (selIdx.length ? selIdx.map(i => allItems[i]).filter(Boolean) : [])
+        : [];
+      const totalCnt = Math.max(Number(p.exposure_count) || 0, allItems.length);
+      const isSubset = allItems.length > 0 && chosen.length > 0 && chosen.length < allItems.length;
+      const countLine = isSubset
+        ? `發稿日：${(p.published_at || '').slice(0, 10)}｜選錄曝光：${chosen.length} 家（累計 ${totalCnt} 家）`
+        : `發稿日：${(p.published_at || '').slice(0, 10)}｜累計曝光：${totalCnt} 家（${p.effect_verdict || '尚無露出'}）`;
+
       const lines = [
         `【新聞稿媒體露出彙整｜${p.main_unit || '地政局'}】`,
         `標題：${decodeEntitiesText(p.title)}`,
-        `發稿日：${(p.published_at || '').slice(0, 10)}｜累計曝光：${cnt} 家（${p.effect_verdict || '尚無露出'}）`
+        countLine
       ];
       if (p.source_url) lines.push(`官網原文：${p.source_url}`);
-      if (items.length) {
+      if (chosen.length) {
         lines.push('', '📰 各家媒體報導清單：');
-        items.forEach((it, idx) => {
+        chosen.forEach((it, idx) => {
           const dt = (it.published_at || '').slice(5, 10);
           lines.push(`${idx + 1}. 【${it.source || '媒體'}】${decodeEntitiesText(it.title || '')}${dt ? '（' + dt + '）' : ''}`);
           if (it.url) lines.push(`   ${it.url}`);
         });
-      } else if (p.exposure_sources) {
+      } else if (!allItems.length && p.exposure_sources) {
         lines.push('', `露出媒體：${p.exposure_sources}`);
       }
       return lines.join('\n');
@@ -3003,8 +3111,8 @@
       const btn = e.currentTarget;
       try {
         await navigator.clipboard.writeText(txt);
-        btn.innerHTML = `${wrIcon('check', 'wr-ico-green')} 已複製曝光清單`;
-        setTimeout(() => { btn.innerHTML = `${wrIcon('clipboard')} 一鍵複製曝光清單`; }, 1800);
+        btn.innerHTML = `${wrIcon('check', 'wr-ico-green')} 已複製`;
+        setTimeout(() => { updatePrExpCopyBtnState(); }, 1600);
       } catch (err) {
         showToast('瀏覽器限制自動複製，請手動選取複製', 'warning');
       }

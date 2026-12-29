@@ -1222,6 +1222,38 @@
       }
     }
 
+    function getOfficeSelectedExpIndices() {
+      const box = document.getElementById('officePrExpList');
+      if (!box) return [];
+      return Array.from(box.querySelectorAll('.js-office-exp-chk:checked'))
+        .map(el => Number(el.dataset.idx))
+        .filter(n => !isNaN(n));
+    }
+
+    function updateOfficePrCopyBtnState() {
+      const p = officePressReleases.find(x => x.pr_id === currentOfficePrId);
+      const items = (p && Array.isArray(p.exposure_items)) ? p.exposure_items : [];
+      const total = items.length;
+      const selCnt = getOfficeSelectedExpIndices().length;
+      const countEl = document.getElementById('officePrExpSelCount');
+      if (countEl) countEl.textContent = `已勾選 ${selCnt} / ${total} 家`;
+      const btn = document.getElementById('officePrExpCopyBtn');
+      if (!btn) return;
+      if (total === 0) {
+        btn.disabled = !(p && p.exposure_sources);
+        btn.innerHTML = `${wrIcon('clipboard')} 複製曝光清單`;
+      } else if (selCnt === 0) {
+        btn.disabled = true;
+        btn.innerHTML = `${wrIcon('clipboard')} 請至少勾選 1 家`;
+      } else if (selCnt === total) {
+        btn.disabled = false;
+        btn.innerHTML = `${wrIcon('clipboard')} 複製曝光清單（全部 ${total} 家）`;
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = `${wrIcon('clipboard')} 複製已選曝光（${selCnt} 家）`;
+      }
+    }
+
     function openOfficePrExposureModal(prId) {
       const p = officePressReleases.find(x => x.pr_id === prId);
       if (!p) return;
@@ -1243,21 +1275,41 @@
       if (!items.length) {
         listEl.innerHTML = `<div class="text-center py-4 text-muted border rounded-3 bg-light">目前尚無收錄媒體報導；系統每 30 分鐘會自動掃描最新露出。</div>`;
       } else {
-        listEl.innerHTML = `<div class="list-group list-group-flush border rounded-3">${items.map((it, idx) => `
+        listEl.innerHTML = `
+          <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+            <span class="text-muted" id="officePrExpSelCount">已勾選 ${items.length} / ${items.length} 家</span>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="officePrExpSelAllBtn">全選</button>
+              <span class="text-muted opacity-50">|</span>
+              <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-muted" id="officePrExpSelNoneBtn">取消全選</button>
+            </div>
+          </div>
+          <div class="list-group list-group-flush border rounded-3">${items.map((it, idx) => `
           <div class="list-group-item py-2 px-3">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
-              <div class="d-flex flex-wrap align-items-center gap-1">
-                <span class="badge rounded-pill text-bg-dark">${idx + 1}. ${escapeHtml(it.source || '媒體')}</span>
-                <span class="badge rounded-pill ${getOfficePrVerdictCls(it.verdict)}">${escapeHtml(it.verdict || '正面露出')}</span>
+            <div class="d-flex align-items-start gap-2">
+              <input type="checkbox" class="form-check-input mt-1 flex-shrink-0 js-office-exp-chk" data-idx="${idx}" checked aria-label="勾選複製" />
+              <div class="flex-grow-1 min-w-0">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
+                  <div class="d-flex flex-wrap align-items-center gap-1">
+                    <span class="badge rounded-pill text-bg-dark">${idx + 1}. ${escapeHtml(it.source || '媒體')}</span>
+                    <span class="badge rounded-pill ${getOfficePrVerdictCls(it.verdict)}">${escapeHtml(it.verdict || '正面露出')}</span>
+                  </div>
+                  <span class="text-muted" style="font-size:12px;">${escapeHtml((it.published_at || '').slice(5, 16))}</span>
+                </div>
+                <div class="fw-semibold">
+                  ${it.url ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener" class="text-decoration-none">${escapeHtml(it.title || it.source)} ${wrIcon('link')}</a>` : escapeHtml(it.title || it.source)}
+                </div>
+                ${it.note ? `<div class="text-muted mt-1" style="font-size:12.5px;">${escapeHtml(it.note)}</div>` : ''}
               </div>
-              <span class="text-muted" style="font-size:12px;">${escapeHtml((it.published_at || '').slice(5, 16))}</span>
             </div>
-            <div class="fw-semibold">
-              ${it.url ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener" class="text-decoration-none">${escapeHtml(it.title || it.source)} ${wrIcon('link')}</a>` : escapeHtml(it.title || it.source)}
-            </div>
-            ${it.note ? `<div class="text-muted mt-1" style="font-size:12.5px;">${escapeHtml(it.note)}</div>` : ''}
           </div>`).join('')}</div>`;
+        listEl.querySelectorAll('.js-office-exp-chk').forEach(chk => chk.addEventListener('change', updateOfficePrCopyBtnState));
+        const aBtn = document.getElementById('officePrExpSelAllBtn');
+        const nBtn = document.getElementById('officePrExpSelNoneBtn');
+        if (aBtn) aBtn.addEventListener('click', () => { listEl.querySelectorAll('.js-office-exp-chk').forEach(c => { c.checked = true; }); updateOfficePrCopyBtnState(); });
+        if (nBtn) nBtn.addEventListener('click', () => { listEl.querySelectorAll('.js-office-exp-chk').forEach(c => { c.checked = false; }); updateOfficePrCopyBtnState(); });
       }
+      updateOfficePrCopyBtnState();
       officePrExpModal.show();
     }
 
@@ -1336,29 +1388,37 @@
     document.getElementById('officePrExpCopyBtn').addEventListener('click', async (e) => {
       const p = officePressReleases.find(x => x.pr_id === currentOfficePrId);
       if (!p) return;
-      const items = Array.isArray(p.exposure_items) ? p.exposure_items : [];
-      const cnt = Math.max(Number(p.exposure_count) || 0, items.length);
+      const allItems = Array.isArray(p.exposure_items) ? p.exposure_items : [];
+      const selIdx = getOfficeSelectedExpIndices();
+      const chosen = allItems.length
+        ? (selIdx.length ? selIdx.map(i => allItems[i]).filter(Boolean) : [])
+        : [];
+      const totalCnt = Math.max(Number(p.exposure_count) || 0, allItems.length);
+      const isSubset = allItems.length > 0 && chosen.length > 0 && chosen.length < allItems.length;
+      const countLine = isSubset
+        ? `發稿日：${(p.published_at || '').slice(0, 10)}｜選錄曝光：${chosen.length} 家（累計 ${totalCnt} 家）`
+        : `發稿日：${(p.published_at || '').slice(0, 10)}｜累計曝光：${totalCnt} 家（${p.effect_verdict || '尚無露出'}）`;
       const lines = [
         `【新聞稿媒體露出彙整｜${p.main_unit || currentOffice}】`,
         `標題：${p.title}`,
-        `發稿日：${(p.published_at || '').slice(0, 10)}｜累計曝光：${cnt} 家（${p.effect_verdict || '尚無露出'}）`
+        countLine
       ];
       if (p.source_url) lines.push(`官網原文：${p.source_url}`);
-      if (items.length) {
+      if (chosen.length) {
         lines.push('', '📰 各家媒體報導清單：');
-        items.forEach((it, idx) => {
+        chosen.forEach((it, idx) => {
           const dt = (it.published_at || '').slice(5, 10);
           lines.push(`${idx + 1}. 【${it.source || '媒體'}】${it.title || ''}${dt ? '（' + dt + '）' : ''}`);
           if (it.url) lines.push(`   ${it.url}`);
         });
-      } else if (p.exposure_sources) {
+      } else if (!allItems.length && p.exposure_sources) {
         lines.push('', `露出媒體：${p.exposure_sources}`);
       }
       const btn = e.currentTarget;
       try {
         await navigator.clipboard.writeText(lines.join('\n'));
-        btn.innerHTML = `${wrIcon('check', 'wr-ico-green')} 已複製曝光清單`;
-        setTimeout(() => { btn.innerHTML = `${wrIcon('clipboard')} 一鍵複製曝光清單`; }, 1800);
+        btn.innerHTML = `${wrIcon('check', 'wr-ico-green')} 已複製`;
+        setTimeout(() => { updateOfficePrCopyBtnState(); }, 1600);
       } catch (err) {
         showToast('瀏覽器限制自動複製，請手動選取複製', 'warning');
       }
