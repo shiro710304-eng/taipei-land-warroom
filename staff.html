@@ -397,8 +397,9 @@
     <!-- 新聞稿雙軌追蹤工具列 -->
     <div id="pressToolBar" class="batch-bar mb-3 d-none">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div class="small text-muted">軌道 A（官網例行稿・7天）＋ 軌道 B（澄清稿・72小時反噬追蹤）</div>
-        <div class="d-flex gap-2">
+        <div class="small text-muted">軌道 A（官網例行稿・7天）＋ 軌道 B（澄清稿・72h 反噬追蹤）｜每 30 分鐘主動專搜主流媒體露出</div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-outline-primary btn-sm" id="scanAllPressBtn"><i data-ico="search" data-ico-cls="wr-ico-blue"></i>立即掃描曝光</button>
           <button type="button" class="btn btn-outline-success btn-sm js-ingest-trigger" data-target="press"><i data-ico="refresh"></i>抓取官網新聞稿</button>
           <button type="button" class="btn btn-primary btn-sm" id="openNewPressBtn">＋ 登記新聞稿／澄清稿</button>
         </div>
@@ -484,11 +485,43 @@
             <div class="col-12"><label class="form-label small text-muted mb-1">新聞稿標題 *</label><input type="text" id="prTitle" class="form-control form-control-sm" /></div>
             <div class="col-12"><label class="form-label small text-muted mb-1">官網連結（選填，尚未上架可留空）</label><input type="url" id="prUrl" class="form-control form-control-sm" /></div>
             <div class="col-12"><label class="form-label small text-muted mb-1">核心訴求／澄清要點（供 AI 比對媒體有無照登或歪樓）</label><textarea id="prKeyPoints" class="form-control form-control-sm" rows="3"></textarea></div>
+            <div class="col-12"><label class="form-label small text-muted mb-1">主動專搜關鍵字（選填，逗號分隔；留空由系統自動萃取如 <code>"Yo Roomie", 北市 租賃智能問答</code>）</label><input type="text" id="prSearchQueries" class="form-control form-control-sm" placeholder="留空將由 AI 與規則自動產生 2～3 組專搜詞" /></div>
           </div>
         </div>
         <div class="modal-footer border-top-0">
           <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">取消</button>
           <button type="button" class="btn btn-primary btn-sm" id="prSubmitBtn">建立追蹤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v4.22g 新聞稿媒體露出清單與專搜詞管理 Modal -->
+  <div class="modal fade" id="prExposureModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content" style="border-radius:16px;">
+        <div class="modal-header border-bottom-0 pb-1">
+          <h6 class="modal-title fw-bold"><i data-ico="radio" data-ico-cls="wr-ico-blue"></i>新聞稿媒體露出清單</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body pt-2 small">
+          <div id="prExpHeaderBox" class="mb-3"></div>
+          <div class="p-2 px-3 rounded-3 border mb-3" style="background:#FAF7F0;">
+            <label class="form-label text-muted fw-semibold mb-1"><i data-ico="search"></i>主動專搜關鍵字（逗號分隔，上限 3 組；兩詞同時符合用空格隔開）</label>
+            <div class="input-group input-group-sm">
+              <input type="text" id="prExpQueriesInput" class="form-control" placeholder='例如："Yo Roomie", 北市 租賃智能問答' />
+              <button type="button" class="btn btn-outline-primary" id="prExpSaveScanBtn"><i data-ico="refresh"></i>儲存並重掃</button>
+            </div>
+            <div class="text-muted mt-1" style="font-size:12px;">每 30 分鐘自動透過 Google News ＋ Bing News RSS 專搜，正面露出靜默累計、異常歪樓自動進待審池。</div>
+          </div>
+          <div id="prExpListBox"></div>
+        </div>
+        <div class="modal-footer border-top-0 d-flex flex-wrap justify-content-between gap-2">
+          <button type="button" class="btn btn-outline-primary btn-sm" id="prExpRescanBtn"><i data-ico="search" data-ico-cls="wr-ico-blue"></i>立即重掃此稿</button>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-primary btn-sm" id="prExpCopyBtn"><i data-ico="clipboard"></i>一鍵複製曝光清單</button>
+            <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1089,6 +1122,8 @@
     let pendingMergeSubId = '';
     const assignModal = new bootstrap.Modal(document.getElementById('assignModal'));
     const pressReleaseModal = new bootstrap.Modal(document.getElementById('pressReleaseModal'));
+    const prExposureModal = new bootstrap.Modal(document.getElementById('prExposureModal'));
+    let currentPrExpId = '';
     const batchNotifyModal = new bootstrap.Modal(document.getElementById('batchNotifyModal'));
     const confirmNoiseModal = new bootstrap.Modal(document.getElementById('confirmNoiseModal'));
     const tempCrawlModal = new bootstrap.Modal(document.getElementById('tempCrawlModal'));
@@ -2074,6 +2109,8 @@
       document.getElementById('prTitle').value = prefillTitle ? `【澄清】${prefillTitle}` : '';
       document.getElementById('prUrl').value = '';
       document.getElementById('prKeyPoints').value = '';
+      const sqInp = document.getElementById('prSearchQueries');
+      if (sqInp) sqInp.value = '';
       pressReleaseModal.show();
     }
 
@@ -2089,8 +2126,112 @@
           badge.textContent = activeCnt;
           badge.classList.toggle('d-none', activeCnt === 0);
           if (activeTab === 'PRESS_RELEASES') renderPressReleaseList();
+          if (currentPrExpId && document.getElementById('prExposureModal').classList.contains('show')) {
+            renderPrExposureModalBody(currentPrExpId);
+          }
         }
       } catch (e) {}
+    }
+
+    function getPrVerdictBadgeCls(v) {
+      const s = String(v || '');
+      if (s.includes('反噬') || s.includes('歪樓')) return 'text-bg-danger';
+      if (s.includes('漏列')) return 'text-bg-warning';
+      if (s.includes('照登') || s.includes('正面')) return 'text-bg-success';
+      return 'bg-info-subtle text-info-emphasis border border-info-subtle';
+    }
+
+    function renderPrExposureModalBody(prId) {
+      const p = allPressReleases.find(x => x.pr_id === prId);
+      if (!p) return;
+      currentPrExpId = prId;
+      const items = Array.isArray(p.exposure_items) ? p.exposure_items : [];
+      const cnt = Math.max(Number(p.exposure_count) || 0, items.length);
+
+      document.getElementById('prExpHeaderBox').innerHTML = `
+        <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+          <span class="badge rounded-pill text-bg-primary">${escapeHtml(p.main_unit || '地政局')}</span>
+          <span class="badge rounded-pill ${getPrVerdictBadgeCls(p.effect_verdict)}">${escapeHtml(p.effect_verdict || '尚無露出')}</span>
+          <span class="badge rounded-pill text-bg-light border text-dark">累計曝光 ${cnt} 家</span>
+          <span class="meta-mono ms-1">${escapeHtml(p.pr_id)}</span>
+        </div>
+        <div class="fw-bold" style="font-size:1rem;">${escapeHtml(p.title)}</div>
+        <div class="text-muted mt-1">發稿：${escapeHtml((p.published_at || '').slice(0, 10))}｜追蹤至 ${escapeHtml((p.track_until || '').slice(5, 10))}${p.source_url ? `｜<a href="${escapeHtml(p.source_url)}" target="_blank" rel="noopener">${wrIcon('link')} 官網原文</a>` : ''}</div>`;
+
+      document.getElementById('prExpQueriesInput').value = p.search_queries || '';
+
+      const box = document.getElementById('prExpListBox');
+      if (!items.length) {
+        box.innerHTML = `<div class="text-center py-4 text-muted border rounded-3 bg-light">尚無收錄媒體露出；可微調上方專搜關鍵字後點擊「儲存並重掃」。</div>`;
+      } else {
+        box.innerHTML = `<div class="list-group list-group-flush border rounded-3">${items.map((it, idx) => `
+          <div class="list-group-item py-2 px-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
+              <div class="d-flex flex-wrap align-items-center gap-1">
+                <span class="badge rounded-pill text-bg-dark">${idx + 1}. ${escapeHtml(it.source || '媒體')}</span>
+                <span class="badge rounded-pill ${getPrVerdictBadgeCls(it.verdict)}">${escapeHtml(it.verdict || '正面露出')}</span>
+                ${it.via ? `<span class="badge text-bg-light border text-muted">${escapeHtml(it.via)}</span>` : ''}
+                ${it.case_id ? `<span class="meta-mono">${escapeHtml(it.case_id)}</span>` : ''}
+              </div>
+              <span class="text-muted" style="font-size:12px;">${escapeHtml((it.published_at || '').slice(5, 16))}</span>
+            </div>
+            <div class="fw-semibold">
+              ${it.url ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener" class="text-decoration-none">${escapeHtml(it.title || it.source)} ${wrIcon('link')}</a>` : escapeHtml(it.title || it.source)}
+            </div>
+            ${it.note ? `<div class="text-muted mt-1" style="font-size:12.5px;">${escapeHtml(it.note)}</div>` : ''}
+          </div>`).join('')}</div>`;
+      }
+    }
+
+    function openPrExposureModal(prId) {
+      renderPrExposureModalBody(prId);
+      prExposureModal.show();
+    }
+
+    function buildPrExposureCopyText(prId) {
+      const p = allPressReleases.find(x => x.pr_id === prId);
+      if (!p) return '';
+      const items = Array.isArray(p.exposure_items) ? p.exposure_items : [];
+      const cnt = Math.max(Number(p.exposure_count) || 0, items.length);
+      const lines = [
+        `【新聞稿媒體露出彙整｜${p.main_unit || '地政局'}】`,
+        `標題：${decodeEntitiesText(p.title)}`,
+        `發稿日：${(p.published_at || '').slice(0, 10)}｜累計曝光：${cnt} 家（${p.effect_verdict || '尚無露出'}）`
+      ];
+      if (p.source_url) lines.push(`官網原文：${p.source_url}`);
+      if (items.length) {
+        lines.push('', '📰 各家媒體報導清單：');
+        items.forEach((it, idx) => {
+          const dt = (it.published_at || '').slice(5, 10);
+          lines.push(`${idx + 1}. 【${it.source || '媒體'}】${decodeEntitiesText(it.title || '')}${dt ? '（' + dt + '）' : ''}`);
+          if (it.url) lines.push(`   ${it.url}`);
+        });
+      } else if (p.exposure_sources) {
+        lines.push('', `露出媒體：${p.exposure_sources}`);
+      }
+      return lines.join('\n');
+    }
+
+    async function runScanPressCoverage(prId = '', btnEl = null) {
+      const origHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = '掃描中...'; }
+      try {
+        const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'scanPressCoverageNow', staff_key: getAuthKey(), pr_id: prId, force: true })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          showToast(`掃描失敗：${json.message}`, 'danger');
+          return;
+        }
+        showToast(`媒體露出掃描完成：專搜補中 ${json.rss_matched || 0} 筆、主庫補中 ${json.backfill_matched || 0} 筆`, (json.matched || 0) > 0 ? 'success' : 'info');
+        await fetchPressReleases();
+      } catch (e) {
+        showToast(`掃描連線異常：${e.message}`, 'danger');
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = origHtml; }
+      }
     }
 
     function renderPressReleaseList() {
@@ -2106,6 +2247,8 @@
       const buildPrCard = (p) => {
         const isAlert = p.status === '⚠️ 歪樓/反噬告警';
         const isClosed = p.status === '已降溫結案';
+        const items = Array.isArray(p.exposure_items) ? p.exposure_items : [];
+        const expCnt = Math.max(Number(p.exposure_count) || 0, items.length);
         const typeBadge = p.pr_type === '澄清新聞稿'
           ? '<span class="badge rounded-pill text-bg-warning text-dark">' + wrIcon('shield', 'wr-ico-green') + ' 澄清稿</span>'
           : '<span class="badge rounded-pill text-bg-light border text-dark">' + wrIcon('newspaper') + ' 例行稿</span>';
@@ -2113,14 +2256,15 @@
           ? '<span class="badge rounded-pill text-bg-danger">' + wrIcon('alert') + ' 歪樓/反噬告警</span>'
           : (isClosed ? '<span class="badge rounded-pill text-bg-secondary">' + wrIcon('archive') + ' 已降溫結案</span>' : '<span class="badge rounded-pill text-bg-success">' + wrIcon('radio') + ' 追蹤中</span>');
         const verdictBadge = p.effect_verdict
-          ? `<span class="badge rounded-pill ${p.effect_verdict.includes('反噬') || p.effect_verdict.includes('歪樓') ? 'text-bg-danger' : 'bg-info-subtle text-info-emphasis border border-info-subtle'}">${escapeHtml(p.effect_verdict)}</span>`
+          ? `<span class="badge rounded-pill ${getPrVerdictBadgeCls(p.effect_verdict)}">${escapeHtml(p.effect_verdict)}</span>`
           : '';
+        const qList = String(p.search_queries || '').split(/[,，\n]+/).map(s => s.trim()).filter(Boolean);
         return `
           <div class="review-card ${isAlert ? 'border-danger border-2' : ''}">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
               <div class="d-flex align-items-center gap-1 flex-wrap">
                 ${typeBadge}${statusBadge}${verdictBadge}
-                <span class="badge rounded-pill bg-light text-dark border">曝光 ${Number(p.exposure_count) || 0} 家</span>
+                <button type="button" class="badge rounded-pill ${expCnt > 0 ? 'text-bg-primary' : 'bg-light text-dark border'} js-pr-exposures" style="cursor:pointer;" data-id="${escapeHtml(p.pr_id)}" title="點擊檢視各家媒體連結與複製曝光清單">${wrIcon('radio')} 曝光 ${expCnt} 家 ▾</button>
                 <span class="small text-muted">${escapeHtml(p.pr_id)}</span>
               </div>
               <span class="small text-muted">發稿：${escapeHtml((p.published_at || '').slice(0, 10))}｜追蹤至 ${escapeHtml((p.track_until || '').slice(5, 10))}</span>
@@ -2134,8 +2278,11 @@
             <div class="p-2 px-3 rounded-3 small mb-2" style="background:#FAF7F0; border:1px solid #EAE5DC;">
               <strong>核心訴求／澄清要點：</strong>${escapeHtml(p.key_points || '無')}
             </div>
+            ${qList.length ? `<div class="small text-muted mb-2 d-flex flex-wrap align-items-center gap-1">${wrIcon('search')} 專搜詞：${qList.map(q => `<span class="badge text-bg-light border text-dark fw-normal">${escapeHtml(q)}</span>`).join('')}</div>` : ''}
             ${p.exposure_sources ? `<div class="small text-muted mb-2">${wrIcon('radio')} 露出媒體：${escapeHtml(p.exposure_sources)}</div>` : ''}
-            <div class="d-flex justify-content-end gap-2">
+            <div class="d-flex flex-wrap justify-content-end gap-2">
+              <button type="button" class="btn btn-outline-primary btn-sm js-pr-exposures" data-id="${escapeHtml(p.pr_id)}">${wrIcon('clipboard')} ${expCnt > 0 ? `檢視露出 (${expCnt})` : '設定專搜詞'}</button>
+              ${!isClosed ? `<button type="button" class="btn btn-outline-success btn-sm js-pr-scan-one" data-id="${escapeHtml(p.pr_id)}">${wrIcon('search')} 掃描曝光</button>` : ''}
               ${isClosed
                 ? `<button class="btn btn-outline-primary btn-sm js-pr-status" data-id="${escapeHtml(p.pr_id)}" data-status="追蹤中">${wrIcon('refresh')} 重新追蹤</button>`
                 : `<button class="btn btn-outline-secondary btn-sm js-pr-status" data-id="${escapeHtml(p.pr_id)}" data-status="已降溫結案">${wrIcon('archive')} 標記降溫結案</button>`}
@@ -2160,6 +2307,8 @@
       }
       document.getElementById('cardList').innerHTML = prHtml;
 
+      document.querySelectorAll('.js-pr-exposures').forEach(btn => btn.addEventListener('click', () => openPrExposureModal(btn.dataset.id)));
+      document.querySelectorAll('.js-pr-scan-one').forEach(btn => btn.addEventListener('click', () => runScanPressCoverage(btn.dataset.id, btn)));
       document.querySelectorAll('.js-pr-status').forEach(btn => btn.addEventListener('click', async () => {
         const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
           method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2187,20 +2336,20 @@
             related_case_id: document.getElementById('prRelatedCaseId').value.trim(),
             title: title,
             source_url: document.getElementById('prUrl').value.trim(),
-            key_points: document.getElementById('prKeyPoints').value.trim() || title
+            key_points: document.getElementById('prKeyPoints').value.trim() || title,
+            search_queries: (document.getElementById('prSearchQueries')?.value || '').trim()
           })
         });
         const json = await res.json();
         if (!json.ok) { showToast(`建立失敗：${json.message}`, 'danger'); return; }
         pressReleaseModal.hide();
-        showToast(`已建立新聞稿追蹤 ${json.pr_id}`, 'success');
+        showToast(`已建立新聞稿追蹤 ${json.pr_id}${json.search_queries ? '（專搜詞：' + json.search_queries + '）' : ''}`, 'success');
         await fetchPressReleases();
       } finally {
         btn.disabled = false; btn.textContent = '建立追蹤';
       }
     }
 
-    
     function compressImageFile(file, maxEdge = 1280, quality = 0.75) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -2635,13 +2784,17 @@
         } else {
           const ins = Number(d.press.inserted) || 0;
           const upd = Number(d.press.updated_url) || 0;
+          const expNew = (Number(d.press.rss_matched) || 0) + (Number(d.press.backfill_matched) || 0);
+          const noteParts = [];
+          if (upd > 0) noteParts.push(`補連結 ${upd} 篇`);
+          if (expNew > 0) noteParts.push(`補抓露出 ${expNew} 筆`);
           rows.push({
             icon: 'newspaper',
             name: '官網新聞稿',
-            badge: ins > 0 ? `新增 ${ins} 篇` : '無新增',
-            badgeCls: ins > 0 ? 'text-bg-success' : 'text-bg-light border text-muted',
-            tileCls: ins > 0 ? 'is-new' : '',
-            note: upd > 0 ? `補齊官網連結 ${upd} 篇` : '已是最新'
+            badge: ins > 0 ? `新增 ${ins} 篇` : (expNew > 0 ? `露出 +${expNew}` : '無新增'),
+            badgeCls: (ins > 0 || expNew > 0) ? 'text-bg-success' : 'text-bg-light border text-muted',
+            tileCls: (ins > 0 || expNew > 0) ? 'is-new' : '',
+            note: noteParts.length ? noteParts.join('・') : '已是最新'
           });
         }
       }
@@ -2824,6 +2977,38 @@
     document.getElementById('openAssignBtn').addEventListener('click', openAssignModal);
     document.getElementById('openAssignBtnMobile').addEventListener('click', openAssignModal);
     document.getElementById('openNewPressBtn').addEventListener('click', () => openPressReleaseModal());
+    document.getElementById('scanAllPressBtn').addEventListener('click', (e) => runScanPressCoverage('', e.currentTarget));
+    document.getElementById('prExpRescanBtn').addEventListener('click', (e) => { if (currentPrExpId) runScanPressCoverage(currentPrExpId, e.currentTarget); });
+    document.getElementById('prExpSaveScanBtn').addEventListener('click', async (e) => {
+      if (!currentPrExpId) return;
+      const btn = e.currentTarget;
+      const qVal = document.getElementById('prExpQueriesInput').value.trim();
+      const orig = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = '儲存中...';
+      try {
+        const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'updatePressReleaseStatus', staff_key: getAuthKey(), pr_id: currentPrExpId, search_queries: qVal })
+        });
+        const json = await res.json();
+        if (!json.ok) { showToast(`更新專搜詞失敗：${json.message}`, 'danger'); return; }
+        await runScanPressCoverage(currentPrExpId, btn);
+      } finally {
+        btn.disabled = false; btn.innerHTML = orig;
+      }
+    });
+    document.getElementById('prExpCopyBtn').addEventListener('click', async (e) => {
+      if (!currentPrExpId) return;
+      const txt = buildPrExposureCopyText(currentPrExpId);
+      const btn = e.currentTarget;
+      try {
+        await navigator.clipboard.writeText(txt);
+        btn.innerHTML = `${wrIcon('check', 'wr-ico-green')} 已複製曝光清單`;
+        setTimeout(() => { btn.innerHTML = `${wrIcon('clipboard')} 一鍵複製曝光清單`; }, 1800);
+      } catch (err) {
+        showToast('瀏覽器限制自動複製，請手動選取複製', 'warning');
+      }
+    });
     document.getElementById('prSubmitBtn').addEventListener('click', submitPressRelease);
     document.getElementById('asImageInput').addEventListener('change', (e) => { addAssignFiles(e.target.files); e.target.value = ''; });
     document.getElementById('asAiPrefillBtn').addEventListener('click', runAssignAiPrefill);
