@@ -506,7 +506,8 @@
         </div>
         <div class="modal-body pt-2 small">
           <div id="prExpHeaderBox" class="mb-3"></div>
-          <div class="p-2 px-3 rounded-3 border mb-3" style="background:#FAF7F0;">
+          <div id="prExpClosedBanner" class="alert alert-secondary py-2 px-3 small mb-3 d-none"></div>
+          <div id="prExpQueriesBox" class="p-2 px-3 rounded-3 border mb-3" style="background:#FAF7F0;">
             <label class="form-label text-muted fw-semibold mb-1"><i data-ico="search"></i>主動專搜關鍵字（逗號分隔，上限 3 組；兩詞同時符合用空格隔開）</label>
             <div class="input-group input-group-sm">
               <input type="text" id="prExpQueriesInput" class="form-control" placeholder='例如："Yo Roomie", 北市 租賃智能問答' />
@@ -517,7 +518,10 @@
           <div id="prExpListBox"></div>
         </div>
         <div class="modal-footer border-top-0 d-flex flex-wrap justify-content-between gap-2">
-          <button type="button" class="btn btn-outline-primary btn-sm" id="prExpRescanBtn"><i data-ico="search" data-ico-cls="wr-ico-blue"></i>立即重掃此稿</button>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-outline-primary btn-sm" id="prExpRescanBtn"><i data-ico="search" data-ico-cls="wr-ico-blue"></i>立即重掃此稿</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm d-none" id="prExpReopenBtn"><i data-ico="refresh"></i>重新追蹤以解鎖重掃</button>
+          </div>
           <div class="d-flex gap-2">
             <button type="button" class="btn btn-primary btn-sm" id="prExpCopyBtn"><i data-ico="clipboard"></i>一鍵複製曝光清單</button>
             <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">關閉</button>
@@ -2232,6 +2236,30 @@
         <div class="fw-bold" style="font-size:1rem;">${escapeHtml(p.title)}</div>
         <div class="text-muted mt-1">發稿：${escapeHtml((p.published_at || '').slice(0, 10))}｜追蹤至 ${escapeHtml((p.track_until || '').slice(5, 10))}${p.source_url ? `｜<a href="${escapeHtml(p.source_url)}" target="_blank" rel="noopener">${wrIcon('link')} 官網原文</a>` : ''}</div>`;
 
+      const isClosed = (p.status === '已降溫結案');
+      const closedBanner = document.getElementById('prExpClosedBanner');
+      const queriesBox = document.getElementById('prExpQueriesBox');
+      const rescanBtn = document.getElementById('prExpRescanBtn');
+      const reopenBtn = document.getElementById('prExpReopenBtn');
+
+      if (closedBanner) {
+        closedBanner.innerHTML = `${wrIcon('archive')} 此新聞稿已標註<strong>降溫結案</strong>（已停止自動專搜以防誤觸）。如需補抓發稿期間歷史露出，請點左下角「重新追蹤以解鎖重掃」。`;
+        closedBanner.classList.toggle('d-none', !isClosed);
+      }
+      if (queriesBox) queriesBox.classList.toggle('d-none', isClosed);
+      if (rescanBtn) {
+        rescanBtn.classList.toggle('d-none', isClosed);
+        if (!isClosed && activePrScanId !== prId) {
+          rescanBtn.disabled = false;
+          rescanBtn.innerHTML = `${wrIcon('search', 'wr-ico-blue')} 立即重掃此稿`;
+        }
+      }
+      if (reopenBtn) {
+        reopenBtn.classList.toggle('d-none', !isClosed);
+        reopenBtn.disabled = false;
+        reopenBtn.innerHTML = `${wrIcon('refresh')} 重新追蹤以解鎖重掃`;
+      }
+
       document.getElementById('prExpQueriesInput').value = p.search_queries || '';
 
       const box = document.getElementById('prExpListBox');
@@ -2320,24 +2348,46 @@
       return lines.join('\n');
     }
 
+    let activePrScanId = '';
+
     async function runScanPressCoverage(prId = '', btnEl = null) {
+      if (prId) {
+        const targetPr = allPressReleases.find(x => x.pr_id === prId);
+        if (targetPr && targetPr.status === '已降溫結案') {
+          showToast('此新聞稿已降溫結案，請先點擊「重新追蹤」解鎖後再掃描。', 'warning');
+          return;
+        }
+      }
       const origHtml = btnEl ? btnEl.innerHTML : '';
+      activePrScanId = prId || '__ALL__';
       if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = '掃描中...'; }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 55000);
       try {
         const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
-          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          signal: controller.signal,
           body: JSON.stringify({ action: 'scanPressCoverageNow', staff_key: getAuthKey(), pr_id: prId, force: true })
         });
         const json = await res.json();
         if (!json.ok) {
-          showToast(`掃描失敗：${json.message}`, 'danger');
+          showToast(json.closed_guard ? json.message : `掃描失敗：${json.message}`, json.closed_guard ? 'warning' : 'danger');
           return;
         }
-        showToast(`媒體露出掃描完成：專搜補中 ${json.rss_matched || 0} 筆、主庫補中 ${json.backfill_matched || 0} 筆`, (json.matched || 0) > 0 ? 'success' : 'info');
+        const partialTip = json.partial ? '（已達單次掃描時間上限，可再按一次補齊）' : '';
+        showToast(`媒體露出掃描完成：專搜補中 ${json.rss_matched || 0} 筆、主庫補中 ${json.backfill_matched || 0} 筆${partialTip}`, (json.matched || 0) > 0 ? 'success' : 'info');
         await fetchPressReleases();
       } catch (e) {
-        showToast(`掃描連線異常：${e.message}`, 'danger');
+        if (e && e.name === 'AbortError') {
+          showToast('掃描等候逾時（逾 55 秒），已自動中止等候；後端若有新成果可稍後點「重新整理」確認。', 'warning');
+        } else {
+          showToast(`掃描連線異常：${e.message}`, 'danger');
+        }
       } finally {
+        clearTimeout(timeoutId);
+        activePrScanId = '';
         if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = origHtml; }
       }
     }
@@ -3087,6 +3137,25 @@
     document.getElementById('openNewPressBtn').addEventListener('click', () => openPressReleaseModal());
     document.getElementById('scanAllPressBtn').addEventListener('click', (e) => runScanPressCoverage('', e.currentTarget));
     document.getElementById('prExpRescanBtn').addEventListener('click', (e) => { if (currentPrExpId) runScanPressCoverage(currentPrExpId, e.currentTarget); });
+    document.getElementById('prExpReopenBtn').addEventListener('click', async (e) => {
+      if (!currentPrExpId) return;
+      const btn = e.currentTarget;
+      const orig = btn.innerHTML;
+      btn.disabled = true; btn.textContent = '解鎖中...';
+      try {
+        const res = await fetch(window.WARROOM_CONFIG.GAS_API_URL, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'updatePressReleaseStatus', staff_key: getAuthKey(), pr_id: currentPrExpId, status: '追蹤中' })
+        });
+        const json = await res.json();
+        if (!json.ok) { showToast(`重新追蹤失敗：${json.message}`, 'danger'); btn.disabled = false; btn.innerHTML = orig; return; }
+        showToast('已恢復追蹤並解鎖重掃（將依原發稿視窗補查露出）', 'success');
+        await fetchPressReleases();
+      } catch (err) {
+        showToast(`連線異常：${err.message}`, 'danger');
+        btn.disabled = false; btn.innerHTML = orig;
+      }
+    });
     document.getElementById('prExpSaveScanBtn').addEventListener('click', async (e) => {
       if (!currentPrExpId) return;
       const btn = e.currentTarget;
